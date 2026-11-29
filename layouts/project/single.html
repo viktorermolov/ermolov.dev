@@ -19,6 +19,7 @@
         {{- if $live }}
         <p class="product-hero__review"><a class="text-link" href="{{ partial "cws-url.html" (dict "href" .Params.storeURL "campaign" (printf "%s-reviews" $slug) "suffix" "reviews") }}">Leave a review</a></p>
         {{- end }}
+        {{ .Content }}
       </div>
       {{- with .Params.cardImage }}
       <img class="product-hero__shot" src="{{ . }}" alt="{{ $.Params.cardImageAlt }}" width="1280" height="800">

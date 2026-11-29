@@ -80,4 +80,6 @@ A few limits matter before you rely on it:
 - With “Add clipboard when the popup opens” turned on, opening the popup can also save text already on the system clipboard, including text from other apps. Clipstay does not watch other apps in the background. Turn the option off in Settings when you do not want that import.
 - Export the history to JSON or CSV at any time, and import the file on another computer. The file stays on your machine.
 
+The permissions Chrome shows when you add a clipboard extension, and what those permissions allow the extension to see, are in [What a clipboard extension can see: Chrome clipboard permissions explained](/notes/clipboard-permissions-chrome/).
+
 The [Clipstay page](/clipstay/) has the free plan, Pro, and the shortcut. The [privacy policy](/clipstay/privacy/) lists what is stored. [Add Clipstay from the Chrome Web Store](https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=clipboard-history-chrome&utm_content=cta-bottom).
