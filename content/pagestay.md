@@ -81,3 +81,5 @@ faq:
   - q: "Can I use Pro on another computer?"
     a: "Yes. Enter the same purchase email in Settings under Plan. Pagestay checks it once, when you press Activate, and does not store the email."
 ---
+
+Also keep the text you copy? Read [Keep copied text and page notes in Chrome, on this computer](/notes/copied-text-and-page-notes-chrome/) to see how Pagestay and Clipstay work together.
