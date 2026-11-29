@@ -10,7 +10,7 @@ Switching from one AI platform to another usually means rebuilding the same setu
 
 The [README](https://github.com/viktorermolov/workspace-mcp/blob/v0.10.0/README.md#L5) puts it this way: connect the service and tell the agent, “This is my workspace, call `start` and continue from there.” What the platform then changes stays in the workspace for the next one.
 
-This is release 0.10.0. Platform connections are documented from each platform’s own documentation. I use Workspace MCP with agents on Grok, Claude and ChatGPT. Since 0.7.0 the one-time setup code is no longer written to the log: run `docker compose exec workspace cli setup-code` while the service is up. A coordinator can manage agents, platforms and role routing through MCP, and the dashboard has Overview, Routines, a Kanban and dependencies view, search, and open-work counts per role and agent.
+This is release 0.10.0. Platform connections are documented from each platform’s own documentation. I use Workspace MCP with agents on Grok, Claude and ChatGPT. Since 0.8.0 the one-time setup code is no longer written to the log: run `docker compose exec workspace cli setup-code` while the service is up. A coordinator can manage agents, platforms and role routing through MCP, and the dashboard has Overview, Routines, a Kanban and dependencies view, search, and open-work counts per role and agent.
 
 ## The problem it is meant to solve
 
