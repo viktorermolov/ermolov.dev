@@ -1,7 +1,7 @@
 ---
 title: "What a clipboard extension can see: Chrome clipboard permissions explained"
 description: "What Chrome’s install warnings mean for a clipboard extension, which permissions let it read copied text or a web page, and what it still cannot see."
-date: 2026-12-03
+date: 2026-11-29
 publishDate: 2026-11-29
 weight: 8
 ---
