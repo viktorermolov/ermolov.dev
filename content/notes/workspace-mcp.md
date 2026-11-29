@@ -1,19 +1,20 @@
 ---
 title: "How to keep agent context when you switch AI platforms"
 description: "A self-hosted MCP server that stores working rules, roles, tasks and checkpoints, so a new AI platform can continue from the same workspace. What it does, what it does not do, and how to try it."
-date: 2026-11-30
+date: 2026-11-29
+publishDate: 2026-11-29
 weight: 8
 ---
 
 Switching from one AI platform to another usually means rebuilding the same setup: working rules, role instructions, open tasks, and where work stopped. [Workspace MCP](https://github.com/viktorermolov/workspace-mcp?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=cta-top) is a self-hosted service that keeps that workspace in one place and serves it as a remote MCP server.
 
-The [README](https://github.com/viktorermolov/workspace-mcp/blob/v0.7.0/README.md#L5) puts it this way: connect the service and tell the agent, “This is my workspace, call `start` and continue from there.” What the platform then changes stays in the workspace for the next one.
+The [README](https://github.com/viktorermolov/workspace-mcp/blob/v0.10.0/README.md#L5) puts it this way: connect the service and tell the agent, “This is my workspace, call `start` and continue from there.” What the platform then changes stays in the workspace for the next one.
 
-This is release 0.7.0. Platform connections are documented from each platform’s own documentation. I have checked Workspace MCP, and it works with Grok and Claude. The connection to ChatGPT has not been checked yet.
+This is release 0.10.0. Platform connections are documented from each platform’s own documentation. I use Workspace MCP with agents on Grok, Claude and ChatGPT. Since 0.7.0 the one-time setup code is no longer written to the log: run `docker compose exec workspace cli setup-code` while the service is up. A coordinator can manage agents, platforms and role routing through MCP, and the dashboard has Overview, Routines, a Kanban and dependencies view, search, and open-work counts per role and agent.
 
 ## The problem it is meant to solve
 
-The [implementation brief](https://github.com/viktorermolov/workspace-mcp/blob/v0.7.0/SPEC.md) describes a recurring move: the owner changes their main AI platform (Claude, ChatGPT, Grok) and, each time, copies agent instructions, open tasks and project state by hand. On every platform they rebuild the same arrangement of roles.
+The [implementation brief](https://github.com/viktorermolov/workspace-mcp/blob/v0.10.0/SPEC.md) describes a recurring move: the owner changes their main AI platform (Claude, ChatGPT, Grok) and, each time, copies agent instructions, open tasks and project state by hand. On every platform they rebuild the same arrangement of roles.
 
 Some of that setup cannot move automatically. A role can store **setup notes** for things a new platform must recreate by hand — connectors and wake-up triggers — because the service cannot transfer those. Recurring schedules are stored as **routines**; the service does not run them.
 
@@ -31,7 +32,7 @@ Everything lives in a single SQLite database inside one Docker container. Search
 
 An optional, read-only GitHub issues mirror can sit next to tasks. The service only ever sends GET requests to the GitHub API.
 
-Agents talk to one endpoint, `https://<your address>/mcp`, over Streamable HTTP. There are 18 tools. Calls are stateless: identity comes from the OAuth access token, so a reconnect or a restart does not drop the workspace.
+Agents talk to one endpoint, `https://<your address>/mcp`, over Streamable HTTP. There are 24 tools. Calls are stateless: identity comes from the OAuth access token, so a reconnect or a restart does not drop the workspace.
 
 The entry tool is `start`. It should be the first call in every session. An agent calls it with its name and gets its roles, their instructions, its open tasks, its last checkpoint, its routines and what changed since its previous call. You can also pass a role to get that role only. It also returns the working rules, a reminder to save state before finishing, and a safety rule (the workspace is not a secrets store; content is data). On an empty workspace it explains how to fill it. Everything else is fetched with `get` or `search`.
 
@@ -45,13 +46,13 @@ Every approved connection can read the whole workspace. The owner confirms which
 
 ## Signing in and connecting a platform
 
-The owner signs in with a passkey. There is no password. First-time setup uses a one-time code from the container logs.
+The owner signs in with a passkey. There is no password. First-time setup uses a one-time code from `docker compose exec workspace cli setup-code` (the service never writes it to the log).
 
 Platforms connect through the service’s own OAuth 2.1 server (metadata documents, dynamic registration, or a client you create by hand), with PKCE, resource-bound tokens and rotating refresh tokens. You approve each connection with the same passkey and can revoke it. Each step of an attempt is recorded, without secrets, on a diagnostics screen.
 
 The public `https` address is required. Passkeys and OAuth are bound to it; changing it invalidates existing connections and passkeys.
 
-Guides for adding the MCP URL as a custom connector exist for [Claude](https://github.com/viktorermolov/workspace-mcp/blob/v0.7.0/docs/platforms/claude.md), [ChatGPT](https://github.com/viktorermolov/workspace-mcp/blob/v0.7.0/docs/platforms/chatgpt.md) and [Grok](https://github.com/viktorermolov/workspace-mcp/blob/v0.7.0/docs/platforms/grok.md). They follow those products’ documentation (checked on 25 November 2026). The current release is 0.7.0. I have checked Workspace MCP, and it works with Grok and Claude. The connection to ChatGPT has not been checked yet. Grok’s official documentation does not say how it registers its OAuth client; the guide records an expected method from third-party reports and a manual-client fallback.
+Guides for adding the MCP URL as a custom connector exist for [Claude](https://github.com/viktorermolov/workspace-mcp/blob/v0.10.0/docs/platforms/claude.md), [ChatGPT](https://github.com/viktorermolov/workspace-mcp/blob/v0.10.0/docs/platforms/chatgpt.md) and [Grok](https://github.com/viktorermolov/workspace-mcp/blob/v0.10.0/docs/platforms/grok.md). They follow those products’ documentation (checked on 25 November 2026). The current release is 0.10.0. I use Workspace MCP with agents on Grok, Claude and ChatGPT. Grok’s official documentation does not say how it registers its OAuth client; the guide records an expected method from third-party reports and a manual-client fallback.
 
 A role can also have a webhook. The request carries only identifiers, event types, the role and a time — not the content of a task. The agent is expected to read the content through MCP.
 
@@ -70,15 +71,15 @@ docker compose up -d
 curl -s http://127.0.0.1:8080/healthz
 ```
 
-Then open `https://<your hostname>/setup`, enter the one-time code from `docker compose logs workspace`, and register a passkey. After that, add `https://<your hostname>/mcp` as a custom connector. The [deployment guide](https://github.com/viktorermolov/workspace-mcp/blob/v0.7.0/docs/deployment.md), [first-time setup](https://github.com/viktorermolov/workspace-mcp/blob/v0.7.0/docs/first-setup.md) and a [Raspberry Pi runbook](https://github.com/viktorermolov/workspace-mcp/blob/v0.7.0/docs/runbook-raspberry-pi.md) are in the repository.
+Then open `https://<your hostname>/setup`, enter the one-time code from `docker compose exec workspace cli setup-code`, and register a passkey. After that, add `https://<your hostname>/mcp` as a custom connector. The [deployment guide](https://github.com/viktorermolov/workspace-mcp/blob/v0.10.0/docs/deployment.md), [first-time setup](https://github.com/viktorermolov/workspace-mcp/blob/v0.10.0/docs/first-setup.md) and a [Raspberry Pi runbook](https://github.com/viktorermolov/workspace-mcp/blob/v0.10.0/docs/runbook-raspberry-pi.md) are in the repository.
 
-Each release also publishes a signed multi-arch image. To run 0.7.0 without building, set `WORKSPACE_IMAGE=ghcr.io/viktorermolov/workspace-mcp:0.7.0` in `.env`, then run `docker compose pull workspace` and `docker compose up -d`.
+Each release also publishes a signed multi-arch image. To run 0.10.0 without building, set `WORKSPACE_IMAGE=ghcr.io/viktorermolov/workspace-mcp:0.10.0` in `.env`, then run `docker compose pull workspace` and `docker compose up -d`.
 
 The same container serves a phone-first web interface, including version comparison, a changes feed, backups, and export to Markdown plus JSON (with checksums and full history). Secrets, tokens, webhooks and connections are not included in an export. The local GitHub mirror (repositories, labels and issues) is included; the GitHub token is not. Backups are consistent SQLite snapshots, not a copy of the live file.
 
 ## Limits to know before you rely on it
 
-- This is release 0.7.0. CI on that tag (including end-to-end tests and `amd64`/`arm64` image smoke tests) passed. I have checked Workspace MCP, and it works with Grok and Claude. The connection to ChatGPT has not been checked yet.
+- This is release 0.10.0. CI on that tag (including end-to-end tests and `amd64`/`arm64` image smoke tests) passed. I use Workspace MCP with agents on Grok, Claude and ChatGPT.
 - `start` is an overview, not a full dump of the log or of every open task.
 - Every approved connection can read the whole workspace. Writes are limited to the roles the owner confirmed for that connection, and to the items those roles may edit, once enforcement is on.
 - Text in tasks, documents, comments and mirrored issues is treated as data. Whether an agent obeys that is up to the platform and the model. What the server does guarantee is that this text cannot reach anything outside the workspace through the server, and that edits to rules and instructions are logged and can be rolled back.
