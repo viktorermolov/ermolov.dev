@@ -1,4 +1,7 @@
 {{ define "main" }}
+{{- if and (not .Params.github) .Params.storeURL .Params.ctaLabel }}
+{{ partial "project-store.html" . }}
+{{- else }}
   {{- $live := and (eq .Params.status "live") .Params.storeURL -}}
   {{- /* Campaign is the product path: /clipstay/ → clipstay. Reviews use a placement campaign. */ -}}
   {{- $slug := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 -}}
@@ -105,4 +108,5 @@
       </div>
     </div>
   </section>
+{{- end }}
 {{ end }}

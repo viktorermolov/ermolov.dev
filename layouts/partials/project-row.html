@@ -1,5 +1,5 @@
 <article class="project">
-  <img class="project__icon" src="{{ .Params.icon }}" alt="" width="72" height="72" loading="lazy">
+  <img class="project__icon" src="{{ or .Params.icon (printf "/img/%s/icon-128.png" (index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0)) }}" alt="" width="72" height="72" loading="lazy">
   <div class="project__body">
     <h3 class="project__name"><a href="{{ .RelPermalink }}">{{ .Params.name | default .Title }}</a></h3>
     <p class="project__tagline">{{ .Params.tagline }}</p>
@@ -15,6 +15,9 @@
     <p class="project__meta">
       {{- if .Params.github -}}
       {{- with .Params.noteURL }}<a class="project__link" href="{{ . }}">Note</a>{{ else }}{{ errorf "%s: noteURL is required" $.File.Path }}{{ end }}
+      {{- else if and (eq .Params.status "live") .Params.storeURL .Params.ctaLabel -}}
+      {{- /* storeURL already includes its UTM query; do not pass it through cws-url.html. */ -}}
+      <a class="chip chip--live project__link" href="{{ .Params.storeURL }}">Available on the {{ or .Params.store "Chrome Web Store" }}</a><a class="project__link" href="{{ .Params.storeURL }}">{{ .Params.ctaLabel }}</a>
       {{- else -}}
       {{ partial "project-status.html" . }}{{ with .Params.privacyURL }}<a class="project__link" href="{{ . }}">Privacy policy</a>{{ end }}{{ with where site.RegularPages "RelPermalink" (printf "%salternatives/" .RelPermalink) }}<a class="project__link" href="{{ (index . 0).RelPermalink }}">{{ $.Params.alternativesLabel | default "See how it compares" }}</a>{{ end }}
       {{- end -}}
