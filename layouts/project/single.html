@@ -76,7 +76,7 @@
       <div><h2 id="plan-title">Free and Pro</h2></div>
       <div class="split__body">
         <p class="lead">{{ .Params.freePlan }}</p>
-        {{- with .Params.proPlan }}<p>{{ . }}{{ with $.Params.refundsURL }} <a href="{{ . }}">Refund policy</a>.{{ end }}</p>{{ end }}
+        {{- with .Params.proPlan }}<p>{{ . }}{{ with $.Params.refundsURL }} <a href="{{ . }}">Refund policy</a>. <a href="/terms/">Terms of Sale</a>.{{ end }}</p>{{ end }}
       </div>
     </div>
   </section>
