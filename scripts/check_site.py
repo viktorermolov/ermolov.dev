@@ -824,6 +824,64 @@ def check_workspace_mcp(root, results, home_text):
         assert image_size(asset) == size, f'{relative}: dimensions {image_size(asset)}'
 
 
+def _srgb_channel(value):
+    value = value / 255
+    if value <= 0.04045:
+        return value / 12.92
+    return ((value + 0.055) / 1.055) ** 2.4
+
+
+def contrast_ratio(foreground, background):
+    """WCAG contrast of two #rrggbb colors."""
+    def luminance(hex_color):
+        rgb = [int(hex_color[i:i + 2], 16) for i in (1, 3, 5)]
+        return (0.2126 * _srgb_channel(rgb[0])
+                + 0.7152 * _srgb_channel(rgb[1])
+                + 0.0722 * _srgb_channel(rgb[2]))
+    lighter = max(luminance(foreground), luminance(background))
+    darker = min(luminance(foreground), luminance(background))
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def check_note_code_block(root, results):
+    """A long fenced command stays inside the note column, at 4.5:1 or better.
+
+    The published workspace note is the page that overflowed. The rule is the
+    generated CSS, so a later note with a code block gets the same panel.
+    """
+    url = SITE + 'notes/workspace-mcp/'
+    text, page, _, _ = results[url]
+    pre = re.search(r'<pre\b([^>]*)>(.*?)</pre>', text, re.DOTALL)
+    assert pre, f'{url}: code block'
+    assert 'git clone https://github.com/viktorermolov/workspace-mcp.git' in pre.group(2), (
+        f'{url}: long command stays inside the code block')
+    background = re.search(r'background-color:\s*(#[0-9a-fA-F]{6})', pre.group(1))
+    assert background, f'{url}: code block background'
+    bg = background.group(1).lower()
+    colors = {match.lower() for match in re.findall(r'(?<!background-)color:\s*(#[0-9a-fA-F]{6})', pre.group(0))}
+    assert colors, f'{url}: highlighted code colors'
+    for color in sorted(colors):
+        ratio = contrast_ratio(color, bg)
+        assert ratio >= 4.5, f'{url}: {color} on {bg} is {ratio:.2f}:1, under 4.5:1'
+    css_hrefs = [
+        attrs.get('href', '') for tag, attrs in page.elements
+        if tag == 'link' and 'stylesheet' in attrs.get('rel', '').split()
+    ]
+    assert len(css_hrefs) == 1, f'{url}: stylesheet'
+    css = (root / urlsplit(css_hrefs[0]).path.lstrip('/')).read_text(encoding='utf-8')
+    compact = re.sub(r'\s+', '', css)
+    assert '.prosepre{overflow-x:auto' in compact, f'{url}: code block scrolls inside itself'
+    # Production CSS is minified: `background: none` becomes `background:0 0`,
+    # which is the background shorthand and still clears the inline-code fill.
+    code_rule = re.search(r'\.prose pre code\{([^}]*)\}', css)
+    assert code_rule, f'{url}: code inside the block drops the inline-code pill'
+    body = code_rule.group(1).replace(' ', '')
+    assert 'padding:0' in body and 'border-radius:0' in body and 'font-size:inherit' in body, (
+        f'{url}: code inside the block drops the inline-code pill')
+    assert 'background:none' in body or 'background:00' in body or 'background:transparent' in body, (
+        f'{url}: code inside the block drops the inline-code fill')
+
+
 def check(root):
     root = Path(root).resolve()
     check_removed_note_alias_source()
@@ -965,6 +1023,7 @@ def check(root):
             assert page_metadata.get('og:type') == 'article', f'{url}: Open Graph article type'
     check_alternatives_store_utm(results)
     check_cws_links(root)
+    check_note_code_block(root, results)
     robots = RobotFileParser()
     robots.parse((root / 'robots.txt').read_text().splitlines())
     assert robots.site_maps() == [canonical + 'sitemap.xml'], 'Robots references the canonical sitemap'
