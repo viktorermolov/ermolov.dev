@@ -34,4 +34,4 @@ See the [Pagestay Pro refund policy](/pagestay/refunds/) for Pagestay's terms, i
 
 If Clipstay does not recognize your purchase email, write to [viktor@ermolov.dev](mailto:viktor@ermolov.dev) with the email you paid with and the time of payment. It will be fixed by hand, and you will not be charged twice.
 
-See also the [Clipstay privacy policy](/clipstay/privacy/).
+See also the [Clipstay privacy policy](/clipstay/privacy/) and the [Terms of Sale](/terms/).
