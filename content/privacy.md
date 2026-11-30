@@ -27,13 +27,13 @@ The site has no accounts, no forms and no comments. It does not ask you for any 
 
 **Google Analytics 4.** For visitors outside the European Economic Area, the United Kingdom, Switzerland, Gibraltar and the Crown Dependencies (Jersey, Guernsey, Isle of Man), the site uses Google Analytics 4 (measurement ID G-CV3FSD2MY4). It counts page views, including campaign parameters in the page address, and clicks on links to the Clipstay and Pagestay Chrome Web Store listings (which link and where on the page). It sets the cookies `_ga` and `_ga_*`. Event data is kept for 2 months and user-level data for 14 months. See [how Google uses information from sites or apps that use its services](https://policies.google.com/technologies/partner-sites).
 
-Google Analytics is not loaded at all if you visit from the EEA, the UK, Switzerland, Gibraltar and the Crown Dependencies (Jersey, Guernsey, Isle of Man), or if your browser sends a Global Privacy Control signal.
+Google Analytics is not loaded at all if you visit from the EEA, the UK, Switzerland, Gibraltar or the Crown Dependencies (Jersey, Guernsey, Isle of Man), or if your browser sends a Global Privacy Control signal.
 
 ## Why, and on what legal basis
 
 - **Delivering the site and keeping it secure** (hosting, Cloudflare): legitimate interests in running a working and safe website (Article 6(1)(f) GDPR and UK GDPR).
 - **Measuring visits and page performance** (Cloudflare Web Analytics, which is cookieless): legitimate interests in knowing which pages are read and how fast they load.
-- **Google Analytics:** not used for visitors from the EEA, the UK, Switzerland, Gibraltar and the Crown Dependencies (Jersey, Guernsey, Isle of Man), so no GDPR legal basis is relied on for it.
+- **Google Analytics:** not used for visitors from the EEA, the UK, Switzerland, Gibraltar or the Crown Dependencies (Jersey, Guernsey, Isle of Man), so no GDPR legal basis is relied on for it.
 
 ## Who receives the data
 
@@ -45,7 +45,7 @@ These providers process data in the United States and other countries. For perso
 
 - **DigitalOcean** is certified under the EU-U.S. Data Privacy Framework, its UK Extension and the Swiss-U.S. Data Privacy Framework ([certification](https://www.dataprivacyframework.gov/participant/5296)). Its [Data Processing Agreement](https://www.digitalocean.com/legal/data-processing-agreement) falls back to the EU standard contractual clauses or the UK Addendum if that certification stops applying.
 - **Cloudflare** is certified under the same three frameworks ([certification](https://www.dataprivacyframework.gov/participant/5666)), and its [Data Processing Addendum](https://www.cloudflare.com/cloudflare-customer-dpa/) also includes the EU standard contractual clauses.
-- **Google** is certified under the EU-U.S. Data Privacy Framework and its UK Extension ([certification](https://www.dataprivacyframework.gov/participant/5780)) and describes its transfer mechanisms, including for Switzerland, on its [data transfer frameworks](https://policies.google.com/privacy/frameworks) page. Google Analytics is not loaded for visitors from the EEA, the UK, Switzerland, Gibraltar and the Crown Dependencies (Jersey, Guernsey, Isle of Man).
+- **Google** is certified under the EU-U.S. Data Privacy Framework and its UK Extension ([certification](https://www.dataprivacyframework.gov/participant/5780)) and describes its transfer mechanisms, including for Switzerland, on its [data transfer frameworks](https://policies.google.com/privacy/frameworks) page. Google Analytics is not loaded for visitors from the EEA, the UK, Switzerland, Gibraltar or the Crown Dependencies (Jersey, Guernsey, Isle of Man).
 
 You can ask me for more information about these safeguards at [viktor@ermolov.dev](mailto:viktor@ermolov.dev).
 
