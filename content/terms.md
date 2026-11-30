@@ -17,6 +17,8 @@ Pro is sold by Viktor Ermolov, an individual based in the United States. Contact
 
 Postal address: Viktor Ermolov, 1420 E Roseville Pkwy, Ste 140 #183, Roseville, CA 95661, USA
 
+Google and the Chrome Web Store are not the seller of Pro and are not responsible for Pro purchases.
+
 ## What you buy and what it costs
 
 All prices are in US dollars and are one-time payments. There is no subscription and no recurring charge.
