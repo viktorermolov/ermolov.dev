@@ -51,7 +51,7 @@ highlights:
     image: "/img/clipstay/private.webp"
     alt: "The Clipstay Capture settings section with a pause switch, clipboard-import option, resume-baseline explanation and shared-clipboard limitation. Caption: Stays on your device."
   - title: "Free, with an optional Pro"
-    text: "Pro removes the history and pin limits. $4.99, paid once, no subscription. Unlock it by entering your purchase email once. Search, export and import stay free."
+    text: "Pro removes the history and pin limits. $4.99 (US dollars, including any tax), paid once, no subscription. Unlock it by entering your purchase email once. Search, export and import stay free."
     image: "/img/clipstay/pro.webp"
     alt: "The Plan section of Clipstay settings: free limits, Pro with unlimited history and pins for $4.99 one-time, a Buy Pro button and a field to activate with your purchase email."
 features:
@@ -66,7 +66,7 @@ features:
   - "Keyboard control in the popup: search, arrows, Enter to copy, P to pin"
   - "Delete a clip with undo for 5 minutes"
   - "Export to JSON and CSV and import them back, always free"
-proPlan: "Pro: $4.99 one-time, unlimited history and pins. Search, export and import stay free. Clipstay and Pagestay together are $6.99 as a bundle, which unlocks Pro in both."
+proPlan: "Pro: $4.99 one-time, unlimited history and pins. Search, export and import stay free. Clipstay and Pagestay together are $6.99 as a bundle, which unlocks Pro in both. Prices are in US dollars and include any tax. Pro is sold through Link (Sold through Link, LLC, an affiliate of Stripe), the merchant of record, so your statement shows LINK.COM* ERMOLOV.DEV (your bank or app may shorten it)."
 refundsURL: "/clipstay/refunds/"
 freePlan: "In Clipstay 1.1.4, Free includes 100 unpinned clips and lets you add pins until you have five pinned clips. Existing and imported clips and pins are kept even above those limits. Importing, opening the popup, starting Chrome and Undo do not by themselves trim saved history to 100. When history is full, each genuinely new capture can replace one oldest unpinned clip, and Clipstay lets you know. This includes new clipboard text imported when the popup opens; replacements triggered by an earlier capture can finish later. Pinned clips do not roll off under the history limit. Export and import stay free."
 goodToKnow:
