@@ -1,15 +1,12 @@
 {{ define "main" }}
   {{- $slug := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 -}}
   {{- $github := partial "cws-url.html" (dict "href" .Params.github "campaign" $slug "content" "project-page") -}}
-  <section class="product-hero" aria-labelledby="product-title">
+  <section class="product-hero product-hero--source" aria-labelledby="product-title">
     <div class="wrap product-hero__grid">
       <div class="product-hero__copy">
         <p class="product-hero__brand"><img src="{{ .Params.icon }}" alt="" width="44" height="44"><span>{{ .Params.name }}</span></p>
         <h1 id="product-title" class="hero__title">{{ with .Params.tagline }}{{ . }}{{ else }}{{ errorf "%s: tagline is required" $.File.Path }}{{ end }}</h1>
         <p class="hero__lede">{{ with .Params.lede }}{{ . }}{{ else }}{{ errorf "%s: lede is required" $.File.Path }}{{ end }}</p>
-        <div class="prose">
-          {{ with .Content }}{{ . }}{{ else }}{{ errorf "%s: page text is required" $.File.Path }}{{ end }}
-        </div>
         <div class="button-row">
           <a class="btn btn--primary" href="{{ $github }}">{{ with .Params.sourceLabel }}{{ . }}{{ else }}{{ errorf "%s: sourceLabel is required" $.File.Path }}{{ end }}</a>
           <a class="btn btn--quiet" href="{{ with .Params.noteURL }}{{ . }}{{ else }}{{ errorf "%s: noteURL is required" $.File.Path }}{{ end }}">Note</a>
@@ -18,6 +15,11 @@
       {{- with .Params.cardImage }}
       <img class="product-hero__shot" src="{{ . }}" alt="{{ $.Params.cardImageAlt }}" width="1280" height="800">
       {{- end }}
+    </div>
+  </section>
+  <section class="section source-body" aria-label="About">
+    <div class="wrap prose">
+      {{ with .Content }}{{ . }}{{ else }}{{ errorf "%s: page text is required" $.File.Path }}{{ end }}
     </div>
   </section>
 {{ end }}
