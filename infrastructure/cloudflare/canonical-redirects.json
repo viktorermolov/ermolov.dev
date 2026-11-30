@@ -38,7 +38,7 @@
     {
       "ref": "ermolov_trailing_slash",
       "description": "Directory pages without trailing slash to slash version",
-      "expression": "(http.host in {\"ermolov.dev\" \"www.ermolov.dev\"}) and (http.request.method in {\"GET\" \"HEAD\"}) and (http.request.uri.path in {\"/clipstay\" \"/pagestay\" \"/clipstay/alternatives\" \"/pagestay/alternatives\" \"/clipstay/privacy\" \"/pagestay/privacy\" \"/clipstay/refunds\" \"/pagestay/refunds\"})",
+      "expression": "(http.host in {\"ermolov.dev\" \"www.ermolov.dev\"}) and (http.request.method in {\"GET\" \"HEAD\"}) and (http.request.uri.path in {\"/clipstay\" \"/pagestay\" \"/workspace-mcp\" \"/clipstay/alternatives\" \"/pagestay/alternatives\" \"/clipstay/privacy\" \"/pagestay/privacy\" \"/clipstay/refunds\" \"/pagestay/refunds\"})",
       "action": "redirect",
       "action_parameters": {
         "from_value": {

@@ -23,11 +23,19 @@ The desired definitions are [canonical-redirects.json](../infrastructure/cloudfl
 | --- | --- | --- |
 | `http_request_dynamic_redirect` / `925c1da6060a4fff90f20e7879f8424c` | `ermolov_index_canonical` | First: GET/HEAD `/index.html` on apex/www → `https://ermolov.dev/`, 301, preserve query. |
 | Same redirect ruleset | `ermolov_notes_removed` | Then: GET/HEAD of `/notes/dependable-automation`, `/notes/does-this-need-ai` and `/notes/first-saas-release`, each with and without a trailing slash, on apex/www → `https://ermolov.dev/`, 301, query dropped. `/notes`, `/notes/` and any other article under `/notes/` are not matched. |
-| Same redirect ruleset | `ermolov_trailing_slash` | Then: GET/HEAD of `/clipstay`, `/pagestay`, `/clipstay/alternatives`, `/pagestay/alternatives`, `/clipstay/privacy`, `/pagestay/privacy`, `/clipstay/refunds` and `/pagestay/refunds` on apex/www → the same path on `https://ermolov.dev` with a trailing slash, 301, preserve query. |
+| Same redirect ruleset | `ermolov_trailing_slash` | Then: GET/HEAD of `/clipstay`, `/pagestay`, `/workspace-mcp`, `/clipstay/alternatives`, `/pagestay/alternatives`, `/clipstay/privacy`, `/pagestay/privacy`, `/clipstay/refunds` and `/pagestay/refunds` on apex/www → the same path on `https://ermolov.dev` with a trailing slash, 301, preserve query. |
 | Same redirect ruleset | `ermolov_www_canonical` | Last: GET/HEAD on www → apex with the same path/query, 301; excludes `/api/` and `/cdn-cgi/` prefixes. |
 | `http_response_headers_transform` / `04393da9a4634d67a815b6af4ef0acec` | `ermolov_static_security` | Apex/www responses, including `/api/` 404s; excludes only the `/cdn-cgi/` prefix. |
 
 On 2026-11-19, `ermolov_notes_removed` and `ermolov_trailing_slash` were added live between the index and www rules. `/notes` was retired in commit `9c1d4d56`. Keep that order: the notes and trailing-slash rules match both apex and www, so a www request for a path they match reaches the final apex URL in one hop. The www rule stays last.
+
+The repository definition of `ermolov_trailing_slash` now includes `/workspace-mcp`. CI checks that JSON only; it does not change the live zone. After the Workspace MCP page is deployed, update only that live rule. Replace its expression with:
+
+```text
+(http.host in {"ermolov.dev" "www.ermolov.dev"}) and (http.request.method in {"GET" "HEAD"}) and (http.request.uri.path in {"/clipstay" "/pagestay" "/workspace-mcp" "/clipstay/alternatives" "/pagestay/alternatives" "/clipstay/privacy" "/pagestay/privacy" "/clipstay/refunds" "/pagestay/refunds"})
+```
+
+Leave the action as it is: 301 to `concat("https://ermolov.dev", http.request.uri.path, "/")`, query preserved. Do not change the other rules. `curl -sI https://ermolov.dev/workspace-mcp` should then return 301 to `https://ermolov.dev/workspace-mcp/`.
 
 The repository definition of `ermolov_notes_removed` matches only `/notes/dependable-automation`, `/notes/does-this-need-ai` and `/notes/first-saas-release`, each with and without a trailing slash. The previous prefix match covered both slash forms. `/notes`, `/notes/` and any other article are not matched. CI does not deploy this JSON; changing the live rule is a separate single-rule update.
 
