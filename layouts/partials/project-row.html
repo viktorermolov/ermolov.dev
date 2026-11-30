@@ -7,6 +7,9 @@
       {{- $slug := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 -}}
       {{- if .Params.github -}}
       <a class="btn btn--primary project__link" href="{{ partial "cws-url.html" (dict "href" .Params.github "campaign" $slug "content" "home-card") }}">GitHub</a>
+      {{- else if and (eq .Params.status "live") .Params.storeURL .Params.ctaLabel -}}
+      {{- /* storeURL already includes its UTM query; do not pass it through cws-url.html. */ -}}
+      <a class="btn btn--primary project__link" href="{{ .Params.storeURL }}">Open on Apify</a>
       {{- else if and (eq .Params.status "live") .Params.storeURL -}}
       <a class="btn btn--primary project__link" href="{{ partial "cws-url.html" (dict "href" .Params.storeURL "campaign" $slug "content" "home-card") }}">Add to Chrome</a>
       {{- end }}
@@ -15,9 +18,6 @@
     <p class="project__meta">
       {{- if .Params.github -}}
       {{- with .Params.noteURL }}<a class="project__link" href="{{ . }}">Note</a>{{ else }}{{ errorf "%s: noteURL is required" $.File.Path }}{{ end }}
-      {{- else if and (eq .Params.status "live") .Params.storeURL .Params.ctaLabel -}}
-      {{- /* storeURL already includes its UTM query; do not pass it through cws-url.html. */ -}}
-      <a class="chip chip--live project__link" href="{{ .Params.storeURL }}">Available on the {{ or .Params.store "Chrome Web Store" }}</a><a class="project__link" href="{{ .Params.storeURL }}">{{ .Params.ctaLabel }}</a>
       {{- else -}}
       {{ partial "project-status.html" . }}{{ with .Params.privacyURL }}<a class="project__link" href="{{ . }}">Privacy policy</a>{{ end }}{{ with where site.RegularPages "RelPermalink" (printf "%salternatives/" .RelPermalink) }}<a class="project__link" href="{{ (index . 0).RelPermalink }}">{{ $.Params.alternativesLabel | default "See how it compares" }}</a>{{ end }}
       {{- end -}}
