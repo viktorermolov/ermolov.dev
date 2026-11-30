@@ -42,16 +42,19 @@ function htmlResponse(body, contentType = "text/html; charset=utf-8") {
 
 function makeRequest(options = {}) {
   const hasCountry = Object.prototype.hasOwnProperty.call(options, "country");
+  const extra = options.headers || {};
   return {
     method: "GET",
-    url: "https://ermolov.dev/",
+    url: options.url || "https://ermolov.dev/",
     cf: hasCountry ? { country: options.country } : undefined,
     headers: {
       get(name) {
         if (options.brokenHeaders) throw new Error("header read failed");
-        if (String(name).toLowerCase() === "sec-gpc") {
+        const key = String(name).toLowerCase();
+        if (key === "sec-gpc") {
           return options.gpc == null ? null : options.gpc;
         }
+        if (Object.prototype.hasOwnProperty.call(extra, key)) return extra[key];
         return null;
       },
     },
@@ -351,6 +354,109 @@ test("an origin fetch failure stays an exception after fail-open is armed", asyn
     /origin down/,
   );
   assert.equal(armed, true);
+});
+
+function gaLogs(lines) {
+  return lines.flatMap((line) => {
+    let parsed;
+    try {
+      parsed = JSON.parse(line);
+    } catch {
+      return [];
+    }
+    return parsed && typeof parsed.ga === "string" ? [parsed] : [];
+  });
+}
+
+async function logged(request, origin, Rewriter) {
+  const lines = [];
+  const original = console.log;
+  console.log = (...args) => {
+    lines.push(args.map(String).join(" "));
+  };
+  try {
+    const result = await run(
+      request,
+      origin,
+      Rewriter === undefined ? recordingRewriter(freshLog()) : Rewriter,
+    );
+    return { result, lines, decisions: gaLogs(lines) };
+  } finally {
+    console.log = original;
+  }
+}
+
+function assertDecisionLog(parsed, expected, raw) {
+  assert.deepEqual(Object.keys(parsed).sort(), ["country", "ga", "gpc", "had_snippet"]);
+  assert.deepEqual(parsed, expected);
+  assert.equal(/\b(?:\d{1,3}\.){3}\d{1,3}\b/.test(raw), false);
+  assert.equal(raw.includes("Mozilla"), false);
+  assert.equal(raw.includes("?"), false);
+  assert.equal(raw.includes("http"), false);
+  assert.equal(raw.includes("cookie"), false);
+  assert.equal(raw.includes("user-agent"), false);
+}
+
+test("each HTML response logs one GA decision and nothing identifying", async () => {
+  const published = productionGaBlock();
+  const shell = "<!doctype html><html><head><script>var keep = 1;</script></head><body><p>Clipstay</p></body></html>";
+  const withSnippet = htmlResponse(insertBeforeHeadClose(shell, published));
+  const withoutSnippet = htmlResponse(shell);
+  const secret = makeRequest({
+    country: "DE",
+    url: "https://ermolov.dev/?utm_source=secret&q=1",
+    headers: {
+      "user-agent": "Mozilla/5.0 secret-browser",
+      cookie: "session=secret",
+      "cf-connecting-ip": "203.0.113.10",
+    },
+  });
+
+  const cases = [
+    { request: makeRequest({ country: "DE" }), origin: withSnippet, ga: "strip", country: "DE", gpc: false, had_snippet: true },
+    { request: makeRequest({ country: "GB" }), origin: withSnippet, ga: "strip", country: "GB", gpc: false, had_snippet: true },
+    { request: makeRequest({ country: "CH" }), origin: withSnippet, ga: "strip", country: "CH", gpc: false, had_snippet: true },
+    { request: makeRequest({ country: "JE" }), origin: withSnippet, ga: "strip", country: "JE", gpc: false, had_snippet: true },
+    { request: makeRequest({}), origin: withSnippet, ga: "strip", country: "", gpc: false, had_snippet: true },
+    { request: makeRequest({ country: "US" }), origin: withSnippet, ga: "keep", country: "US", gpc: false, had_snippet: true },
+    { request: makeRequest({ country: "US" }), origin: withoutSnippet, ga: "inject", country: "US", gpc: false, had_snippet: false },
+    { request: makeRequest({ country: "US", gpc: "1" }), origin: withSnippet, ga: "strip", country: "US", gpc: true, had_snippet: true },
+    { request: makeRequest({ country: "DE" }), origin: withoutSnippet, ga: "none", country: "DE", gpc: false, had_snippet: false },
+    { request: secret, origin: withSnippet, ga: "strip", country: "DE", gpc: false, had_snippet: true },
+  ];
+
+  for (const item of cases) {
+    const got = await logged(item.request, item.origin);
+    assert.equal(got.decisions.length, 1, item.ga + " " + item.country);
+    assertDecisionLog(got.decisions[0], {
+      ga: item.ga,
+      country: item.country,
+      gpc: item.gpc,
+      had_snippet: item.had_snippet,
+    }, got.lines[0]);
+  }
+
+  const plain = await logged(makeRequest({ country: "US" }), {
+    headers: { get: () => "text/plain" },
+    body: "hello",
+  });
+  assert.deepEqual(plain.decisions, []);
+
+  const usKeep = await logged(makeRequest({ country: "US" }), withSnippet);
+  assert.equal(usKeep.decisions.length, 1);
+  assert.equal(usKeep.decisions[0].ga, "keep");
+  assert.equal(usKeep.decisions.filter((line) => line.ga === "inject").length, 0);
+  assert.equal((typeof usKeep.result.text === "function" ? await usKeep.result.text() : usKeep.result.body).match(/googletagmanager\.com\/gtag\/js/g).length, 1);
+
+  const usNone = await logged(makeRequest({ country: "US" }), withoutSnippet, null);
+  assert.equal(usNone.decisions.length, 1);
+  assertDecisionLog(usNone.decisions[0], {
+    ga: "none",
+    country: "US",
+    gpc: false,
+    had_snippet: false,
+  }, usNone.lines[0]);
+  assert.equal(usNone.result, withoutSnippet);
 });
 
 test("the page script still sends cws_click only when gtag exists", () => {

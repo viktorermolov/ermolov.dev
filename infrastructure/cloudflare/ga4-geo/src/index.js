@@ -1,5 +1,6 @@
 import {
   GA_SNIPPET,
+  gpcOptOut,
   htmlHasOfficialGa,
   isHtmlContentType,
   shouldInjectGa,
@@ -29,24 +30,58 @@ async function peekHtml(response) {
   return null;
 }
 
+export function gaDecisionLine(request, ga, hadSnippet) {
+  const signals = signalsFromRequest(request);
+  const country = typeof signals.country === "string" ? signals.country.trim() : "";
+  return {
+    ga,
+    country,
+    gpc: gpcOptOut(signals.gpcHeader),
+    had_snippet: hadSnippet === true,
+  };
+}
+
+function logGaDecision(request, ga, hadSnippet) {
+  console.log(JSON.stringify(gaDecisionLine(request, ga, hadSnippet)));
+}
+
 export async function injectGa(request, origin, Rewriter) {
   if (!origin || !origin.headers || typeof origin.headers.get !== "function") return origin;
   if (!isHtmlContentType(origin.headers.get("content-type"))) return origin;
   if (!origin.body) return origin;
 
   const html = await peekHtml(origin);
-  const present = html == null ? null : htmlHasOfficialGa(html);
+  const had = html != null && htmlHasOfficialGa(html);
   const inject = shouldInjectGa(signalsFromRequest(request));
 
   if (inject) {
-    if (present !== false) return origin;
-    if (typeof Rewriter !== "function") return origin;
-    return new Rewriter().on("head", { element: appendGaSnippet }).transform(origin.clone());
+    if (html == null) {
+      logGaDecision(request, "none", false);
+      return origin;
+    }
+    if (had) {
+      logGaDecision(request, "keep", true);
+      return origin;
+    }
+    if (typeof Rewriter !== "function") {
+      logGaDecision(request, "none", false);
+      return origin;
+    }
+    const rewritten = new Rewriter().on("head", { element: appendGaSnippet }).transform(origin.clone());
+    logGaDecision(request, "inject", false);
+    return rewritten;
   }
 
-  if (html == null || !htmlHasOfficialGa(html)) return origin;
+  if (!had) {
+    logGaDecision(request, "none", false);
+    return origin;
+  }
   const stripped = stripOfficialGa(html);
-  if (stripped === html) return origin;
+  if (stripped === html) {
+    logGaDecision(request, "none", true);
+    return origin;
+  }
+  logGaDecision(request, "strip", true);
   return responseWithBody(origin, stripped);
 }
 
