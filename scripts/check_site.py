@@ -778,8 +778,10 @@ def check_workspace_mcp(root, results, home_text):
     assert taglines == [WORKSPACE_TAGLINE], 'homepage Workspace MCP card: tagline'
     assert 'Available on the Chrome Web Store' not in row and 'Coming soon' not in row, (
         'homepage Workspace MCP card has no Chrome Web Store chip')
-    assert 'class="chip chip--live project__link"' in row, 'homepage chip stays clickable'
-    assert '>Open source on GitHub</a>' in row and '>GitHub</a>' in row and '>Note</a>' in row
+    assert 'Live on Chrome Web Store' not in row, 'homepage Workspace MCP card has no store status'
+    assert 'chip--live' not in row, 'homepage Workspace MCP card has no filled status pill'
+    assert row.count('>GitHub</a>') == 1, 'homepage Workspace MCP card: one GitHub action'
+    assert '>Learn more</a>' in row and '>Note</a>' in row
     assert 'src="/img/workspace-mcp/icon-128.png"' in row
     assert 'alt=""' in row
     assert f'src="/img/workspace-mcp/dashboard.webp"' in row
@@ -789,7 +791,7 @@ def check_workspace_mcp(root, results, home_text):
     row_links = hrefs(row_page)
     assert '/workspace-mcp/' in row_links, 'card name links to the product page'
     home_github = [link for link in row_links if urlsplit(link).path.rstrip('/') == '/viktorermolov/workspace-mcp']
-    assert len(home_github) == 2, 'homepage chip and GitHub link'
+    assert len(home_github) == 1, 'homepage GitHub action'
     for link in home_github:
         assert urlsplit(link).query == WORKSPACE_HOME_QUERY, f'homepage GitHub UTM {link}'
     meta_links = []
@@ -804,12 +806,24 @@ def check_workspace_mcp(root, results, home_text):
         assert 'project__link' in classes, (
             f'homepage Workspace MCP card: project__link missing on {href}')
         meta_links.append(href)
-    assert len(meta_links) == 3, 'homepage Workspace MCP card: chip, GitHub and Note links'
+    assert len(meta_links) == 2, 'homepage Workspace MCP card: GitHub and Note links'
     home_notes = [link for link in row_links if urlsplit(urljoin(SITE, link)).path == WORKSPACE_NOTE]
     assert len(home_notes) == 1, 'homepage note link'
     assert not urlsplit(home_notes[0]).query, 'homepage note link has no UTM'
-    cws_rows = [item for item in rows if 'Available on the Chrome Web Store' in item]
-    assert len(cws_rows) == 2, 'Clipstay and Pagestay keep the Chrome Web Store chip'
+    cws_rows = [item for item in rows if 'Live on Chrome Web Store' in item]
+    assert len(cws_rows) == 2, 'Clipstay and Pagestay show a Chrome Web Store status'
+    for item in cws_rows:
+        assert 'chip--live' not in item, 'store status is not a filled button'
+        assert '>Add to Chrome</a>' in item and '>Learn more</a>' in item
+        card = Page()
+        card.feed(item)
+        adds = [href for href in hrefs(card) if STORE_HOST in href]
+        assert len(adds) == 1, 'homepage store card: one Add to Chrome link'
+        params = query_map(adds[0])
+        assert params.get('utm_source') == 'ermolov.dev' and params.get('utm_medium') == 'referral', (
+            'homepage Add to Chrome keeps the referral UTM')
+        assert params.get('utm_content') == 'home-card', 'homepage Add to Chrome marks the home card'
+        assert params.get('utm_campaign') in ('clipstay', 'pagestay'), 'homepage Add to Chrome campaign'
     for slug in ('clipstay', 'pagestay'):
         assert f'href="/{slug}/"' in cws_rows[0] + cws_rows[1]
         assert 'Add to Chrome' in results[f'{SITE}{slug}/'][0], f'{slug}: Add to Chrome is unchanged'
@@ -1147,7 +1161,7 @@ def prove_workspace_copy_pinned(root):
         '<p class="product-hero__brand"><img src="/img/workspace-mcp/icon-128.png" '
         f'alt="" width="44" height="44"><span>{WORKSPACE_NAME}</span></p>'
     )
-    github_class = 'class="project__link" href="https://github.com/viktorermolov/workspace-mcp?'
+    github_class = 'class="btn btn--primary project__link" href="https://github.com/viktorermolov/workspace-mcp?'
     note_class = 'class="project__link" href="/notes/workspace-mcp/"'
     cases = (
         ('tagline removed', home, original_home, tagline_p, '', 'homepage Workspace MCP card: tagline'),
@@ -1188,7 +1202,7 @@ def prove_workspace_copy_pinned(root):
             home,
             original_home,
             github_class,
-            github_class.replace('class="project__link"', 'class="text-link"', 1),
+            github_class.replace('project__link', 'text-link', 1),
             'homepage Workspace MCP card: project__link',
         ),
         (

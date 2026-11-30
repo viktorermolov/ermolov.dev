@@ -4,7 +4,7 @@
 {{- else -}}
 {{- $store := or .Params.store "Chrome Web Store" -}}
 {{- if eq .Params.status "live" -}}
-  <span class="chip chip--live">Available on the {{ $store }}</span>
+  <span class="status-label">Live on {{ $store }}{{ with .Params.version }} · {{ . }}{{ end }}</span>
 {{- else if eq .Params.status "archived" -}}
   <span class="chip">Archived</span>
 {{- else -}}

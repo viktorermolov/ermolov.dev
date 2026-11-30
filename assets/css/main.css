@@ -127,12 +127,15 @@ a.chip--live { color: var(--on-accent); }
 .project:hover { background: var(--tint); }
 .project__icon { width: 72px; height: 72px; border-radius: 16px; }
 .project__name { font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
-.project__name a { color: var(--ink); text-decoration: none; }
+.project__name a { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .project__name a::after { content: ""; position: absolute; inset: 0; }
 .project__name a:focus-visible { outline-offset: 6px; }
 .project__tagline { margin: 10px 0 18px; color: var(--muted); max-width: 30em; }
-.project__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: .98rem; }
+.project__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 8px; }
+.project__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin: 0; font-family: var(--font-display); font-weight: 600; font-size: .98rem; }
 .project__link { position: relative; z-index: 1; }
+.project__meta .project__link { display: inline-flex; align-items: center; min-height: 44px; }
+.status-label { color: var(--muted); font-weight: 600; }
 .project__shot { border-radius: 14px; border: 1px solid var(--line); box-shadow: var(--shadow); }
 
 /* Notes */
