@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-from check_site import REMOVED_NOTE_SLUGS, homepage_alias_redirect
+from check_site import REMOVED_NOTE_SLUGS, assert_alias_has_no_email, check, homepage_alias_redirect
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFINITION = {
@@ -61,12 +61,7 @@ def check_page(path, html):
     assert '__cf_email__' not in html, f'{path}: built HTML must not contain the edge rewrite'
 
 
-def main():
-    if len(sys.argv) != 2:
-        sys.exit('usage: python3 scripts/check_email_obfuscation.py <hugo-destination>')
-    root = Path(sys.argv[1]).resolve()
-    payload = json.loads((ROOT / 'infrastructure/cloudflare/email-obfuscation.json').read_text())
-    check_definition(payload)
+def check_built_pages(root):
     pages = sorted(path for path in root.rglob('*.html') if path.is_file())
     assert pages, f'{root}: no HTML pages'
     missing = [rel for rel in REQUIRED if not (root / rel).is_file()]
@@ -78,6 +73,7 @@ def main():
         relative = path.relative_to(root)
         html = path.read_text()
         if relative.as_posix() in alias_paths:
+            assert_alias_has_no_email(relative.as_posix(), html)
             assert homepage_alias_redirect(html), (
                 f'{relative}: removed note must be a homepage alias with no email address')
             alias_pages += 1
@@ -85,7 +81,52 @@ def main():
         check_page(relative, html)
         content_pages += 1
     assert alias_pages == len(REMOVED_NOTE_SLUGS), 'removed note alias redirects'
+    return content_pages
+
+
+def prove_alias_email_rejected(root):
+    """Each injected address or edge-rewrite marker must fail both checkers."""
+    path = root / 'notes' / 'dependable-automation' / 'index.html'
+    original = path.read_text()
+    injections = (
+        ('bare address', '<body><p>viktor@ermolov.dev</p></body>'),
+        ('cdn-cgi marker', '<a href="/cdn-cgi/l/email-protection"></a>'),
+        ('cf email class', '<span class="__cf_email__"></span>'),
+        ('entity mailto', '<p>&#109;ailto:</p>'),
+        ('other address', '<p>other@example.com</p>'),
+    )
+    runners = (
+        ('check_email_obfuscation', check_built_pages),
+        ('check_site', check),
+    )
+    try:
+        for label, snippet in injections:
+            path.write_text(original.replace('</html>', snippet + '\n</html>', 1))
+            for name, runner in runners:
+                try:
+                    runner(root)
+                except AssertionError as error:
+                    message = str(error)
+                    assert 'notes/dependable-automation/index.html' in message, (
+                        f'{label} via {name} did not name the alias file: {message}')
+                    print(f'FAIL {name}: {label}: {message}')
+                    continue
+                raise AssertionError(f'{label}: {name} accepted an alias that must be rejected')
+    finally:
+        path.write_text(original)
+    check_built_pages(root)
+    print('PASS: alias files restored and the clean build still passes')
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit('usage: python3 scripts/check_email_obfuscation.py <hugo-destination>')
+    root = Path(sys.argv[1]).resolve()
+    payload = json.loads((ROOT / 'infrastructure/cloudflare/email-obfuscation.json').read_text())
+    check_definition(payload)
+    content_pages = check_built_pages(root)
     print(f'PASS: email_obfuscation=off and {content_pages} HTML pages keep mailto inside email_off')
+    prove_alias_email_rejected(root)
 
 
 if __name__ == '__main__':

@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 from email.utils import parsedate_to_datetime
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qsl, urljoin, urlsplit, unquote
@@ -65,6 +66,24 @@ REMOVED_NOTE_SLUGS = (
 )
 
 
+def assert_alias_has_no_email(path, html):
+    """Email invariants from check_page() that do not require an email_off region.
+
+    Alias stubs have no mailto exemption, so the contact address, any other address,
+    an entity-encoded mailto, and the Cloudflare rewrite markers are all rejected.
+    """
+    plain = unescape(html)
+    folded = plain.casefold()
+    assert 'viktor@ermolov.dev' not in html and 'viktor@ermolov.dev' not in plain, (
+        f'{path}: contact address is outside email_off')
+    assert '/cdn-cgi/l/email-protection' not in html and '/cdn-cgi/l/email-protection' not in plain, (
+        f'{path}: built HTML must not contain the edge rewrite')
+    assert '__cf_email__' not in html and '__cf_email__' not in plain, (
+        f'{path}: built HTML must not contain the edge rewrite')
+    assert 'mailto:' not in folded, f'{path}: mailto link is outside email_off'
+    assert '@' not in plain, f'{path}: email address in alias redirect'
+
+
 def homepage_alias_redirect(html):
     """True for a Hugo alias stub that refreshes to the homepage and is not a content page."""
     page = Page()
@@ -75,9 +94,16 @@ def homepage_alias_redirect(html):
                if tag == 'meta' and attrs.get('http-equiv', '').lower() == 'refresh']
     robots = [attrs.get('content', '') for tag, attrs in page.elements
               if tag == 'meta' and attrs.get('name', '').lower() == 'robots']
+    plain = unescape(html)
+    folded = plain.casefold()
     return (canonical == [SITE] and refresh == [f'0; url={SITE}'] and robots == ['noindex']
             and not any(tag == 'h1' for tag, _ in page.elements)
-            and 'mailto:' not in html and GA_MEASUREMENT_ID not in html)
+            and 'mailto:' not in html and GA_MEASUREMENT_ID not in html
+            and 'viktor@ermolov.dev' not in html and 'viktor@ermolov.dev' not in plain
+            and '/cdn-cgi/l/email-protection' not in html and '/cdn-cgi/l/email-protection' not in plain
+            and '__cf_email__' not in html and '__cf_email__' not in plain
+            and 'mailto:' not in folded
+            and '@' not in plain)
 
 
 def check_removed_note_alias_source():
@@ -95,9 +121,12 @@ def removed_note_alias_paths(root):
     found = set()
     for slug in REMOVED_NOTE_SLUGS:
         path = root / 'notes' / slug / 'index.html'
-        assert path.is_file(), f'notes/{slug}/index.html: origin alias redirect missing'
-        assert homepage_alias_redirect(path.read_text()), (
-            f'notes/{slug}/index.html: must refresh to {SITE} and stay out of the index')
+        label = f'notes/{slug}/index.html'
+        assert path.is_file(), f'{label}: origin alias redirect missing'
+        text = path.read_text()
+        assert_alias_has_no_email(label, text)
+        assert homepage_alias_redirect(text), (
+            f'{label}: must refresh to {SITE} and stay out of the index')
         found.add(path.resolve())
     return found
 
