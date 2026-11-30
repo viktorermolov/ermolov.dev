@@ -822,6 +822,27 @@ def check_workspace_mcp(root, results, home_text):
         assert asset.is_file(), f'Missing asset: {relative}'
         assert hashlib.sha256(asset.read_bytes()).hexdigest() == digest, f'{relative}: sha256'
         assert image_size(asset) == size, f'{relative}: dimensions {image_size(asset)}'
+    og_image = metadata.get('og:image')
+    assert og_image == SITE + 'og/og-workspace-mcp.png', f'{WORKSPACE_URL}: product share image'
+    og_file = root / 'og' / 'og-workspace-mcp.png'
+    assert og_file.is_file(), 'Missing asset: og/og-workspace-mcp.png'
+    og_bytes = og_file.read_bytes()
+    assert og_bytes.startswith(b'\x89PNG\r\n\x1a\n'), 'og/og-workspace-mcp.png: PNG'
+    assert struct.unpack('>II', og_bytes[16:24]) == (1200, 630), 'og/og-workspace-mcp.png: 1200x630'
+    assert metadata.get('og:title') == (
+        'Workspace MCP — shared task board for AI agents, open source · Viktor E.'
+    ), f'{WORKSPACE_URL}: descriptive share title'
+
+
+def check_title_suffix(results):
+    """Alternatives pages use the same " · Viktor E." title suffix as the rest of the site."""
+    for path in ('clipstay/alternatives/', 'pagestay/alternatives/'):
+        url = SITE + path
+        title = re.search(r'<title>([^<]*)</title>', results[url][0])
+        assert title, f'{url}: title'
+        text = unescape(title.group(1))
+        assert text.endswith(f' · {BRAND}'), f'{url}: title suffix {text}'
+        assert ' | ' not in text, f'{url}: title uses the site separator'
 
 
 def check(root):
@@ -964,6 +985,7 @@ def check(root):
             assert article and article.get('url') == url and article.get('headline') and article.get('datePublished'), f'{url}: article structured data'
             assert page_metadata.get('og:type') == 'article', f'{url}: Open Graph article type'
     check_alternatives_store_utm(results)
+    check_title_suffix(results)
     check_cws_links(root)
     robots = RobotFileParser()
     robots.parse((root / 'robots.txt').read_text().splitlines())

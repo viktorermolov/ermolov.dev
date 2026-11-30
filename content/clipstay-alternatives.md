@@ -1,6 +1,5 @@
 ---
 title: "Clipboard manager for Chrome after the Manifest V2 removal"
-seoTitle: "Chrome Clipboard Manager After Manifest V2 | Clipstay"
 description: "Need a clipboard manager after Manifest V2 removal? Clipstay saves text copied in Chrome, with search, pins and one-click copy-back. See how it works."
 date: 2026-10-15
 url: "/clipstay/alternatives/"
