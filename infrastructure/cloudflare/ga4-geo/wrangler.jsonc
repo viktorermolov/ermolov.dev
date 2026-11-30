@@ -1,0 +1,18 @@
+{
+  "name": "ermolov-ga4-geo",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-30",
+  "account_id": "52a5f4d5c9b84f6ab34ad87c1651f61d",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "ermolov.dev/*",
+      "zone_name": "ermolov.dev"
+    },
+    {
+      "pattern": "www.ermolov.dev/*",
+      "zone_name": "ermolov.dev"
+    }
+  ]
+}

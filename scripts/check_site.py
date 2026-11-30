@@ -60,6 +60,15 @@ ATOM_LINK = '{http://www.w3.org/2005/Atom}link'
 GA_MEASUREMENT_ID = 'G-CV3FSD2MY4'
 GA_TAG_SRC = f'https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}'
 GA_CONFIG = re.compile(r"gtag\(\s*'config'\s*,\s*'([^']*)'\s*(,\s*\{.*?\})?\s*\)", re.DOTALL)
+CF_BEACON_SRC = 'https://static.cloudflareinsights.com/beacon.min.js'
+# Named list from issue #109: EU27 + IS LI NO + GB + CH. The spec text also says
+# "31 codes"; these 32 codes are the list that text actually names.
+GA_BLOCKED_COUNTRIES = (
+    'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
+    'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
+    'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
+    'IS', 'LI', 'NO', 'GB', 'CH',
+)
 # Retired in October 2026. Cloudflare 301s these paths; the origin publishes the same redirect.
 REMOVED_NOTE_SLUGS = (
     'dependable-automation',
@@ -430,8 +439,75 @@ def check_not_found(root):
                    for tag, attrs in page.elements), f'{url}: 404 theme script present'
 
 
+def check_ga4_worker_source():
+    """The official snippet lives in the Worker. Routes fail open. No paid bindings.
+
+    These are the same snippet invariants previously checked on every built page:
+    one default gtag config, no send_page_view, no page_location. Built HTML is
+    checked separately and must not contain the tag.
+    """
+    repo = Path(__file__).resolve().parents[1]
+    worker = repo / 'infrastructure' / 'cloudflare' / 'ga4-geo'
+    decision = (worker / 'src' / 'decision.js').read_text()
+    index = (worker / 'src' / 'index.js').read_text()
+    wrangler = json.loads((worker / 'wrangler.jsonc').read_text())
+    routes_doc = json.loads((worker / 'routes.json').read_text())
+    config = (repo / 'config.toml').read_text()
+    workflow = (repo / '.github' / 'workflows' / 'check.yml').read_text()
+
+    assert f'gaMeasurementId = "{GA_MEASUREMENT_ID}"' in config, 'config.toml keeps the public measurement ID'
+    assert GA_TAG_SRC in decision, f'worker: official gtag.js for {GA_MEASUREMENT_ID}'
+    assert f'<script async src="{GA_TAG_SRC}"></script>' in decision, (
+        'worker: official gtag.js is async')
+    assert "gtag('js', new Date())" in decision, 'worker: official gtag.js install'
+    configs = GA_CONFIG.findall(decision)
+    assert len(configs) == 1, 'worker: one gtag config call'
+    measurement_id, extra = configs[0]
+    assert measurement_id == GA_MEASUREMENT_ID and not extra, (
+        'worker: default GA4 config keeps page_view and campaign parameters')
+    assert 'send_page_view' not in decision and 'page_location' not in decision, (
+        'worker: do not replace the default page view')
+    for code in GA_BLOCKED_COUNTRIES:
+        assert f'"{code}"' in decision, f'worker blocked list missing {code}'
+    assert 'HTMLRewriter' in index, 'worker injects with HTMLRewriter'
+    assert 'passThroughOnException' in index, 'uncaught exceptions pass through to origin'
+    assert 'cache.put' not in index and 'caches.default' not in index, (
+        'worker must not store rewritten HTML in the cache')
+
+    assert wrangler.get('name') == 'ermolov-ga4-geo', 'worker script name'
+    assert wrangler.get('main') == 'src/index.js', 'worker entry point'
+    assert wrangler.get('workers_dev') is False, 'do not publish a workers.dev hostname'
+    assert wrangler.get('preview_urls') is False, 'do not enable preview URLs'
+    assert wrangler.get('account_id') == '52a5f4d5c9b84f6ab34ad87c1651f61d', 'worker account'
+    assert 'custom_domain' not in json.dumps(wrangler), 'routes must not create DNS records'
+    for key in (
+        'kv_namespaces', 'durable_objects', 'd1_databases', 'r2_buckets', 'queues',
+        'analytics_engine_datasets', 'services', 'limits', 'tail_consumers', 'logpush',
+        'triggers', 'vars',
+    ):
+        assert key not in wrangler, f'Worker config must stay on the Free plan, found {key}'
+    patterns = [route.get('pattern') for route in wrangler.get('routes', [])]
+    assert patterns == ['ermolov.dev/*', 'www.ermolov.dev/*'], patterns
+    for route in wrangler['routes']:
+        assert route.get('zone_name') == 'ermolov.dev', route
+        assert 'custom_domain' not in route, route
+
+    assert routes_doc.get('zone_id') == '3532291be695455e1ce46639f0a7dcb4', 'GA route zone'
+    assert routes_doc.get('script') == wrangler['name'], 'GA route script'
+    assert routes_doc.get('request_limit_fail_open') is True, 'GA routes fail open'
+    documented = []
+    for route in routes_doc.get('routes', []):
+        assert route.get('script') == wrangler['name'], route
+        assert route.get('request_limit_fail_open') is True, route
+        documented.append(route.get('pattern'))
+    assert documented == patterns, documented
+    assert 'wrangler deploy' not in workflow, 'CI must not deploy the Worker'
+    assert 'workers/routes' not in workflow, 'CI must not create Worker routes'
+
+
 def check_google_analytics(root, alias_paths):
-    """Every content page loads the existing GA4 stream and leaves campaign parameters to gtag.js."""
+    """Built HTML does not load GA4. The Worker source keeps the official snippet."""
+    check_ga4_worker_source()
     pages = sorted(root.rglob('*.html'))
     assert pages, 'generated HTML'
     required = (
@@ -447,24 +523,14 @@ def check_google_analytics(root, alias_paths):
         assert relative in found, f'{relative.as_posix()}: public page missing'
     for path in pages:
         label = path.relative_to(root).as_posix()
+        text = path.read_text()
+        assert 'googletagmanager.com' not in text, f'{label}: built HTML must not load gtag.js'
+        assert 'gtag(' not in text, f'{label}: built HTML must not call gtag'
         if path.resolve() in alias_paths:
-            text = path.read_text()
             assert GA_MEASUREMENT_ID not in text and 'gtag(' not in text, (
                 f'{label}: removed note alias is not a tracked page')
             continue
-        text = path.read_text()
-        page = Page()
-        page.feed(text)
-        assert any(tag == 'script' and attrs.get('src') == GA_TAG_SRC and 'async' in attrs
-                   for tag, attrs in page.elements), f'{label}: official gtag.js for {GA_MEASUREMENT_ID}'
-        assert "gtag('js', new Date())" in text, f'{label}: official gtag.js install'
-        configs = GA_CONFIG.findall(text)
-        assert len(configs) == 1, f'{label}: one gtag config call'
-        measurement_id, extra = configs[0]
-        assert measurement_id == GA_MEASUREMENT_ID and not extra, (
-            f'{label}: default GA4 config keeps page_view and campaign parameters')
-        assert 'send_page_view' not in text and 'page_location' not in text, (
-            f'{label}: do not replace the default page view')
+        assert CF_BEACON_SRC in text, f'{label}: Cloudflare Web Analytics beacon stays on the page'
 
 
 def rss_links(page):

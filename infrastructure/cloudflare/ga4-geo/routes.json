@@ -1,0 +1,17 @@
+{
+  "zone_id": "3532291be695455e1ce46639f0a7dcb4",
+  "script": "ermolov-ga4-geo",
+  "request_limit_fail_open": true,
+  "routes": [
+    {
+      "pattern": "ermolov.dev/*",
+      "script": "ermolov-ga4-geo",
+      "request_limit_fail_open": true
+    },
+    {
+      "pattern": "www.ermolov.dev/*",
+      "script": "ermolov-ga4-geo",
+      "request_limit_fail_open": true
+    }
+  ]
+}

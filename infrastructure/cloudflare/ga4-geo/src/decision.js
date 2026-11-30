@@ -1,0 +1,86 @@
+// EEA (EU27 + IS, LI, NO) + GB + CH.
+// Issue #109 names this list and also says "31 codes". The named list is 32
+// distinct ISO 3166-1 alpha-2 codes. The unit test locks the named list.
+// Do not drop a country to make the count 31.
+
+export const GA_MEASUREMENT_ID = "G-CV3FSD2MY4";
+
+export const BLOCKED_COUNTRIES = new Set([
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR",
+  "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL",
+  "PL", "PT", "RO", "SK", "SI", "ES", "SE",
+  "IS", "LI", "NO",
+  "GB", "CH",
+]);
+
+// Same official install previously emitted by layouts/partials/head.html.
+// No config object: GA4 keeps the default page_view and reads campaign
+// parameters from the page address. assets/js/app.js sends cws_click only
+// when this snippet has defined window.gtag.
+export const GA_SNIPPET = [
+  "<!-- Google tag (gtag.js) -->",
+  '<script async src="https://www.googletagmanager.com/gtag/js?id=G-CV3FSD2MY4"></script>',
+  "<script>",
+  "  window.dataLayer = window.dataLayer || [];",
+  "  function gtag(){dataLayer.push(arguments);}",
+  "  gtag('js', new Date());",
+  "",
+  "  gtag('config', 'G-CV3FSD2MY4');",
+  "</script>",
+].join("\n");
+
+export function normalizeCountry(country) {
+  if (typeof country !== "string") return "";
+  return country.trim().toUpperCase();
+}
+
+export function gpcOptOut(headerValue) {
+  if (headerValue == null) return false;
+  return String(headerValue)
+    .split(",")
+    .some((part) => part.trim() === "1");
+}
+
+// Fail closed: missing, empty, unknown, XX, T1, a blocked country, a
+// non-alpha-2 value, or Sec-GPC: 1 all skip GA.
+export function shouldInjectGa({ country, gpcHeader } = {}) {
+  if (gpcOptOut(gpcHeader)) return false;
+  const code = normalizeCountry(country);
+  if (!code || code === "XX" || code === "T1") return false;
+  if (!/^[A-Z]{2}$/.test(code)) return false;
+  if (BLOCKED_COUNTRIES.has(code)) return false;
+  return true;
+}
+
+export function isHtmlContentType(contentType) {
+  if (contentType == null || contentType === "") return false;
+  const media = String(contentType).split(";", 1)[0].trim().toLowerCase();
+  return media === "text/html";
+}
+
+export function signalsFromRequest(request) {
+  try {
+    if (!request || typeof request !== "object") {
+      return { country: "", gpcHeader: "1" };
+    }
+    const cf = request.cf;
+    const country = cf && typeof cf === "object" ? cf.country : "";
+    const headers = request.headers;
+    if (!headers || typeof headers.get !== "function") {
+      return { country: "", gpcHeader: "1" };
+    }
+    return { country, gpcHeader: headers.get("sec-gpc") };
+  } catch {
+    return { country: "", gpcHeader: "1" };
+  }
+}
+
+// HTMLRewriter element.append on head inserts the snippet as the last child,
+// immediately before the closing tag. Tests use this to materialize that
+// placement. The Worker itself streams through HTMLRewriter.
+export function insertBeforeHeadClose(html, snippet) {
+  if (typeof html !== "string" || html === "") return html;
+  const match = /<\/head\s*>/i.exec(html);
+  if (!match) return html;
+  return html.slice(0, match.index) + snippet + html.slice(match.index);
+}

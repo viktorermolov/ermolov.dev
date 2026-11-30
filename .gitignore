@@ -5,3 +5,4 @@ resources/_gen/
 .claude/worktrees/
 .DS_Store
 .env*
+.wrangler/
