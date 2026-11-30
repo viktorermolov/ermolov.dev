@@ -234,6 +234,9 @@ def hrefs(page):
 X_PROFILE = 'https://x.com/vikermolov'
 FOOTER_NAV = re.compile(r'<nav class="footer-links"[^>]*>(.*?)</nav>', re.DOTALL)
 FOOTER_X = re.compile(r'<a href="' + re.escape(X_PROFILE) + r'" rel="me">X</a>')
+FOOTER_PRIVACY = re.compile(r'<a href="/privacy/">Privacy</a>')
+FOOTER_TERMS = re.compile(r'<a href="/terms/">Terms of Sale</a>')
+SITE_LEGAL_PAGES = ('privacy/index.html', 'terms/index.html')
 
 
 def check_footer_x_and_homepage_alternatives(root, results, alias_paths):
@@ -266,6 +269,36 @@ def check_footer_x_and_homepage_alternatives(root, results, alias_paths):
         'Clipstay and Pagestay alternatives pages')
     for path in alternatives:
         assert path in row_paths, f'{SITE}: homepage project row links to {path}'
+
+
+def check_site_legal_links(root, alias_paths):
+    """Every content page footer links the site privacy policy and Terms of Sale.
+
+    /privacy/ and /terms/ must be in the build. Clipstay and Pagestay show
+    Terms of Sale beside the refund link.
+    """
+    for relative in SITE_LEGAL_PAGES:
+        assert (root / relative).is_file(), f'/{relative.split("/", 1)[0]}/ missing from the build'
+    html_pages = sorted(root.rglob('*.html'))
+    assert html_pages, 'generated HTML'
+    for path in html_pages:
+        label = path.relative_to(root).as_posix()
+        if path.resolve() in alias_paths:
+            continue
+        navs = FOOTER_NAV.findall(path.read_text())
+        assert len(navs) == 1, f'{label}: one footer link list'
+        nav = navs[0]
+        assert FOOTER_PRIVACY.search(nav), f'{label}: footer links to /privacy/ as Privacy'
+        assert FOOTER_TERMS.search(nav), f'{label}: footer links to /terms/ as Terms of Sale'
+    for slug in ('clipstay', 'pagestay'):
+        page = (root / slug / 'index.html').read_text()
+        plan = re.search(r'<section class="section" id="plan".*?</section>', page, re.DOTALL)
+        assert plan, f'/{slug}/: Free and Pro section'
+        expected = (
+            f'<a href="/{slug}/refunds/">Refund policy</a>. '
+            f'<a href="/terms/">Terms of Sale</a>.'
+        )
+        assert expected in plan.group(0), f'/{slug}/: Terms of Sale next to the refund link'
 
 
 def store_listing(link):
@@ -838,6 +871,7 @@ def check(root):
     for path in SOURCE_PROJECTS:
         assert path in home_links, f'{canonical + path.lstrip("/")}: linked from the homepage'
     check_footer_x_and_homepage_alternatives(root, results, alias_paths)
+    check_site_legal_links(root, alias_paths)
     check_workspace_mcp(root, results, text)
 
     privacy_url = canonical + PRIVACY_PATH.lstrip('/')
