@@ -1,4 +1,7 @@
-{{- /* Visitors never see "Pending review". Until a product is live they see a neutral "coming soon". */ -}}
+{{- /* Visitors never see "Pending review". Until a product is live they see a neutral "coming soon". A GitHub project never uses this chip. */ -}}
+{{- if .Params.github -}}
+{{- errorf "%s: a GitHub project does not use the Chrome Web Store status" .File.Path -}}
+{{- else -}}
 {{- $store := or .Params.store "Chrome Web Store" -}}
 {{- if eq .Params.status "live" -}}
   <span class="chip chip--live">Available on the {{ $store }}</span>
@@ -6,4 +9,5 @@
   <span class="chip">Archived</span>
 {{- else -}}
   <span class="chip">Coming soon to the {{ $store }}</span>
+{{- end -}}
 {{- end -}}

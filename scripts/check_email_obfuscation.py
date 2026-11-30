@@ -35,6 +35,7 @@ REQUIRED = (
     'pagestay/refunds/index.html',
     'clipstay/alternatives/index.html',
     'pagestay/alternatives/index.html',
+    'workspace-mcp/index.html',
 )
 
 
