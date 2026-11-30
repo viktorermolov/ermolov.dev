@@ -63,7 +63,7 @@ You also have the right to complain to a data protection authority: in the UK, t
 
 In the last 12 months, the site has collected identifiers (such as IP address and cookie IDs) and internet activity (such as pages viewed and links clicked), from your browser when you visit, for the purposes described above.
 
-[SELL/SHARE STATEMENT — pending GA4 settings confirmation]
+I do not sell or share your personal information, as "sell" and "share" are defined in California law. Google signals and ads personalization are turned off for this site, and Google Analytics is not loaded if your browser sends a Global Privacy Control signal. I disclose the categories above only to the service providers named in this policy, for the purposes described here.
 
 You have the right to know what personal information is collected about you, to have it deleted, and to have it corrected. You will not be treated differently for using these rights. To make a request, email [viktor@ermolov.dev](mailto:viktor@ermolov.dev).
 
