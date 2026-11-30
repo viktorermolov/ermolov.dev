@@ -32,7 +32,8 @@ enableGitInfo = true  # lastmod (sitemap, dateModified) = last commit touching t
   themeColorLight = "#f6f8fe"
   themeColorDark = "#081230"
   analyticsToken = "99147b109be9494d85d44b60d9b075a4"
-  # Existing GA4 web stream (property 565276342). Public measurement ID, not a secret.
+  # Public GA4 measurement ID (property 565276342). Not a secret.
+  # Hugo does not emit the tag. infrastructure/cloudflare/ga4-geo injects it.
   gaMeasurementId = "G-CV3FSD2MY4"
   twitterHandle = "@vikermolov"
 
