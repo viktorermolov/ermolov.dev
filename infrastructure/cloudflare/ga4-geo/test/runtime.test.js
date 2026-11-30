@@ -1,19 +1,17 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Miniflare } from "miniflare";
 
-import { GA_SNIPPET } from "../src/decision.js";
+import { GA_SNIPPET, productionGaBlock } from "../src/decision.js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-function page(withSnippet) {
-  const head = withSnippet
-    ? `<script>var keep = 1;</script>\n${GA_SNIPPET}`
-    : "<script>var keep = 1;</script>";
-  return `<!doctype html><html><head>${head}</head><body><p>Clipstay</p></body></html>`;
-}
+const workerRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+const repoRoot = join(workerRoot, "../../..");
 
 function counts(html) {
   return {
@@ -22,12 +20,32 @@ function counts(html) {
   };
 }
 
-test("workerd strips an existing snippet and injects only one", async () => {
-  let originHtml = page(true);
+function productionIndex() {
+  const dest = mkdtempSync(join(tmpdir(), "ga4-hugo-"));
+  const built = spawnSync("hugo", ["--environment", "production", "--destination", dest], {
+    cwd: repoRoot,
+    encoding: "utf8",
+  });
+  assert.equal(built.status, 0, built.stderr || built.stdout);
+  return readFileSync(join(dest, "index.html"), "utf8");
+}
+
+test("workerd strips the published snippet and the comment form, and injects only one", async () => {
+  const built = productionIndex();
+  const published = productionGaBlock();
+  assert.equal(built.includes("Google tag (gtag.js)"), false);
+  assert.equal(built.includes(GA_SNIPPET), false);
+  assert.equal(built.includes(published), true);
+  assert.equal(counts(built).loaders, 1);
+  assert.equal(counts(built).configs, 1);
+
+  const commented = `<!doctype html><html><head><script>var keep = 1;</script>\n${GA_SNIPPET}</head><body><p>Clipstay</p></body></html>`;
+  const bare = "<!doctype html><html><head><script>var keep = 1;</script></head><body><p>Clipstay</p></body></html>";
+  let originHtml = built;
   const mf = new Miniflare({
     modules: true,
-    scriptPath: join(root, "src/index.js"),
-    modulesRoot: join(root, "src"),
+    scriptPath: join(workerRoot, "src/index.js"),
+    modulesRoot: join(workerRoot, "src"),
     modulesRules: [{ type: "ESModule", include: ["**/*.js"] }],
     // The installed workerd binary's newest compatibility date is 2026-08-06.
     // wrangler.jsonc keeps 2026-11-30 for the deployed Worker.
@@ -53,21 +71,29 @@ test("workerd strips an existing snippet and injects only one", async () => {
       const got = await run(country);
       assert.equal(got.loaders, 0, country);
       assert.equal(got.configs, 0, country);
-      assert.equal(got.html.includes("var keep = 1"), true, country);
       assert.equal(got.html.includes("gtag("), false, country);
+      assert.equal(got.html.includes("beacon.min.js"), true, country);
+      assert.equal(got.html.includes("data-theme"), true, country);
     }
 
     const gpc = await run("US", true);
     assert.equal(gpc.loaders, 0);
     assert.equal(gpc.configs, 0);
-    assert.equal(gpc.html.includes("var keep = 1"), true);
+    assert.equal(gpc.html.includes("beacon.min.js"), true);
 
     const us = await run("US");
     assert.equal(us.loaders, 1);
     assert.equal(us.configs, 1);
-    assert.equal(us.html.includes("var keep = 1"), true);
+    assert.equal(us.html.includes("beacon.min.js"), true);
 
-    originHtml = page(false);
+    originHtml = commented;
+    const commentedDe = await run("DE");
+    assert.equal(commentedDe.loaders, 0);
+    assert.equal(commentedDe.configs, 0);
+    assert.equal(commentedDe.html.includes("var keep = 1"), true);
+    assert.equal(commentedDe.html.includes("gtag("), false);
+
+    originHtml = bare;
     const injected = await run("US");
     assert.equal(injected.loaders, 1);
     assert.equal(injected.configs, 1);

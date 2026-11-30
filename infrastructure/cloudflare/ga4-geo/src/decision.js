@@ -67,6 +67,13 @@ export function officialComment() {
   return "<!-- Google tag (gtag.js) -->";
 }
 
+// Published HTML. Hugo drops the literal HTML comment, so the live page is
+// the loader and the config script only. GA_SNIPPET still includes the comment
+// for the template source and for a non-minified copy that kept it.
+export function productionGaBlock() {
+  return officialLoaderTag() + "\n" + officialConfigScript();
+}
+
 // Removes the exact Hugo template snippet from HTML that peekHtml already read.
 // String removal, not HTMLRewriter: the runtime does not construct a class
 // passed to HTMLRewriter.on, and element.remove() inside onEndTag throws.

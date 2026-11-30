@@ -10,6 +10,7 @@ import {
   GA_SNIPPET,
   insertBeforeHeadClose,
   isHtmlContentType,
+  productionGaBlock,
   shouldInjectGa,
   signalsFromRequest,
   stripOfficialGa,
@@ -198,20 +199,27 @@ test("blocked countries, a territory, GPC, and fail-closed strip an existing sni
     makeRequest({ country: "XX" }),
     makeRequest({}),
   ];
-  for (const request of requests) {
-    const html = insertBeforeHeadClose(
-      "<!doctype html><html><head><script>var keep = 1;</script></head><body><p>Clipstay</p></body></html>",
-      GA_SNIPPET,
-    );
-    const origin = htmlResponse(html);
-    const result = await run(request, origin, recordingRewriter(freshLog()));
-    const body = typeof result.text === "function" ? await result.text() : result.body;
-    assert.equal(body.includes("googletagmanager.com"), false);
-    assert.equal(body.includes("gtag("), false);
-    assert.equal(body.includes("Google tag (gtag.js)"), false);
-    assert.equal(body.includes("var keep = 1"), true);
-    assert.equal((body.match(/gtag\(\s*'config'/g) || []).length, 0);
-    assert.equal(stripOfficialGa(html).includes("var keep = 1"), true);
+  const published = productionGaBlock();
+  assert.equal(published.includes("Google tag (gtag.js)"), false);
+  assert.equal(GA_SNIPPET.includes(published), true);
+  assert.notEqual(published, GA_SNIPPET);
+  const shells = [
+    "<!doctype html><html><head><script>var keep = 1;</script></head><body><p>Clipstay</p></body></html>",
+  ];
+  for (const snippet of [published, GA_SNIPPET]) {
+    for (const request of requests) {
+      const html = insertBeforeHeadClose(shells[0], snippet);
+      const origin = htmlResponse(html);
+      const result = await run(request, origin, recordingRewriter(freshLog()));
+      const body = typeof result.text === "function" ? await result.text() : result.body;
+      assert.equal(body.includes("googletagmanager.com"), false);
+      assert.equal(body.includes("gtag("), false);
+      assert.equal(body.includes("Google tag (gtag.js)"), false);
+      assert.equal(body.includes("var keep = 1"), true);
+      assert.equal((body.match(/gtag\(\s*'config'/g) || []).length, 0);
+      assert.equal(stripOfficialGa(html).includes("var keep = 1"), true);
+      assert.equal(stripOfficialGa(html).includes("googletagmanager.com"), false);
+    }
   }
 });
 
