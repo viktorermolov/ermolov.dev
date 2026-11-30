@@ -1,7 +1,8 @@
-// EEA (EU27 + IS, LI, NO) + GB + CH.
-// Issue #109 names this list and also says "31 codes". The named list is 32
-// distinct ISO 3166-1 alpha-2 codes. The unit test locks the named list.
-// Do not drop a country to make the count 31.
+// EEA (EU27 + IS, LI, NO) + GB + CH, plus territories Cloudflare reports
+// under their own ISO codes: EU outermost regions GF GP MQ RE YT MF
+// (TFEU Art. 349/355(1)), Åland AX, and GI JE GG IM (GDPR-equivalent laws).
+// Issue #109 named 32 codes and also said "31". The unit test locks this
+// full set. Do not drop a code to make an earlier count.
 
 export const GA_MEASUREMENT_ID = "G-CV3FSD2MY4";
 
@@ -11,6 +12,9 @@ export const BLOCKED_COUNTRIES = new Set([
   "PL", "PT", "RO", "SK", "SI", "ES", "SE",
   "IS", "LI", "NO",
   "GB", "CH",
+  "GF", "GP", "MQ", "RE", "YT", "MF",
+  "AX",
+  "GI", "JE", "GG", "IM",
 ]);
 
 // Same official install previously emitted by layouts/partials/head.html.

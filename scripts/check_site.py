@@ -61,13 +61,15 @@ GA_MEASUREMENT_ID = 'G-CV3FSD2MY4'
 GA_TAG_SRC = f'https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}'
 GA_CONFIG = re.compile(r"gtag\(\s*'config'\s*,\s*'([^']*)'\s*(,\s*\{.*?\})?\s*\)", re.DOTALL)
 CF_BEACON_SRC = 'https://static.cloudflareinsights.com/beacon.min.js'
-# Named list from issue #109: EU27 + IS LI NO + GB + CH. The spec text also says
-# "31 codes"; these 32 codes are the list that text actually names.
+# EU27 + IS LI NO + GB + CH, plus Cloudflare's separate codes for EU outermost
+# regions (GF GP MQ RE YT MF), Åland (AX), and GI JE GG IM.
 GA_BLOCKED_COUNTRIES = (
     'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
     'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
     'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE',
     'IS', 'LI', 'NO', 'GB', 'CH',
+    'GF', 'GP', 'MQ', 'RE', 'YT', 'MF', 'AX',
+    'GI', 'JE', 'GG', 'IM',
 )
 # Retired in October 2026. Cloudflare 301s these paths; the origin publishes the same redirect.
 REMOVED_NOTE_SLUGS = (

@@ -150,7 +150,7 @@ Cloudflare Web Analytics measures visits and performance with a public token (`a
 Google Analytics 4 uses measurement ID `G-CV3FSD2MY4` (`gaMeasurementId` in `config.toml`; the same constant is in the Worker). The Hugo build does not emit `gtag` or `googletagmanager.com`. The Worker [ga4-geo](../infrastructure/cloudflare/ga4-geo/) injects the official gtag.js snippet with HTMLRewriter, as the last child of `<head>`, only when all of these are true:
 
 - `request.cf.country` is a two-letter code, and it is not empty, `XX`, or `T1`;
-- that code is outside the blocked set: the EU27, Iceland (`IS`), Liechtenstein (`LI`), Norway (`NO`), the United Kingdom (`GB`), and Switzerland (`CH`);
+- that code is outside the blocked set: the EU27, Iceland (`IS`), Liechtenstein (`LI`), Norway (`NO`), the United Kingdom (`GB`), Switzerland (`CH`), the EU outermost regions Cloudflare reports on their own (`GF` French Guiana, `GP` Guadeloupe, `MQ` Martinique, `RE` Réunion, `YT` Mayotte, `MF` Saint Martin), Åland (`AX`), Gibraltar (`GI`), and the Crown Dependencies Jersey (`JE`), Guernsey (`GG`), and the Isle of Man (`IM`);
 - the request header `Sec-GPC` is not `1`.
 
 Anything else, including a missing `request.cf` object or an error while reading it, skips the snippet. The tag uses GA4's default `page_view` and campaign parsing, so parameters such as `utm_source`, `utm_medium`, and `utm_campaign` stay on the page address. A click on a link to the Clipstay or Pagestay Chrome Web Store listing still sends one `cws_click` event (`product`, `link_location`, `link_url`, `transport_type` `beacon`) from `assets/js/app.js`, and only when `window.gtag` exists. Links to other extensions' listings are not tracked. There is no consent banner and no Consent Mode. The visible email stays in the footer and the contact section. Product privacy pages describe this website measurement under "This website"; the extensions still have no analytics.
@@ -161,11 +161,11 @@ This Worker is Workers Free only: no KV, D1, R2, Durable Objects, Queues, Analyt
 
 Wrangler 4.169.1 cannot set the route fail-open flag (`request_limit_fail_open` is not in its config schema). The flag defaults to `false`. The desired value is recorded in [routes.json](../infrastructure/cloudflare/ga4-geo/routes.json) and must be applied with the API after every deploy. With the flag `true`, a request that hits the Free daily limit (100,000 requests per account, Error 1027) bypasses the Worker and is served from origin, which has no gtag. Inside the Worker, `ctx.passThroughOnException()` is armed before the origin fetch, and any exception during injection returns the origin response already in hand. `passThroughOnException` does not cover CPU or memory limits (Error 1102). Those are not the same switch as the route flag.
 
-Do not merge the site change to `master` until `/clipstay/privacy/` and `/pagestay/privacy/` disclose that GA4 is off for EEA, UK, and Switzerland visitors. That disclosure is issue [#107](https://github.com/viktorermolov/ermolov.dev/issues/107). Shipping this Worker without it leaves the privacy pages describing GA4 as if it loaded for every visitor.
+Do not merge the site change to `master` until `/clipstay/privacy/` and `/pagestay/privacy/` disclose that GA4 is off for visitors in that blocked set. That disclosure is issue [#107](https://github.com/viktorermolov/ermolov.dev/issues/107). Shipping this Worker without it leaves the privacy pages describing GA4 as if it loaded for every visitor.
 
 ### Deploy
 
-Deploying needs the owner's explicit go-ahead. It is not part of merging the documentation, and this repository's CI does not run it. From the repository root, with a token that can edit Workers scripts and routes on this zone (do not print the token):
+Builder deploys the Worker and the two routes after the merge, once Dev Guardian is PASS and the `site` check is green, per `ownership-matrix.md` Д-8. The deploy stays on Workers Free: no DNS or SSL changes, both routes fail open, and rollback is removing the route. This repository's CI does not deploy it. From the repository root, with a token that can edit Workers scripts and routes on this zone (do not print the token):
 
 ```sh
 npx --yes wrangler@4.169.1 deploy --config infrastructure/cloudflare/ga4-geo/wrangler.jsonc
@@ -205,7 +205,7 @@ Use a fresh query string and the user agent `ermolov-release-check/1.0 (+https:/
 
 1. Apex `/`, `/clipstay/`, and `/clipstay/privacy/` return 200.
 2. From a network Cloudflare classifies as outside the blocked set (the `cws_click` check is the US): the HTML contains `https://www.googletagmanager.com/gtag/js?id=G-CV3FSD2MY4` and one `gtag('config', 'G-CV3FSD2MY4')` with no config object. A click on a Clipstay or Pagestay Chrome Web Store link sends `cws_click` on that tag.
-3. From Germany (`DE`), the United Kingdom (`GB`), and Switzerland (`CH`): the HTML contains neither `googletagmanager.com` nor `gtag(`, and the browser does not set `_ga`. Request the same URL again immediately. It still has no gtag.
+3. From Germany (`DE`), the United Kingdom (`GB`), Switzerland (`CH`), and from each extra blocked code (`GF`, `GP`, `MQ`, `RE`, `YT`, `MF`, `AX`, `GI`, `JE`, `GG`, `IM`): the HTML contains neither `googletagmanager.com` nor `gtag(`, and the browser does not set `_ga`. Request the same URL again immediately. It still has no gtag.
 4. From a non-blocked network, send `Sec-GPC: 1`. The HTML has no gtag.
 5. `https://static.cloudflareinsights.com/beacon.min.js` is present in both the injected and the skipped responses.
 6. The route list still shows `request_limit_fail_open: true` for both patterns.
@@ -232,7 +232,7 @@ Confirm the script is gone from the route list, then confirm a public HTML respo
 npx --yes wrangler@4.169.1 delete ermolov-ga4-geo --config infrastructure/cloudflare/ga4-geo/wrangler.jsonc --force
 ```
 
-Redeploying the Worker and setting fail-open again is what turns GA back on outside the blocked countries. Putting the snippet back into the Hugo template would load GA for every visitor, including EEA, UK, and Switzerland, and is not the rollback.
+Redeploying the Worker and setting fail-open again is what turns GA back on outside the blocked countries. Putting the snippet back into the Hugo template would load GA for every visitor, including the EEA, the UK, Switzerland, the EU outermost regions, Åland, Gibraltar, and the Crown Dependencies, and is not the rollback.
 
 ## Search
 

@@ -203,7 +203,7 @@
 <script>
 (function(){var t;try{t=localStorage.getItem("theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);})();
 </script>
-{{- /* GA4 is not rendered here. infrastructure/cloudflare/ga4-geo injects the official gtag snippet on the HTML response, and only when the visitor's country is outside EEA/UK/CH and Sec-GPC is not 1. Built HTML must not reference googletagmanager.com. Store-listing clicks stay in assets/js/app.js and no-op when gtag is absent. */ -}}
+{{- /* GA4 is not rendered here. infrastructure/cloudflare/ga4-geo injects the official gtag snippet on the HTML response, and only when the visitor's country is outside the blocked set (EEA, UK, Switzerland, EU outermost regions, Åland, Gibraltar, and the Crown Dependencies) and Sec-GPC is not 1. Built HTML must not reference googletagmanager.com. Store-listing clicks stay in assets/js/app.js and no-op when gtag is absent. */ -}}
 {{- with .Site.Params.analyticsToken }}
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{ dict "token" . | jsonify }}'></script>
 {{- end }}

@@ -17,8 +17,11 @@ import { appendGaSnippet, handleRequest } from "../src/index.js";
 
 const NAMED_BLOCKED = (
   "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE " +
-  "IS LI NO GB CH"
+  "IS LI NO GB CH " +
+  "GF GP MQ RE YT MF AX GI JE GG IM"
 ).split(" ");
+
+const TERRITORY_BLOCKED = ["GF", "GP", "MQ", "RE", "YT", "MF", "AX", "GI", "JE", "GG", "IM"];
 
 const PAGE = "<!doctype html><html><head><title>Home</title><meta charset=\"utf-8\"></head><body><p>Clipstay</p></body></html>";
 
@@ -115,9 +118,9 @@ async function run(request, response, Rewriter) {
   return result;
 }
 
-test("blocked country list is the named EEA, UK, and Switzerland set", () => {
+test("blocked country list is the named EEA, UK, Switzerland, and territory set", () => {
   assert.equal(new Set(NAMED_BLOCKED).size, NAMED_BLOCKED.length);
-  assert.equal(NAMED_BLOCKED.length, 32);
+  assert.equal(NAMED_BLOCKED.length, 43);
   assert.deepEqual([...BLOCKED_COUNTRIES].sort(), [...NAMED_BLOCKED].sort());
   for (const code of NAMED_BLOCKED) {
     assert.equal(shouldInjectGa({ country: code }), false, code);
@@ -154,6 +157,24 @@ test("Global Privacy Control blocks GA even outside the country list", () => {
     shouldInjectGa(signalsFromRequest(makeRequest({ country: "US", brokenHeaders: true }))),
     false,
   );
+});
+
+test("EU outermost regions, Åland, and Crown Dependencies do not get the gtag snippet", async () => {
+  assert.equal(TERRITORY_BLOCKED.length, 11);
+  for (const code of TERRITORY_BLOCKED) {
+    assert.equal(NAMED_BLOCKED.includes(code), true, code);
+    assert.equal(BLOCKED_COUNTRIES.has(code), true, code);
+    assert.equal(shouldInjectGa({ country: code }), false, code);
+    assert.equal(shouldInjectGa({ country: code.toLowerCase() }), false, code);
+    const log = freshLog();
+    const origin = htmlResponse(PAGE);
+    const result = await run(makeRequest({ country: code }), origin, recordingRewriter(log));
+    assert.equal(result, origin, code);
+    assert.equal(result.body.includes(GA_SNIPPET), false, code);
+    assert.equal(result.body.includes("googletagmanager.com"), false, code);
+    assert.equal(result.body.includes("gtag("), false, code);
+    assert.equal(log.appends.length, 0, code);
+  }
 });
 
 test("countries outside EEA, UK, and Switzerland inject", () => {
