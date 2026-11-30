@@ -44,8 +44,9 @@
     });
   }
 
-  // Clicks to our Chrome Web Store listings. The tag is the existing gtag snippet;
-  // if that snippet is absent, there is nothing to send. Other listings are ignored.
+  // Clicks to our Chrome Web Store listings. window.gtag exists only when the
+  // ga4-geo Worker injected the snippet. If that snippet is absent, there is
+  // nothing to send. Other listings are ignored.
   var storeProducts = {
     biellalamlbfmgljmpfppaebblmmhokn: "clipstay",
     lehddjgolnpdbmmijbefdffhblbgiejj: "pagestay"
