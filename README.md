@@ -1,6 +1,6 @@
 # ermolov.dev
 
-The website of Viktor Ermolov, an independent developer who builds and maintains small software products, starting with Chrome extensions. It shows the products and hosts their pages (description, support, privacy policy). Hugo builds a static site; GitHub `master` deploys through DigitalOcean App Platform.
+The website of Viktor Ermolov, an independent developer who builds and maintains small software products: Chrome extensions, an MCP server for AI agents and an Apify actor. It shows the products and hosts their pages (description, support, privacy policy). Hugo builds a static site; GitHub `master` deploys through DigitalOcean App Platform.
 
 ## Develop and check
 
@@ -28,5 +28,7 @@ node --check assets/js/app.js
 2. Put the icon and screenshots in `static/img/<slug>/`.
 3. Keep `status: pending-review` until the product is published; the site shows "Coming soon" until it is `live`.
 4. Build and run `scripts/check_site.py`.
+
+A product with no Chrome Web Store listing and no GitHub repository sets `store`, `storeURL` and `ctaLabel` instead of `github` and `noteURL`. `storeURL` is the public listing, including its UTM parameters; the templates use that URL as written.
 
 Fonts: Bricolage Grotesque and Newsreader (SIL Open Font License; licenses in `static/fonts/`).

@@ -636,6 +636,7 @@ def check_notes_feed(root, results, notes):
 
 
 SOURCE_PROJECTS = ('/workspace-mcp/',)
+ACTOR_PROJECTS = ('/companies-house/',)
 WORKSPACE_URL = SITE + 'workspace-mcp/'
 WORKSPACE_GITHUB = 'https://github.com/viktorermolov/workspace-mcp'
 WORKSPACE_NOTE = '/notes/workspace-mcp/'
@@ -765,7 +766,7 @@ def check_workspace_mcp(root, results, home_text):
         assert not urlsplit(link).query and not urlsplit(link).fragment, f'{WORKSPACE_URL}: note link has no UTM'
 
     rows = re.findall(r'<article class="project">(.*?)</article>', home_text, re.DOTALL)
-    assert len(rows) == len(SOURCE_PROJECTS) + 2, 'homepage project cards'
+    assert len(rows) == len(SOURCE_PROJECTS) + len(ACTOR_PROJECTS) + 2, 'homepage project cards'
     workspace_rows = [row for row in rows if 'href="/workspace-mcp/"' in row]
     assert len(workspace_rows) == 1, 'homepage Workspace MCP card'
     row = workspace_rows[0]
@@ -778,8 +779,10 @@ def check_workspace_mcp(root, results, home_text):
     assert taglines == [WORKSPACE_TAGLINE], 'homepage Workspace MCP card: tagline'
     assert 'Available on the Chrome Web Store' not in row and 'Coming soon' not in row, (
         'homepage Workspace MCP card has no Chrome Web Store chip')
-    assert 'class="chip chip--live project__link"' in row, 'homepage chip stays clickable'
-    assert '>Open source on GitHub</a>' in row and '>GitHub</a>' in row and '>Note</a>' in row
+    assert 'Live on Chrome Web Store' not in row, 'homepage Workspace MCP card has no store status'
+    assert 'chip--live' not in row, 'homepage Workspace MCP card has no filled status pill'
+    assert row.count('>GitHub</a>') == 1, 'homepage Workspace MCP card: one GitHub action'
+    assert '>Learn more</a>' in row and '>Note</a>' in row
     assert 'src="/img/workspace-mcp/icon-128.png"' in row
     assert 'alt=""' in row
     assert f'src="/img/workspace-mcp/dashboard.webp"' in row
@@ -789,7 +792,7 @@ def check_workspace_mcp(root, results, home_text):
     row_links = hrefs(row_page)
     assert '/workspace-mcp/' in row_links, 'card name links to the product page'
     home_github = [link for link in row_links if urlsplit(link).path.rstrip('/') == '/viktorermolov/workspace-mcp']
-    assert len(home_github) == 2, 'homepage chip and GitHub link'
+    assert len(home_github) == 1, 'homepage GitHub action'
     for link in home_github:
         assert urlsplit(link).query == WORKSPACE_HOME_QUERY, f'homepage GitHub UTM {link}'
     meta_links = []
@@ -804,12 +807,30 @@ def check_workspace_mcp(root, results, home_text):
         assert 'project__link' in classes, (
             f'homepage Workspace MCP card: project__link missing on {href}')
         meta_links.append(href)
-    assert len(meta_links) == 3, 'homepage Workspace MCP card: chip, GitHub and Note links'
+    assert len(meta_links) == 2, 'homepage Workspace MCP card: GitHub and Note links'
     home_notes = [link for link in row_links if urlsplit(urljoin(SITE, link)).path == WORKSPACE_NOTE]
     assert len(home_notes) == 1, 'homepage note link'
     assert not urlsplit(home_notes[0]).query, 'homepage note link has no UTM'
-    cws_rows = [item for item in rows if 'Available on the Chrome Web Store' in item]
-    assert len(cws_rows) == 2, 'Clipstay and Pagestay keep the Chrome Web Store chip'
+    cws_rows = [item for item in rows if 'Live on Chrome Web Store' in item]
+    assert len(cws_rows) == 2, 'Clipstay and Pagestay show a Chrome Web Store status'
+    for item in cws_rows:
+        assert 'chip--live' not in item, 'store status is not a filled button'
+        assert '>Add to Chrome</a>' in item and '>Learn more</a>' in item
+        card = Page()
+        card.feed(item)
+        adds = [href for href in hrefs(card) if STORE_HOST in href]
+        assert len(adds) == 1, 'homepage store card: one Add to Chrome link'
+        params = query_map(adds[0])
+        assert params.get('utm_source') == 'ermolov.dev' and params.get('utm_medium') == 'referral', (
+            'homepage Add to Chrome keeps the referral UTM')
+        assert params.get('utm_content') == 'home-card', 'homepage Add to Chrome marks the home card'
+        title_href = re.search(r'<h3 class="project__name"><a href="([^"]*)">', item)
+        assert title_href, 'homepage store card title'
+        card_slug = urlsplit(title_href.group(1)).path.strip('/').split('/')[0]
+        assert params.get('utm_campaign') == card_slug, 'homepage Add to Chrome campaign matches the card'
+        parsed = cws_link(adds[0])
+        assert parsed and len(parsed[0]) == 1 and OUR_LISTINGS.get(parsed[0][0]) == card_slug, (
+            'homepage Add to Chrome opens this product')
     for slug in ('clipstay', 'pagestay'):
         assert f'href="/{slug}/"' in cws_rows[0] + cws_rows[1]
         assert 'Add to Chrome' in results[f'{SITE}{slug}/'][0], f'{slug}: Add to Chrome is unchanged'
@@ -903,6 +924,198 @@ def check_note_code_block(root, results):
         f'{url}: code inside the block drops the inline-code fill')
 
 
+COMPANIES_URL = SITE + 'companies-house/'
+COMPANIES_STORE = (
+    'https://apify.com/vermolov/companies-house'
+    '?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=companies-house'
+)
+COMPANIES_NAME = 'UK Companies House'
+COMPANIES_TAGLINE = 'UK company profiles, officers and PSC from the public register, on Apify.'
+COMPANIES_LEDE = (
+    'An Apify actor that looks up UK companies on the Companies House public register. '
+    'For each company it returns the profile and, if you want them, its officers and persons with significant control (PSC). '
+    'You bring your own free Companies House API key.'
+)
+COMPANIES_META = (
+    'An Apify actor that looks up UK company profiles, officers and persons with significant control (PSC) '
+    'from the Companies House Public Data API. $0.004 per company returned.'
+)
+COMPANIES_DISCLAIMER = (
+    'This actor is not affiliated with or endorsed by Companies House or the UK Government.'
+)
+COMPANIES_PRICE = (
+    '$0.004 per company returned and $0.00005 per run start, charged by Apify per event. '
+    'Lookups that fail are not charged the per-company price.'
+)
+COMPANIES_HOME_LEDE = (
+    'I’m Viktor, an independent developer. I make small software products: Chrome extensions, '
+    'an MCP server for AI agents and an Apify actor, all built and maintained by me.'
+)
+COMPANIES_ICON = (
+    'ecdf657437f3c40f00066e25941f596c43f3320a1363899cd3e02319e28d9569',
+    (128, 128),
+)
+
+
+def check_companies_house(root, results, home_text):
+    """UK Companies House is an Apify actor: no Chrome Web Store listing and no GitHub repo."""
+    assert len(COMPANIES_META) == 172, 'Companies House meta description length'
+    assert COMPANIES_URL in results, f'{COMPANIES_URL}: product page must be generated'
+    assert COMPANIES_URL + 'privacy/' not in results, f'{COMPANIES_URL}: do not invent a privacy page'
+    page_text, page_obj, metadata, nodes = results[COMPANIES_URL]
+    assert 'SoftwareApplication' not in nodes, f'{COMPANIES_URL}: not a Chrome Web Store application'
+    assert set(nodes) == {'Person', 'WebSite', 'WebPage'}, f'{COMPANIES_URL}: standalone page structured data'
+    assert 'installUrl' not in page_text, f'{COMPANIES_URL}: no Chrome Web Store installUrl'
+    assert metadata.get('description') == COMPANIES_META, f'{COMPANIES_URL}: meta description'
+    assert metadata.get('og:type') == 'website', f'{COMPANIES_URL}: Open Graph website type'
+    headings = re.findall(r'<h1 id="product-title" class="hero__title">([^<]*)</h1>', page_text)
+    assert headings == [COMPANIES_TAGLINE], f'{COMPANIES_URL}: heading'
+    brands = re.findall(
+        r'<p class="product-hero__brand"><img[^>]*><span>([^<]*)</span></p>',
+        page_text,
+    )
+    assert brands == [COMPANIES_NAME], f'{COMPANIES_URL}: brand name'
+    ledes = re.findall(r'<p class="hero__lede">([^<]*)</p>', page_text)
+    assert ledes == [COMPANIES_LEDE], f'{COMPANIES_URL}: lede'
+    assert f'<em>{COMPANIES_DISCLAIMER}</em>' in page_text, f'{COMPANIES_URL}: disclaimer'
+    assert COMPANIES_PRICE in page_text, f'{COMPANIES_URL}: price'
+    assert 'The current price is always on the <a href="' in page_text
+    assert '>Apify Store page</a>.' in page_text
+    assert '$0.004' in COMPANIES_META and '$0.004' in COMPANIES_PRICE
+    assert 'plus Apify usage' not in page_text, f'{COMPANIES_URL}: unverified usage phrase'
+    for phrase in ('Add to Chrome', 'Coming soon', 'Chrome Web Store', 'Leave a review'):
+        assert phrase not in page_text, f'{COMPANIES_URL}: {phrase}'
+    buttons = [attrs.get('href', '') for tag, attrs in page_obj.elements
+               if tag == 'a' and 'btn--primary' in attrs.get('class', '').split()]
+    assert buttons == [COMPANIES_STORE], f'{COMPANIES_URL}: store button'
+    assert '>Open on the Apify Store</a>' in page_text
+    store_links = [link for link in hrefs(page_obj) if urlsplit(link).netloc == 'apify.com']
+    assert store_links == [COMPANIES_STORE, COMPANIES_STORE], f'{COMPANIES_URL}: store links'
+    gov_links = [link for link in hrefs(page_obj)
+                 if urlsplit(link).netloc == 'developer.company-information.service.gov.uk']
+    assert len(gov_links) == 2, f'{COMPANIES_URL}: Companies House API links'
+    assert all(not urlsplit(link).query and not urlsplit(link).fragment for link in gov_links)
+    assert 'write to ' in page_text and 'viktor@ermolov.dev' in page_text
+    assert page_text.count('<!--email_off-->') == page_text.count('<!--/email_off-->')
+    assert 'src="/img/companies-house/icon-128.png"' in page_text
+
+    assert f'<p class="hero__lede">{COMPANIES_HOME_LEDE}</p>' in home_text, 'homepage intro'
+    assert 'starting with Chrome extensions' not in home_text, 'retired homepage intro'
+    _, _, home_meta, _ = results[SITE]
+    assert home_meta.get('description') == COMPANIES_HOME_LEDE, 'homepage meta description'
+    rows = re.findall(r'<article class="project">(.*?)</article>', home_text, re.DOTALL)
+    actor_rows = [row for row in rows if 'href="/companies-house/"' in row]
+    assert len(actor_rows) == 1, 'homepage Companies House card'
+    row = actor_rows[0]
+    assert f'<h3 class="project__name"><a href="/companies-house/">{COMPANIES_NAME}</a></h3>' in row
+    assert f'<p class="project__tagline">{COMPANIES_TAGLINE}</p>' in row
+    assert 'project__shot' not in row, 'Companies House card has no screenshot'
+    assert '>Open on Apify</a>' in row, 'homepage Companies House primary action'
+    assert '>Learn more</a>' in row, 'homepage Companies House secondary action'
+    assert 'chip--live' not in row, 'homepage Companies House status is not a filled button'
+    assert 'Add to Chrome' not in row, 'homepage Companies House is not a Chrome install'
+    assert '>Available on the Apify Store</a>' not in row, 'homepage Companies House has no duplicate store link'
+    assert '<span class="status-label">Live on Apify Store</span>' in row
+    assert 'Chrome Web Store' not in row and 'Coming soon' not in row and 'GitHub' not in row
+    row_page = Page()
+    row_page.feed(row)
+    row_store = [link for link in hrefs(row_page) if urlsplit(link).netloc == 'apify.com']
+    assert row_store == [COMPANIES_STORE], 'homepage store links'
+    cws_rows = [item for item in rows if 'Live on Chrome Web Store' in item]
+    assert len(cws_rows) == 2, 'Clipstay and Pagestay show a Chrome Web Store status'
+    for cws_row in cws_rows:
+        assert 'chip--live' not in cws_row, 'store status is not a filled button'
+        assert '<span class="status-label">Live on Chrome Web Store' in cws_row, (
+            'Clipstay and Pagestay status is plain text')
+        assert '>Add to Chrome</a>' in cws_row and '>Learn more</a>' in cws_row
+        assert 'apify.com' not in cws_row
+
+    sitemap = (root / 'sitemap.xml').read_text()
+    assert COMPANIES_URL in sitemap, f'{COMPANIES_URL}: sitemap'
+    assert COMPANIES_URL + 'privacy/' not in sitemap
+    relative = 'img/companies-house/icon-128.png'
+    asset = root / relative
+    digest, size = COMPANIES_ICON
+    assert asset.is_file(), f'Missing asset: {relative}'
+    assert hashlib.sha256(asset.read_bytes()).hexdigest() == digest, f'{relative}: sha256'
+    assert image_size(asset) == size, f'{relative}: dimensions'
+
+
+def _anchor_attr(raw, name):
+    match = re.search(rf'\b{name}="([^"]*)"', raw)
+    return match.group(1) if match else ''
+
+
+def check_homepage_card_actions(rows):
+    """Each homepage card has one primary link and one Learn more to its own page.
+
+    Add to Chrome must open that card's listing. Open on Apify must use the
+    listing URL once, with a single UTM set. A plain span styled as a button
+    does not count as the action.
+    """
+    assert rows, 'homepage project cards'
+    seen = set()
+    for row in rows:
+        title = re.search(r'<h3 class="project__name"><a href="([^"]*)">', row)
+        assert title, 'homepage card title link'
+        product_path = urlsplit(urljoin(SITE, title.group(1))).path
+        assert product_path not in seen, f'{product_path}: duplicate homepage card'
+        seen.add(product_path)
+        slug = product_path.strip('/').split('/')[0]
+        links = [
+            (_anchor_attr(raw, 'class').split(), unescape(_anchor_attr(raw, 'href')), text)
+            for raw, text in re.findall(r'<a\b([^>]*)>([^<]*)</a>', row)
+        ]
+        learn = [item for item in links if item[2] == 'Learn more']
+        assert len(learn) == 1, f'{product_path}: exactly one Learn more'
+        learn_classes, learn_href, _ = learn[0]
+        assert 'btn--primary' not in learn_classes, f'{product_path}: Learn more is not the primary button'
+        assert urlsplit(urljoin(SITE, learn_href)).path == product_path, (
+            f'{product_path}: Learn more opens this card')
+        assert not urlsplit(learn_href).query and not urlsplit(learn_href).fragment, (
+            f'{product_path}: Learn more has no query')
+        primaries = [item for item in links if 'btn--primary' in item[0]]
+        assert len(primaries) == 1, f'{product_path}: exactly one primary button'
+        primary_classes, primary_href, primary_text = primaries[0]
+        assert 'project__link' in primary_classes, f'{product_path}: primary button is a card link'
+        parsed_row = Page()
+        parsed_row.feed(row)
+        for tag, attrs in parsed_row.elements:
+            classes = attrs.get('class', '').split()
+            if 'btn--primary' in classes or 'chip--live' in classes:
+                assert tag == 'a' and attrs.get('href'), (
+                    f'{product_path}: filled action must be a link')
+        if slug in OUR_LISTINGS.values():
+            assert primary_text == 'Add to Chrome', f'{product_path}: primary action'
+            assert row.count('>Add to Chrome</a>') == 1, f'{product_path}: one Add to Chrome'
+            parsed = cws_link(primary_href)
+            assert parsed and len(parsed[0]) == 1 and OUR_LISTINGS.get(parsed[0][0]) == slug, (
+                f'{product_path}: Add to Chrome opens this product')
+            params = query_map(primary_href)
+            keys = [key for key, _ in parse_qsl(urlsplit(primary_href).query, keep_blank_values=True)]
+            for key in ('utm_source', 'utm_medium', 'utm_campaign', 'utm_content'):
+                assert keys.count(key) == 1, f'{product_path}: duplicated {key}'
+            assert params.get('utm_source') == 'ermolov.dev', f'{product_path}: utm_source'
+            assert params.get('utm_medium') == 'referral', f'{product_path}: utm_medium'
+            assert params.get('utm_campaign') == slug, f'{product_path}: utm_campaign'
+            assert params.get('utm_content') == 'home-card', f'{product_path}: utm_content'
+        elif slug == 'workspace-mcp':
+            assert primary_text == 'GitHub', f'{product_path}: primary action'
+            assert urlsplit(primary_href).path.rstrip('/') == '/viktorermolov/workspace-mcp', (
+                f'{product_path}: GitHub destination')
+            assert urlsplit(primary_href).query == WORKSPACE_HOME_QUERY, f'{product_path}: GitHub UTM'
+        elif slug == 'companies-house':
+            assert primary_text == 'Open on Apify', f'{product_path}: primary action'
+            assert primary_href == COMPANIES_STORE, f'{product_path}: Apify listing'
+            assert 'Add to Chrome' not in row, f'{product_path}: not a Chrome install'
+            keys = [key for key, _ in parse_qsl(urlsplit(primary_href).query, keep_blank_values=True)]
+            for key in ('utm_source', 'utm_medium', 'utm_campaign'):
+                assert keys.count(key) == 1, f'{product_path}: duplicated {key}'
+            assert 'utm_content' not in keys, f'{product_path}: store URL is used as written'
+        else:
+            raise AssertionError(f'{product_path}: unknown homepage card')
+
+
 def check(root):
     root = Path(root).resolve()
     check_removed_note_alias_source()
@@ -941,17 +1154,22 @@ def check(root):
     project_urls = sorted(url for url, (_, _, _, page_nodes) in results.items() if 'SoftwareApplication' in page_nodes)
     assert project_urls, 'At least one project page'
     rows = sum(1 for tag, attrs in page.elements if tag == 'article' and 'project' in attrs.get('class', '').split())
-    # Store applications keep one homepage row each. Listed source projects add their own rows.
-    # An unlisted row, or a missing store or source row, still fails.
-    assert rows == len(project_urls) + len(SOURCE_PROJECTS), 'Every project page has exactly one homepage row'
+    # Chrome Web Store applications, source projects and actor projects each keep one homepage row.
+    # An unlisted row, or a missing row, still fails.
+    assert rows == len(project_urls) + len(SOURCE_PROJECTS) + len(ACTOR_PROJECTS), (
+        'Every project page has exactly one homepage row')
     home_links = {urlsplit(urljoin(canonical, href)).path for href in hrefs(page)}
     for url in project_urls:
         assert urlsplit(url).path in home_links, f'{url}: linked from the homepage'
     for path in SOURCE_PROJECTS:
         assert path in home_links, f'{canonical + path.lstrip("/")}: linked from the homepage'
+    for path in ACTOR_PROJECTS:
+        assert path in home_links, f'{canonical + path.lstrip("/")}: linked from the homepage'
     check_footer_x_and_homepage_alternatives(root, results, alias_paths)
     check_site_legal_links(root, alias_paths)
     check_workspace_mcp(root, results, text)
+    check_companies_house(root, results, text)
+    check_homepage_card_actions(re.findall(r'<article class="project">(.*?)</article>', text, re.DOTALL))
 
     privacy_url = canonical + PRIVACY_PATH.lstrip('/')
     assert privacy_url in results, f'Privacy policy must stay at {PRIVACY_PATH}'
@@ -1057,7 +1275,8 @@ def check(root):
         assert (root / asset).is_file(), f'Missing asset: {asset}'
     print(
         f'PASS: {len(results)} pages; {len(project_urls)} store project page(s), '
-        f'{len(SOURCE_PROJECTS)} source project page(s), anchors, local assets, SEO and structured data'
+        f'{len(SOURCE_PROJECTS)} source project page(s), '
+        f'{len(ACTOR_PROJECTS)} actor project page(s), anchors, local assets, SEO and structured data'
     )
 
 
@@ -1228,7 +1447,7 @@ def prove_workspace_copy_pinned(root):
         '<p class="product-hero__brand"><img src="/img/workspace-mcp/icon-128.png" '
         f'alt="" width="44" height="44"><span>{WORKSPACE_NAME}</span></p>'
     )
-    github_class = 'class="project__link" href="https://github.com/viktorermolov/workspace-mcp?'
+    github_class = 'class="btn btn--primary project__link" href="https://github.com/viktorermolov/workspace-mcp?'
     note_class = 'class="project__link" href="/notes/workspace-mcp/"'
     cases = (
         ('tagline removed', home, original_home, tagline_p, '', 'homepage Workspace MCP card: tagline'),
@@ -1269,7 +1488,7 @@ def prove_workspace_copy_pinned(root):
             home,
             original_home,
             github_class,
-            github_class.replace('class="project__link"', 'class="text-link"', 1),
+            github_class.replace('project__link', 'text-link', 1),
             'homepage Workspace MCP card: project__link',
         ),
         (

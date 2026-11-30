@@ -21,7 +21,7 @@ enableGitInfo = true  # lastmod (sitemap, dateModified) = last commit touching t
   # Visible brand. The full legal name stays in `author` (schema, copyright, meta author).
   brand = "Viktor E."
   author = "Viktor Ermolov"
-  description = "I make small software products, starting with Chrome extensions, built and maintained by one developer."
+  description = "I’m Viktor, an independent developer. I make small software products: Chrome extensions, an MCP server for AI agents and an Apify actor, all built and maintained by me."
   shortDescription = "Small products that keep working."
   jobTitle = "Independent software developer"
   favicon = "img/favicon.ico"
