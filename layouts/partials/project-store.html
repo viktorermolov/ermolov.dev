@@ -1,0 +1,22 @@
+{{- /*
+  A live store product with no GitHub repository and no Chrome Web Store listing.
+  storeURL is the public listing, including its UTM query. It is used as written:
+  cws-url.html would append a second utm_source.
+*/ -}}
+{{- $slug := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 -}}
+{{- $icon := .Params.icon | default (printf "/img/%s/icon-128.png" $slug) -}}
+<section class="product-hero" aria-labelledby="product-title">
+  <div class="wrap product-hero__grid product-hero__grid--solo">
+    <div class="product-hero__copy">
+      <p class="product-hero__brand"><img src="{{ $icon }}" alt="" width="44" height="44"><span>{{ with .Params.name }}{{ . }}{{ else }}{{ errorf "%s: name is required" $.File.Path }}{{ end }}</span></p>
+      <h1 id="product-title" class="hero__title">{{ with .Params.tagline }}{{ . }}{{ else }}{{ errorf "%s: tagline is required" $.File.Path }}{{ end }}</h1>
+      <p class="hero__lede">{{ with .Params.lede }}{{ . }}{{ else }}{{ errorf "%s: lede is required" $.File.Path }}{{ end }}</p>
+      <div class="button-row">
+        <a class="btn btn--primary" href="{{ .Params.storeURL }}">{{ .Params.ctaLabel }}</a>
+      </div>
+      <div class="prose">
+        {{ with .Content }}{{ . }}{{ else }}{{ errorf "%s: page text is required" $.File.Path }}{{ end }}
+      </div>
+    </div>
+  </div>
+</section>
