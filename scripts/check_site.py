@@ -442,11 +442,11 @@ def check_not_found(root):
 
 
 def check_ga4_worker_source():
-    """The official snippet lives in the Worker. Routes fail open. No paid bindings.
+    """The official snippet is in the Hugo template and in the Worker.
 
-    These are the same snippet invariants previously checked on every built page:
-    one default gtag config, no send_page_view, no page_location. Built HTML is
-    checked separately and must not contain the tag.
+    Built pages still carry one default gtag config. The Worker source is
+    checked for the same invariants, plus the blocked-country list and the
+    Free-plan route definition.
     """
     repo = Path(__file__).resolve().parents[1]
     worker = repo / 'infrastructure' / 'cloudflare' / 'ga4-geo'
@@ -508,7 +508,7 @@ def check_ga4_worker_source():
 
 
 def check_google_analytics(root, alias_paths):
-    """Built HTML does not load GA4. The Worker source keeps the official snippet."""
+    """Every content page loads the existing GA4 stream and leaves campaign parameters to gtag.js."""
     check_ga4_worker_source()
     pages = sorted(root.rglob('*.html'))
     assert pages, 'generated HTML'
@@ -526,12 +526,22 @@ def check_google_analytics(root, alias_paths):
     for path in pages:
         label = path.relative_to(root).as_posix()
         text = path.read_text()
-        assert 'googletagmanager.com' not in text, f'{label}: built HTML must not load gtag.js'
-        assert 'gtag(' not in text, f'{label}: built HTML must not call gtag'
         if path.resolve() in alias_paths:
             assert GA_MEASUREMENT_ID not in text and 'gtag(' not in text, (
                 f'{label}: removed note alias is not a tracked page')
             continue
+        page = Page()
+        page.feed(text)
+        assert any(tag == 'script' and attrs.get('src') == GA_TAG_SRC and 'async' in attrs
+                   for tag, attrs in page.elements), f'{label}: official gtag.js for {GA_MEASUREMENT_ID}'
+        assert "gtag('js', new Date())" in text, f'{label}: official gtag.js install'
+        configs = GA_CONFIG.findall(text)
+        assert len(configs) == 1, f'{label}: one gtag config call'
+        measurement_id, extra = configs[0]
+        assert measurement_id == GA_MEASUREMENT_ID and not extra, (
+            f'{label}: default GA4 config keeps page_view and campaign parameters')
+        assert 'send_page_view' not in text and 'page_location' not in text, (
+            f'{label}: do not replace the default page view')
         assert CF_BEACON_SRC in text, f'{label}: Cloudflare Web Analytics beacon stays on the page'
 
 

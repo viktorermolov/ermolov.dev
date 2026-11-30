@@ -33,6 +33,28 @@ export const GA_SNIPPET = [
   "</script>",
 ].join("\n");
 
+export const GA_LOADER_MARK = `googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+
+function quotedConfigCall(quote) {
+  return "gtag(" + quote + "config" + quote + ", " + quote + GA_MEASUREMENT_ID + quote + ")";
+}
+
+export function htmlHasOfficialGa(html) {
+  if (typeof html !== "string" || html === "") return false;
+  return html.includes(GA_LOADER_MARK)
+    || html.includes(quotedConfigCall("'"))
+    || html.includes(quotedConfigCall('"'));
+}
+
+export function isOfficialLoaderSrc(src) {
+  return typeof src === "string" && src.includes(GA_LOADER_MARK);
+}
+
+export function isOfficialConfigScript(source) {
+  if (typeof source !== "string" || source === "") return false;
+  return source.includes(quotedConfigCall("'")) || source.includes(quotedConfigCall('"'));
+}
+
 export function normalizeCountry(country) {
   if (typeof country !== "string") return "";
   return country.trim().toUpperCase();

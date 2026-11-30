@@ -147,38 +147,48 @@ Redeploy the previous site commit through GitHub/DigitalOcean.
 
 Cloudflare Web Analytics measures visits and performance with a public token (`analyticsToken` in `config.toml`; not a secret). The beacon stays in the Hugo HTML.
 
-Google Analytics 4 uses measurement ID `G-CV3FSD2MY4` (`gaMeasurementId` in `config.toml`; the same constant is in the Worker). The Hugo build does not emit `gtag` or `googletagmanager.com`. The Worker [ga4-geo](../infrastructure/cloudflare/ga4-geo/) injects the official gtag.js snippet with HTMLRewriter, as the last child of `<head>`, only when all of these are true:
+Google Analytics 4 uses measurement ID `G-CV3FSD2MY4` (`gaMeasurementId` in `config.toml`; the same constant is in the Worker). The Hugo template still emits the official gtag.js snippet. The Worker [ga4-geo](../infrastructure/cloudflare/ga4-geo/) runs on the HTML response with HTMLRewriter:
+
+- when measurement is allowed and the official snippet is absent, it appends that snippet once, as the last child of `<head>`;
+- when the official loader (`googletagmanager.com/gtag/js?id=G-CV3FSD2MY4`) or `gtag('config', 'G-CV3FSD2MY4')` is already in the HTML, it does not append another copy;
+- when the country is in the blocked set, `Sec-GPC` is `1`, or the country is missing or unknown, it removes the official loader script, the inline config script, and the `Google tag (gtag.js)` comment.
+
+Measurement is allowed only when all of these are true:
 
 - `request.cf.country` is a two-letter code, and it is not empty, `XX`, or `T1`;
 - that code is outside the blocked set: the EU27, Iceland (`IS`), Liechtenstein (`LI`), Norway (`NO`), the United Kingdom (`GB`), Switzerland (`CH`), the EU outermost regions Cloudflare reports on their own (`GF` French Guiana, `GP` Guadeloupe, `MQ` Martinique, `RE` Réunion, `YT` Mayotte, `MF` Saint Martin), Åland (`AX`), Gibraltar (`GI`), and the Crown Dependencies Jersey (`JE`), Guernsey (`GG`), and the Isle of Man (`IM`);
 - the request header `Sec-GPC` is not `1`.
 
-Anything else, including a missing `request.cf` object or an error while reading it, skips the snippet. The tag uses GA4's default `page_view` and campaign parsing, so parameters such as `utm_source`, `utm_medium`, and `utm_campaign` stay on the page address. A click on a link to the Clipstay or Pagestay Chrome Web Store listing still sends one `cws_click` event (`product`, `link_location`, `link_url`, `transport_type` `beacon`) from `assets/js/app.js`, and only when `window.gtag` exists. Links to other extensions' listings are not tracked. There is no consent banner and no Consent Mode. The visible email stays in the footer and the contact section. Product privacy pages describe this website measurement under "This website"; the extensions still have no analytics.
+Anything else, including a missing `request.cf` object or an error while reading it, does not add a snippet and removes an official snippet that is already there. The tag uses GA4's default `page_view` and campaign parsing, so parameters such as `utm_source`, `utm_medium`, and `utm_campaign` stay on the page address. A click on a link to the Clipstay or Pagestay Chrome Web Store listing still sends one `cws_click` event (`product`, `link_location`, `link_url`, `transport_type` `beacon`) from `assets/js/app.js`, and only when `window.gtag` exists. Links to other extensions' listings are not tracked. There is no consent banner and no Consent Mode. The visible email stays in the footer and the contact section. Product privacy pages describe this website measurement under "This website"; the extensions still have no analytics.
 
-The decision is per request. `fetch(request)` inside the Worker reads the cache or the origin, then HTMLRewriter runs on that response. Cached and origin HTML never contain the snippet, so a cache HIT still gets a fresh decision. The Worker does not write the rewritten body back with `caches.default.put`. HTML is still not given an edge cache rule. A client-supplied `CF-IPCountry` header is ignored; Cloudflare sets `request.cf.country`.
+The decision is per request. `fetch(request)` inside the Worker reads the cache or the origin, then HTMLRewriter runs on that response. Until the follow-up pull request removes the snippet from the template, origin HTML still contains it and the Worker rewrites the response. The Worker does not write the rewritten body back with `caches.default.put`. HTML is still not given an edge cache rule. A client-supplied `CF-IPCountry` header is ignored; Cloudflare sets `request.cf.country`.
 
 This Worker is Workers Free only: no KV, D1, R2, Durable Objects, Queues, Analytics Engine, higher CPU limit, custom domains, workers.dev hostname, or preview URLs. Routes attach to the existing proxied apex and www hostnames. Deploy does not change DNS or SSL. CI checks the repository files and does not deploy the Worker or create routes. A green `site` job does not change Cloudflare.
 
-Wrangler 4.169.1 cannot set the route fail-open flag (`request_limit_fail_open` is not in its config schema). The flag defaults to `false`. The desired value is recorded in [routes.json](../infrastructure/cloudflare/ga4-geo/routes.json) and must be applied with the API after every deploy. With the flag `true`, a request that hits the Free daily limit (100,000 requests per account, Error 1027) bypasses the Worker and is served from origin, which has no gtag. Inside the Worker, `ctx.passThroughOnException()` is armed before the origin fetch, and any exception during injection returns the origin response already in hand. `passThroughOnException` does not cover CPU or memory limits (Error 1102). Those are not the same switch as the route flag.
+Wrangler 4.169.1 cannot set the route fail-open flag (`request_limit_fail_open` is not in its config schema). The flag defaults to `false`. The desired value is recorded in [routes.json](../infrastructure/cloudflare/ga4-geo/routes.json) and must be applied with the API after every deploy. With the flag `true`, a request that hits the Free daily limit (100,000 requests per account, Error 1027) bypasses the Worker and is served from origin. Until the follow-up pull request, that origin HTML still contains gtag, which is today's behaviour. After that pull request, origin HTML has no gtag, so fail-open serves no GA. Inside the Worker, `ctx.passThroughOnException()` is armed before the origin fetch, and any exception during injection or removal returns the origin response already in hand. `passThroughOnException` does not cover CPU or memory limits (Error 1102). Those are not the same switch as the route flag.
 
-Do not merge the site change to `master` until `/clipstay/privacy/` and `/pagestay/privacy/` disclose that GA4 is off for visitors in that blocked set. That disclosure is issue [#107](https://github.com/viktorermolov/ermolov.dev/issues/107). Shipping this Worker without it leaves the privacy pages describing GA4 as if it loaded for every visitor.
+Do not merge the follow-up that removes the template snippet until `/privacy/` discloses the geo-off. That disclosure is pull request [#110](https://github.com/viktorermolov/ermolov.dev/pull/110) (issue [#107](https://github.com/viktorermolov/ermolov.dev/issues/107)). This pull request leaves the snippet in the Hugo HTML.
 
-### Deploy
+### Rollout
 
-Builder deploys the Worker and the two routes after the merge, once Dev Guardian is PASS and the `site` check is green, per `ownership-matrix.md` Д-8. The deploy stays on Workers Free: no DNS or SSL changes, both routes fail open, and rollback is removing the route. This repository's CI does not deploy it. From the repository root, with a token that can edit Workers scripts and routes on this zone (do not print the token):
+Workers Free only: no DNS or SSL changes. Both routes fail open. This repository's CI does not deploy the Worker. Rollback is removing the routes.
+
+Step 1. Merge this pull request ([#111](https://github.com/viktorermolov/ermolov.dev/pull/111)). The published HTML still contains the gtag snippet.
+
+Step 2. After that merge, deploy script `ermolov-ga4-geo` and both routes, then set fail-open before treating the deploy as finished. From the repository root, with a token that can edit Workers scripts and routes on this zone (do not print the token):
 
 ```sh
 npx --yes wrangler@4.169.1 deploy --config infrastructure/cloudflare/ga4-geo/wrangler.jsonc
 ```
 
-That publishes script `ermolov-ga4-geo` and attaches these routes on zone `3532291be695455e1ce46639f0a7dcb4`:
+That publishes the script and attaches these routes on zone `3532291be695455e1ce46639f0a7dcb4`:
 
 - `ermolov.dev/*`
 - `www.ermolov.dev/*`
 
 Single Redirects run before Worker routes, so a www GET/HEAD that matches `ermolov_www_canonical` is still a 301 to the apex and the Worker does not see it. The www route covers requests that rule does not match.
 
-Then turn fail-open on before treating the deploy as finished. Repeat this after every later `wrangler deploy`, because Wrangler rewrites the routes from `wrangler.jsonc` and does not keep the flag. Stop if the list is not exactly those two patterns for this script.
+Wrangler 4.169.1 cannot set `request_limit_fail_open` (it is absent from the config schema, and the default is `false`). Repeat the API update after every later `wrangler deploy`. Stop if the list is not exactly those two patterns for this script.
 
 ```sh
 ZONE=3532291be695455e1ce46639f0a7dcb4
@@ -199,22 +209,19 @@ curl -sS -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "$API" \
 
 Both objects must show `request_limit_fail_open: true`.
 
-### Verify after deploy
+Verify with a fresh query string and user agent `ermolov-release-check/1.0 (+https://ermolov.dev)`, and repeat the same URL immediately (cache HIT):
 
-Use a fresh query string and the user agent `ermolov-release-check/1.0 (+https://ermolov.dev)`.
+- a US response has exactly one `https://www.googletagmanager.com/gtag/js?id=G-CV3FSD2MY4` and exactly one `gtag('config', 'G-CV3FSD2MY4')`;
+- Germany (`DE`), the United Kingdom (`GB`), and Switzerland (`CH`) have no `googletagmanager.com` and no `gtag(`;
+- `Sec-GPC: 1` has no gtag.
 
-1. Apex `/`, `/clipstay/`, and `/clipstay/privacy/` return 200.
-2. From a network Cloudflare classifies as outside the blocked set (the `cws_click` check is the US): the HTML contains `https://www.googletagmanager.com/gtag/js?id=G-CV3FSD2MY4` and one `gtag('config', 'G-CV3FSD2MY4')` with no config object. A click on a Clipstay or Pagestay Chrome Web Store link sends `cws_click` on that tag.
-3. From Germany (`DE`), the United Kingdom (`GB`), Switzerland (`CH`), and from each extra blocked code (`GF`, `GP`, `MQ`, `RE`, `YT`, `MF`, `AX`, `GI`, `JE`, `GG`, `IM`): the HTML contains neither `googletagmanager.com` nor `gtag(`, and the browser does not set `_ga`. Request the same URL again immediately. It still has no gtag.
-4. From a non-blocked network, send `Sec-GPC: 1`. The HTML has no gtag.
-5. `https://static.cloudflareinsights.com/beacon.min.js` is present in both the injected and the skipped responses.
-6. The route list still shows `request_limit_fail_open: true` for both patterns.
+Step 3. Within 24 hours of step 2, merge [#110](https://github.com/viktorermolov/ermolov.dev/pull/110) and the follow-up pull request that removes the snippet from `layouts/partials/head.html`, in one window. The disclosure in #110 must be live no later than the HTML that no longer contains gtag, so do not merge the follow-up before #110. Repeat the same three checks. After this step a US visitor gets the snippet only from the Worker.
 
-`request.cf.country` is what the Worker reads. Sending `CF-IPCountry` yourself does not change the decision on the live edge.
+If the Worker fails, or a route is fail-open because the Free daily limit is exceeded, between step 2 and step 3, visitors receive today's HTML and gtag loads for everyone. Tell Legal.
 
 ### Rollback
 
-Remove the two `ermolov-ga4-geo` routes. Origin HTML has no gtag, so rollback means no GA for anyone until the routes are created again. Leave DNS, SSL, redirect rules, header rules, and cache rules as they are.
+Remove the two `ermolov-ga4-geo` routes. Leave DNS, SSL, redirect rules, header rules, and cache rules as they are.
 
 ```sh
 ZONE=3532291be695455e1ce46639f0a7dcb4
@@ -226,13 +233,13 @@ curl -sS -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "$API" \
     done
 ```
 
-Confirm the script is gone from the route list, then confirm a public HTML response is 200 and contains no gtag. To remove the unused script after the routes are gone:
+Confirm the script is gone from the route list and that a public HTML response is 200. To remove the unused script after the routes are gone:
 
 ```sh
 npx --yes wrangler@4.169.1 delete ermolov-ga4-geo --config infrastructure/cloudflare/ga4-geo/wrangler.jsonc --force
 ```
 
-Redeploying the Worker and setting fail-open again is what turns GA back on outside the blocked countries. Putting the snippet back into the Hugo template would load GA for every visitor, including the EEA, the UK, Switzerland, the EU outermost regions, Åland, Gibraltar, and the Crown Dependencies, and is not the rollback.
+Between step 2 and step 3, removing the routes restores today's behaviour. After step 3 the origin HTML has no gtag, so removing the routes stops GA. Putting the snippet back into the template without the Worker would load GA for every visitor, including the blocked set, and is not the rollback.
 
 ## Search
 

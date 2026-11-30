@@ -203,7 +203,18 @@
 <script>
 (function(){var t;try{t=localStorage.getItem("theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}document.documentElement.setAttribute("data-theme",t);})();
 </script>
-{{- /* GA4 is not rendered here. infrastructure/cloudflare/ga4-geo injects the official gtag snippet on the HTML response, and only when the visitor's country is outside the blocked set (EEA, UK, Switzerland, EU outermost regions, Åland, Gibraltar, and the Crown Dependencies) and Sec-GPC is not 1. Built HTML must not reference googletagmanager.com. Store-listing clicks stay in assets/js/app.js and no-op when gtag is absent. */ -}}
+{{- /* Official gtag.js install. No config object: GA4 sends page_view and reads campaign parameters from the page address. Store-listing clicks are cws_click in assets/js/app.js, and only when this tag is present. The ga4-geo Worker does not add a second copy. It removes this snippet when the country is blocked, Sec-GPC is 1, or the country is unknown. */ -}}
+{{- with .Site.Params.gaMeasurementId }}
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ . }}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', '{{ . }}');
+</script>
+{{- end }}
 {{- with .Site.Params.analyticsToken }}
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{ dict "token" . | jsonify }}'></script>
 {{- end }}
