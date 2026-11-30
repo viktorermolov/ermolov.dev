@@ -1,6 +1,5 @@
 ---
 title: "Side panel notes for the page you are reading"
-seoTitle: "Chrome Side Panel Notes | Pagestay"
 description: "Pagestay keeps page and site notes in Chrome's side panel, on your device. Compare it with Notes Wrangler, SiteNotes and ClipNote."
 date: 2026-11-15
 url: "/pagestay/alternatives/"

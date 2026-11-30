@@ -167,13 +167,20 @@ a.chip--live { color: var(--on-accent); }
 /* Product page */
 .product-hero { padding-block: clamp(40px, 7vw, 96px) clamp(32px, 5vw, 64px); }
 .product-hero__grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.product-hero--source .product-hero__grid { align-items: start; }
 .product-hero__grid--solo { grid-template-columns: minmax(0, 1fr); }
 .product-hero__grid--solo .product-hero__copy { max-width: 46rem; }
 .product-hero__brand { display: flex; align-items: center; gap: 14px; margin: 0 0 24px; font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; letter-spacing: -.01em; }
 .product-hero__brand img { width: 44px; height: 44px; border-radius: 11px; }
 .product-hero .hero__title { font-size: clamp(2.4rem, 5.6vw, 4.4rem); }
 .product-hero__shot { border-radius: 18px; border: 1px solid var(--line); box-shadow: var(--shadow); }
-.product-hero__review { margin: 14px 0 0; font-size: .95rem; }
+.product-hero__trust,
+.product-hero__meta { margin: 14px 0 0; font-family: var(--font-display); font-weight: 600; font-size: .98rem; }
+.product-hero__meta a { display: inline-flex; align-items: center; min-height: 44px; }
+.product-hero__follow { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+.product-hero__follow p:last-child { margin-bottom: 0; }
+.source-body { padding-top: clamp(32px, 5vw, 56px); }
+.source-body .prose { margin-top: 0; }
 .highlights { display: grid; gap: clamp(40px, 6vw, 72px); }
 .highlight { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(24px, 5vw, 64px); align-items: center; }
 .highlight--text { grid-template-columns: minmax(0, 7fr); }
@@ -221,6 +228,19 @@ kbd { font-family: var(--font-mono); font-size: .85em; background: var(--surface
 .prose ul, .prose ol { padding-left: 1.3em; }
 .prose li { margin-bottom: .5em; }
 .prose code { font-family: var(--font-mono); font-size: .88em; background: var(--tint); border-radius: 6px; padding: .1em .35em; }
+/* Hugo's highlighter uses the same class as a product feature row. A grid here
+   puts the <pre> in the first track (~280px) and its min-content width spills the page. */
+.prose .highlight { display: block; width: 100%; max-width: 100%; }
+.prose code { overflow-wrap: anywhere; }
+.prose pre {
+  overflow-x: auto;
+  width: 100%;
+  max-width: 100%;
+  margin: 1.4em 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+}
+.prose pre code { background: none; padding: 0; border-radius: 0; font-size: inherit; overflow-wrap: normal; white-space: pre; }
 .article__aside { margin-top: clamp(40px, 6vw, 72px); padding: 24px 0; border-block: 1px solid var(--line); }
 .article__aside p { margin: 0; }
 .article__more ul { list-style: none; margin: 0; padding: 0; }
