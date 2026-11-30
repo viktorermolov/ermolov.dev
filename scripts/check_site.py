@@ -620,7 +620,15 @@ def check_workspace_mcp(root, results, home_text):
     assert set(nodes) == {'Person', 'WebSite', 'WebPage'}, f'{WORKSPACE_URL}: standalone page structured data'
     assert metadata.get('description') == WORKSPACE_META, f'{WORKSPACE_URL}: meta description'
     assert metadata.get('og:type') == 'website', f'{WORKSPACE_URL}: Open Graph website type'
-    assert WORKSPACE_NAME in page_text and WORKSPACE_TAGLINE in page_text, f'{WORKSPACE_URL}: name and tagline'
+    # Name and tagline are pinned to their own elements. The shot alt, <title> and meta
+    # also contain those strings, so a whole-page substring check would not catch a change.
+    headings = re.findall(r'<h1 id="product-title" class="hero__title">([^<]*)</h1>', page_text)
+    assert headings == [WORKSPACE_TAGLINE], f'{WORKSPACE_URL}: heading'
+    brands = re.findall(
+        r'<p class="product-hero__brand"><img[^>]*><span>([^<]*)</span></p>',
+        page_text,
+    )
+    assert brands == [WORKSPACE_NAME], f'{WORKSPACE_URL}: brand name'
     assert WORKSPACE_DESCRIPTION in page_text, f'{WORKSPACE_URL}: approved description'
     for sentence in WORKSPACE_PAGE:
         assert sentence in page_text, f'{WORKSPACE_URL}: missing approved page text: {sentence}'
@@ -658,10 +666,16 @@ def check_workspace_mcp(root, results, home_text):
 
     rows = re.findall(r'<article class="project">(.*?)</article>', home_text, re.DOTALL)
     assert len(rows) == len(SOURCE_PROJECTS) + 2, 'homepage project cards'
-    workspace_rows = [row for row in rows if WORKSPACE_NAME in row]
+    workspace_rows = [row for row in rows if 'href="/workspace-mcp/"' in row]
     assert len(workspace_rows) == 1, 'homepage Workspace MCP card'
     row = workspace_rows[0]
-    assert WORKSPACE_TAGLINE in row, 'homepage card tagline'
+    names = re.findall(
+        r'<h3 class="project__name"><a href="/workspace-mcp/">([^<]*)</a></h3>',
+        row,
+    )
+    assert names == [WORKSPACE_NAME], 'homepage Workspace MCP card: name'
+    taglines = re.findall(r'<p class="project__tagline">([^<]*)</p>', row)
+    assert taglines == [WORKSPACE_TAGLINE], 'homepage Workspace MCP card: tagline'
     assert 'Available on the Chrome Web Store' not in row and 'Coming soon' not in row, (
         'homepage Workspace MCP card has no Chrome Web Store chip')
     assert 'class="chip chip--live project__link"' in row, 'homepage chip stays clickable'
@@ -678,7 +692,19 @@ def check_workspace_mcp(root, results, home_text):
     assert len(home_github) == 2, 'homepage chip and GitHub link'
     for link in home_github:
         assert urlsplit(link).query == WORKSPACE_HOME_QUERY, f'homepage GitHub UTM {link}'
-        assert 'project__link' in row, 'meta links keep project__link'
+    meta_links = []
+    for tag, attrs in row_page.elements:
+        if tag != 'a':
+            continue
+        href = attrs.get('href') or ''
+        path = urlsplit(urljoin(SITE, href)).path.rstrip('/')
+        if path not in ('/viktorermolov/workspace-mcp', WORKSPACE_NOTE.rstrip('/')):
+            continue
+        classes = attrs.get('class', '').split()
+        assert 'project__link' in classes, (
+            f'homepage Workspace MCP card: project__link missing on {href}')
+        meta_links.append(href)
+    assert len(meta_links) == 3, 'homepage Workspace MCP card: chip, GitHub and Note links'
     home_notes = [link for link in row_links if urlsplit(urljoin(SITE, link)).path == WORKSPACE_NOTE]
     assert len(home_notes) == 1, 'homepage note link'
     assert not urlsplit(home_notes[0]).query, 'homepage note link has no UTM'
@@ -995,13 +1021,107 @@ def check_store_query_join():
     print('PASS: store URL query joining')
 
 
+def expect_workspace_failure(root, label, needle):
+    """A broken Workspace MCP card or page must fail, and the message must name that break."""
+    try:
+        check(root)
+    except AssertionError as error:
+        message = str(error)
+        assert needle in message, f'{label}: unexpected failure: {message}'
+        return
+    raise AssertionError(f'{label}: checker accepted a broken Workspace MCP card or page')
+
+
+def prove_workspace_copy_pinned(root):
+    """Name, tagline and meta-link class are checked on their own elements, not via alt text."""
+    root = Path(root).resolve()
+    home = root / 'index.html'
+    page = root / 'workspace-mcp' / 'index.html'
+    original_home = home.read_text(encoding='utf-8')
+    original_page = page.read_text(encoding='utf-8')
+    tagline_p = f'<p class="project__tagline">{WORKSPACE_TAGLINE}</p>'
+    name_a = f'<a href="/workspace-mcp/">{WORKSPACE_NAME}</a>'
+    heading = f'<h1 id="product-title" class="hero__title">{WORKSPACE_TAGLINE}</h1>'
+    brand = (
+        '<p class="product-hero__brand"><img src="/img/workspace-mcp/icon-128.png" '
+        f'alt="" width="44" height="44"><span>{WORKSPACE_NAME}</span></p>'
+    )
+    github_class = 'class="project__link" href="https://github.com/viktorermolov/workspace-mcp?'
+    note_class = 'class="project__link" href="/notes/workspace-mcp/"'
+    cases = (
+        ('tagline removed', home, original_home, tagline_p, '', 'homepage Workspace MCP card: tagline'),
+        (
+            'tagline changed',
+            home,
+            original_home,
+            tagline_p,
+            '<p class="project__tagline">A shared task board for AI agents.</p>',
+            'homepage Workspace MCP card: tagline',
+        ),
+        (
+            'card name changed',
+            home,
+            original_home,
+            name_a,
+            '<a href="/workspace-mcp/">Workspace</a>',
+            'homepage Workspace MCP card: name',
+        ),
+        (
+            'page heading changed',
+            page,
+            original_page,
+            heading,
+            '<h1 id="product-title" class="hero__title">A shared task board.</h1>',
+            f'{WORKSPACE_URL}: heading',
+        ),
+        (
+            'brand name changed',
+            page,
+            original_page,
+            brand,
+            brand.replace(f'<span>{WORKSPACE_NAME}</span>', '<span>Workspace</span>', 1),
+            f'{WORKSPACE_URL}: brand name',
+        ),
+        (
+            'github link class removed',
+            home,
+            original_home,
+            github_class,
+            github_class.replace('class="project__link"', 'class="text-link"', 1),
+            'homepage Workspace MCP card: project__link',
+        ),
+        (
+            'note link class removed',
+            home,
+            original_home,
+            note_class,
+            note_class.replace('class="project__link"', 'class="text-link"', 1),
+            'homepage Workspace MCP card: project__link',
+        ),
+    )
+    try:
+        for label, path, original, old, new, needle in cases:
+            assert original.count(old) == 1, f'{label}: expected one occurrence, found {original.count(old)}'
+            path.write_text(original.replace(old, new, 1), encoding='utf-8')
+            expect_workspace_failure(root, label, needle)
+            path.write_text(original, encoding='utf-8')
+            print(f'FAIL check_site: {label}')
+    finally:
+        home.write_text(original_home, encoding='utf-8')
+        page.write_text(original_page, encoding='utf-8')
+    check(root)
+    print('PASS: Workspace MCP name, tagline and meta-link class are pinned to their elements')
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] == '--notes-fixture':
         assert len(sys.argv) == 2, 'usage: check_site.py [--notes-fixture | DESTINATION]'
         check_notes_fixture()
         check_store_query_join()
         return
-    check(sys.argv[1] if len(sys.argv) > 1 else 'public')
+    root = sys.argv[1] if len(sys.argv) > 1 else 'public'
+    check(root)
+    prove_workspace_copy_pinned(root)
 
 
 if __name__ == '__main__':
