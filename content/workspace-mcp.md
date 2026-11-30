@@ -4,6 +4,7 @@
 # The homepage card uses name, tagline, icon and cardImage. lede is the
 # approved description. description is the meta description.
 title: "Workspace MCP"
+seoTitle: "Workspace MCP — shared task board for AI agents, open source · Viktor E."
 name: "Workspace MCP"
 description: "Open-source MCP server that gives AI agents a shared task board: tasks, roles, projects and a web dashboard. Used with Grok, Claude and ChatGPT agents."
 tagline: "A shared task board for your AI agents, open source."
@@ -19,6 +20,8 @@ sourceLabel: "Open source on GitHub"
 noteURL: "/notes/workspace-mcp/"
 icon: "/img/workspace-mcp/icon-128.png"
 cardImage: "/img/workspace-mcp/dashboard.webp"
+ogImage: "og/og-workspace-mcp.png"
+ogImageAlt: "Workspace MCP: a shared task board for your AI agents, open source."
 cardImageAlt: "The Workspace MCP dashboard Overview on a phone, showing counts of projects, agents, open tasks and routines, and tasks by status. Caption: A shared task board for your AI agents, open source."
 ---
 
