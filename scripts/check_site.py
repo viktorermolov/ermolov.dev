@@ -1046,6 +1046,81 @@ def _anchor_attr(raw, name):
     return match.group(1) if match else ''
 
 
+HERO_PRODUCTS = (
+    {
+        'name': 'Clipstay',
+        'caption': 'Clipboard history for Chrome',
+        'href': '/clipstay/',
+        'icon': '/img/clipstay/icon-128.png',
+    },
+    {
+        'name': 'Pagestay',
+        'caption': 'Page notes in the side panel',
+        'href': '/pagestay/',
+        'icon': '/img/pagestay/icon-128.png',
+    },
+    {
+        'name': 'Workspace MCP',
+        'caption': 'Task board for AI agents',
+        'href': '/workspace-mcp/',
+        'icon': '/img/workspace-mcp/icon-128.png',
+    },
+    {
+        'name': 'UK Companies House',
+        'caption': 'Apify actor',
+        'href': '/companies-house/',
+        'icon': '/img/companies-house/icon-128.png',
+    },
+)
+
+
+def check_hero_products(home_text):
+    """The hero lists every product, in weight order, and keeps the headline and lede.
+
+    Each tile is one link: a decorative icon, the product name and the short caption.
+    """
+    hero = re.search(
+        r'<section class="hero" id="top" aria-labelledby="hero-title">(.*?)</section>',
+        home_text,
+        re.DOTALL,
+    )
+    assert hero, 'homepage hero'
+    hero_html = hero.group(1)
+    assert '<h1 id="hero-title" class="hero__title">Small products that keep working.</h1>' in hero_html, (
+        'homepage hero heading')
+    assert f'<p class="hero__lede">{COMPANIES_HOME_LEDE}</p>' in hero_html, 'homepage hero lede'
+    assert '<a class="btn btn--primary" href="#projects">See projects</a>' in hero_html, (
+        'homepage hero keeps See projects')
+    navs = re.findall(
+        r'<nav class="hero-products" aria-label="Products">(.*?)</nav>',
+        hero_html,
+        re.DOTALL,
+    )
+    assert len(navs) == 1, 'one hero products row'
+    nav = navs[0]
+    visible = ' '.join(re.sub(r'<[^>]+>', ' ', nav).split())
+    assert visible.startswith('Clipstay'), 'hero products row has no visible label'
+    assert 'Products' not in visible, 'hero products row has no visible label'
+    items = re.findall(r'<li\b[^>]*>(.*?)</li>', nav, re.DOTALL)
+    assert len(items) == len(HERO_PRODUCTS), 'hero products follow project weight'
+    for item, expected in zip(items, HERO_PRODUCTS, strict=True):
+        anchors = re.findall(r'<a\b([^>]*)>(.*?)</a>', item, re.DOTALL)
+        assert len(anchors) == 1, f"{expected['href']}: the whole tile is one link"
+        attrs, inner = anchors[0]
+        href = _anchor_attr(f'<a{attrs}>', 'href')
+        assert href == expected['href'], f'hero product link {href}'
+        assert not urlsplit(href).query and not urlsplit(href).fragment, f'{href}: hero link has no query'
+        imgs = re.findall(r'<img\b([^>]*)>', inner)
+        assert len(imgs) == 1, f"{expected['href']}: one icon"
+        img = imgs[0]
+        assert re.search(r'\balt=""', img), f"{expected['href']}: decorative icon"
+        assert _anchor_attr(f'<img{img}>', 'src') == expected['icon'], f"{expected['href']}: icon"
+        names = re.findall(r'<span class="hero-products__name">([^<]*)</span>', inner)
+        captions = re.findall(r'<span class="hero-products__caption">([^<]*)</span>', inner)
+        assert names == [expected['name']], f"{expected['href']}: name"
+        assert captions == [expected['caption']], f"{expected['href']}: caption"
+
+
 def check_homepage_card_actions(rows):
     """Each homepage card has one primary link and one Learn more to its own page.
 
@@ -1169,6 +1244,7 @@ def check(root):
     check_site_legal_links(root, alias_paths)
     check_workspace_mcp(root, results, text)
     check_companies_house(root, results, text)
+    check_hero_products(text)
     check_homepage_card_actions(re.findall(r'<article class="project">(.*?)</article>', text, re.DOTALL))
 
     privacy_url = canonical + PRIVACY_PATH.lstrip('/')

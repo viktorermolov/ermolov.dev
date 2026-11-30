@@ -6,6 +6,25 @@
         <p class="hero__lede">I’m Viktor, an independent developer. I make small software products: Chrome extensions, an MCP server for AI agents and an Apify actor, all built and maintained by me.</p>
         <div class="button-row"><a class="btn btn--primary" href="#projects">See projects</a></div>
       </div>
+      <nav class="hero-products" aria-label="Products">
+        <ul class="hero-products__list">
+          {{- $captions := dict "clipstay" "Clipboard history for Chrome" "pagestay" "Page notes in the side panel" "workspace-mcp" "Task board for AI agents" "companies-house" "Apify actor" -}}
+          {{- range sort (where .Site.RegularPages "Type" "project") "Weight" }}
+          {{- $slug := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 -}}
+          {{- $caption := index $captions $slug -}}
+          {{- if not $caption }}{{ errorf "%s: hero caption is required" .File.Path }}{{ end }}
+          <li>
+            <a href="{{ .RelPermalink }}">
+              <img src="{{ or .Params.icon (printf "/img/%s/icon-128.png" $slug) }}" alt="" width="44" height="44">
+              <span class="hero-products__text">
+                <span class="hero-products__name">{{ .Params.name }}</span>
+                <span class="hero-products__caption">{{ $caption }}</span>
+              </span>
+            </a>
+          </li>
+          {{- end }}
+        </ul>
+      </nav>
     </div>
   </section>
 
