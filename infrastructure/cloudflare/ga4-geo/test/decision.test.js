@@ -12,6 +12,7 @@ import {
   isHtmlContentType,
   shouldInjectGa,
   signalsFromRequest,
+  stripOfficialGa,
 } from "../src/decision.js";
 import { appendGaSnippet, handleRequest } from "../src/index.js";
 
@@ -91,59 +92,6 @@ class ThrowingRewriter {
 
   transform() {
     throw new Error("rewrite failed");
-  }
-}
-
-class SimulatingRewriter {
-  constructor() {
-    this.handlers = new Map();
-  }
-
-  on(selector, handler) {
-    this.handlers.set(selector, handler);
-    return this;
-  }
-
-  transform(response) {
-    let html = response.body;
-    const head = this.handlers.get("head");
-    if (head && head.comments) {
-      html = html.replace(/<!--([\s\S]*?)-->/g, (full, text) => {
-        let removed = false;
-        head.comments({
-          text,
-          remove() {
-            removed = true;
-          },
-        });
-        return removed ? "" : full;
-      });
-    }
-    const ScriptHandler = this.handlers.get("script");
-    if (typeof ScriptHandler === "function") {
-      html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (full, attrs, inner) => {
-        const instance = new ScriptHandler();
-        let removed = false;
-        const endFns = [];
-        const element = {
-          getAttribute(name) {
-            const match = attrs.match(new RegExp("\\b" + name + "\\s*=\\s*([\"'])([\\s\\S]*?)\\1", "i"));
-            return match ? match[2] : null;
-          },
-          remove() {
-            removed = true;
-          },
-          onEndTag(fn) {
-            endFns.push(fn);
-          },
-        };
-        if (instance.element) instance.element(element);
-        if (!removed && instance.text) instance.text({ text: inner, lastInTextNode: true });
-        for (const fn of endFns) fn();
-        return removed ? "" : full;
-      });
-    }
-    return htmlResponse(html, response.headers.get("content-type"));
   }
 }
 
@@ -256,12 +204,14 @@ test("blocked countries, a territory, GPC, and fail-closed strip an existing sni
       GA_SNIPPET,
     );
     const origin = htmlResponse(html);
-    const result = await run(request, origin, SimulatingRewriter);
-    assert.equal(result.body.includes("googletagmanager.com"), false);
-    assert.equal(result.body.includes("gtag("), false);
-    assert.equal(result.body.includes("Google tag (gtag.js)"), false);
-    assert.equal(result.body.includes("var keep = 1"), true);
-    assert.equal((result.body.match(/gtag\(\s*'config'/g) || []).length, 0);
+    const result = await run(request, origin, recordingRewriter(freshLog()));
+    const body = typeof result.text === "function" ? await result.text() : result.body;
+    assert.equal(body.includes("googletagmanager.com"), false);
+    assert.equal(body.includes("gtag("), false);
+    assert.equal(body.includes("Google tag (gtag.js)"), false);
+    assert.equal(body.includes("var keep = 1"), true);
+    assert.equal((body.match(/gtag\(\s*'config'/g) || []).length, 0);
+    assert.equal(stripOfficialGa(html).includes("var keep = 1"), true);
   }
 });
 
@@ -364,7 +314,7 @@ test("a rewriter failure or a missing HTMLRewriter returns the origin response",
     const failed = await run(makeRequest({ country: "US" }), origin, ThrowingRewriter);
     assert.equal(failed, origin);
     assert.equal(failed.body, PAGE);
-    assert.deepEqual(errors, ["ga4-geo: injection failed; serving origin without GA"]);
+    assert.deepEqual(errors, ["ga4-geo: rewrite failed; serving the origin response unchanged"]);
   } finally {
     console.error = original;
   }

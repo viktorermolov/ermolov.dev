@@ -2,5 +2,8 @@
   "name": "ermolov-ga4-geo",
   "private": true,
   "type": "module",
-  "description": "Workers Free geo gate for the ermolov.dev GA4 snippet. No runtime dependencies."
+  "description": "Workers Free geo gate for the ermolov.dev GA4 snippet. No runtime dependencies. miniflare is a devDependency for the workerd tests.",
+  "devDependencies": {
+    "miniflare": "^4.20260730.0"
+  }
 }

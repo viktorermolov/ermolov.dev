@@ -2,49 +2,23 @@ import {
   GA_SNIPPET,
   htmlHasOfficialGa,
   isHtmlContentType,
-  isOfficialConfigScript,
-  isOfficialLoaderSrc,
   shouldInjectGa,
   signalsFromRequest,
+  stripOfficialGa,
 } from "./decision.js";
 
 export function appendGaSnippet(element) {
   element.append(GA_SNIPPET, { html: true });
 }
 
-// One instance per <script>. HTMLRewriter constructs a class handler that way.
-export class StripOfficialGaScript {
-  constructor() {
-    this.chunks = [];
-    this.inline = false;
-  }
-
-  element(element) {
-    const src = element.getAttribute("src");
-    if (isOfficialLoaderSrc(src)) {
-      element.remove();
-      return;
-    }
-    if (src) return;
-    this.inline = true;
-    const chunks = this.chunks;
-    element.onEndTag(() => {
-      if (isOfficialConfigScript(chunks.join(""))) element.remove();
-    });
-  }
-
-  text(text) {
-    if (this.inline) this.chunks.push(text.text);
-  }
+function responseWithBody(origin, html) {
+  const headers = new Headers(origin.headers);
+  headers.delete("content-length");
+  return new Response(html, {
+    status: origin.status || 200,
+    headers,
+  });
 }
-
-export const stripOfficialGaHead = {
-  comments(comment) {
-    if (comment && typeof comment.text === "string" && comment.text.includes("Google tag (gtag.js)")) {
-      comment.remove();
-    }
-  },
-};
 
 async function peekHtml(response) {
   if (typeof response.body === "string") return response.body;
@@ -70,12 +44,10 @@ export async function injectGa(request, origin, Rewriter) {
     return new Rewriter().on("head", { element: appendGaSnippet }).transform(origin.clone());
   }
 
-  if (present === false) return origin;
-  if (typeof Rewriter !== "function") return origin;
-  return new Rewriter()
-    .on("script", StripOfficialGaScript)
-    .on("head", stripOfficialGaHead)
-    .transform(origin.clone());
+  if (html == null || !htmlHasOfficialGa(html)) return origin;
+  const stripped = stripOfficialGa(html);
+  if (stripped === html) return origin;
+  return responseWithBody(origin, stripped);
 }
 
 export async function handleRequest(request, env, ctx, deps) {
@@ -89,7 +61,7 @@ export async function handleRequest(request, env, ctx, deps) {
   try {
     return await injectGa(request, origin, Rewriter);
   } catch {
-    console.error("ga4-geo: injection failed; serving origin without GA");
+    console.error("ga4-geo: rewrite failed; serving the origin response unchanged");
     return origin;
   }
 }

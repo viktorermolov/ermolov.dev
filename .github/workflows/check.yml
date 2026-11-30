@@ -35,6 +35,9 @@ jobs:
       - run: python3 scripts/check_security_headers.py
       - run: python3 scripts/check_canonical_redirects.py
       - run: node --check assets/js/app.js
-      - run: node --test infrastructure/cloudflare/ga4-geo/test/decision.test.js
+      - name: Install the Worker test runtime
+        working-directory: infrastructure/cloudflare/ga4-geo
+        run: npm ci
+      - run: node --test infrastructure/cloudflare/ga4-geo/test/decision.test.js infrastructure/cloudflare/ga4-geo/test/runtime.test.js
       - run: node --check infrastructure/cloudflare/ga4-geo/src/index.js
       - run: node --check infrastructure/cloudflare/ga4-geo/src/decision.js

@@ -215,7 +215,7 @@ Verify with a fresh query string and user agent `ermolov-release-check/1.0 (+htt
 - Germany (`DE`), the United Kingdom (`GB`), and Switzerland (`CH`) have no `googletagmanager.com` and no `gtag(`;
 - `Sec-GPC: 1` has no gtag.
 
-Step 3. Within 24 hours of step 2, merge [#110](https://github.com/viktorermolov/ermolov.dev/pull/110) and the follow-up pull request that removes the snippet from `layouts/partials/head.html`, in one window. The disclosure in #110 must be live no later than the HTML that no longer contains gtag, so do not merge the follow-up before #110. Repeat the same three checks. After this step a US visitor gets the snippet only from the Worker.
+Step 3. On the same day as step 2, merge [#110](https://github.com/viktorermolov/ermolov.dev/pull/110) and the follow-up pull request that removes the snippet from `layouts/partials/head.html`, in one window. The disclosure in #110 must be live no later than the HTML that no longer contains gtag, so do not merge the follow-up before #110. Repeat the same three checks. After this step a US visitor gets the snippet only from the Worker.
 
 If the Worker fails, or a route is fail-open because the Free daily limit is exceeded, between step 2 and step 3, visitors receive today's HTML and gtag loads for everyone. Tell Legal.
 

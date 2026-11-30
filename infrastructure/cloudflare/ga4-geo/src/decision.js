@@ -46,13 +46,37 @@ export function htmlHasOfficialGa(html) {
     || html.includes(quotedConfigCall('"'));
 }
 
-export function isOfficialLoaderSrc(src) {
-  return typeof src === "string" && src.includes(GA_LOADER_MARK);
+export function officialLoaderTag() {
+  return '<script async src="https://www.googletagmanager.com/gtag/js?id=' + GA_MEASUREMENT_ID + '"></script>';
 }
 
-export function isOfficialConfigScript(source) {
-  if (typeof source !== "string" || source === "") return false;
-  return source.includes(quotedConfigCall("'")) || source.includes(quotedConfigCall('"'));
+export function officialConfigScript() {
+  const configCall = quotedConfigCall("'");
+  return [
+    "<script>",
+    "  window.dataLayer = window.dataLayer || [];",
+    "  function gtag(){dataLayer.push(arguments);}",
+    "  gtag('js', new Date());",
+    "",
+    "  " + configCall + ";",
+    "</script>",
+  ].join("\n");
+}
+
+export function officialComment() {
+  return "<!-- Google tag (gtag.js) -->";
+}
+
+// Removes the exact Hugo template snippet from HTML that peekHtml already read.
+// String removal, not HTMLRewriter: the runtime does not construct a class
+// passed to HTMLRewriter.on, and element.remove() inside onEndTag throws.
+export function stripOfficialGa(html) {
+  if (typeof html !== "string" || html === "") return html;
+  return html
+    .split(GA_SNIPPET).join("")
+    .split(officialComment()).join("")
+    .split(officialLoaderTag()).join("")
+    .split(officialConfigScript()).join("");
 }
 
 export function normalizeCountry(country) {
