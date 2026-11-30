@@ -11,6 +11,7 @@ import re
 import sys
 from pathlib import Path
 
+from check_site import REMOVED_NOTE_SLUGS, homepage_alias_redirect
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFINITION = {
@@ -70,9 +71,21 @@ def main():
     assert pages, f'{root}: no HTML pages'
     missing = [rel for rel in REQUIRED if not (root / rel).is_file()]
     assert not missing, f'{root}: missing {missing}'
+    alias_paths = {f'notes/{slug}/index.html' for slug in REMOVED_NOTE_SLUGS}
+    alias_pages = 0
+    content_pages = 0
     for path in pages:
-        check_page(path.relative_to(root), path.read_text())
-    print(f'PASS: email_obfuscation=off and {len(pages)} HTML pages keep mailto inside email_off')
+        relative = path.relative_to(root)
+        html = path.read_text()
+        if relative.as_posix() in alias_paths:
+            assert homepage_alias_redirect(html), (
+                f'{relative}: removed note must be a homepage alias with no email address')
+            alias_pages += 1
+            continue
+        check_page(relative, html)
+        content_pages += 1
+    assert alias_pages == len(REMOVED_NOTE_SLUGS), 'removed note alias redirects'
+    print(f'PASS: email_obfuscation=off and {content_pages} HTML pages keep mailto inside email_off')
 
 
 if __name__ == '__main__':

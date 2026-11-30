@@ -57,6 +57,57 @@ ATOM_LINK = '{http://www.w3.org/2005/Atom}link'
 GA_MEASUREMENT_ID = 'G-CV3FSD2MY4'
 GA_TAG_SRC = f'https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}'
 GA_CONFIG = re.compile(r"gtag\(\s*'config'\s*,\s*'([^']*)'\s*(,\s*\{.*?\})?\s*\)", re.DOTALL)
+# Retired in October 2026. Cloudflare 301s these paths; the origin publishes the same redirect.
+REMOVED_NOTE_SLUGS = (
+    'dependable-automation',
+    'does-this-need-ai',
+    'first-saas-release',
+)
+
+
+def homepage_alias_redirect(html):
+    """True for a Hugo alias stub that refreshes to the homepage and is not a content page."""
+    page = Page()
+    page.feed(html)
+    canonical = [attrs.get('href') for tag, attrs in page.elements
+                 if tag == 'link' and 'canonical' in attrs.get('rel', '').split()]
+    refresh = [attrs.get('content') for tag, attrs in page.elements
+               if tag == 'meta' and attrs.get('http-equiv', '').lower() == 'refresh']
+    robots = [attrs.get('content', '') for tag, attrs in page.elements
+              if tag == 'meta' and attrs.get('name', '').lower() == 'robots']
+    return (canonical == [SITE] and refresh == [f'0; url={SITE}'] and robots == ['noindex']
+            and not any(tag == 'h1' for tag, _ in page.elements)
+            and 'mailto:' not in html and GA_MEASUREMENT_ID not in html)
+
+
+def check_removed_note_alias_source():
+    """Both slash forms are declared. Hugo publishes one index.html per slug."""
+    text = (Path(__file__).resolve().parents[1] / 'content' / '_index.md').read_text()
+    listed = re.findall(r'(?m)^\s*-\s+(\S+)\s*$', text)
+    expected = [path for slug in REMOVED_NOTE_SLUGS for path in (f'/notes/{slug}', f'/notes/{slug}/')]
+    assert listed == expected, (
+        'Homepage aliases must be the three removed notes, with and without a trailing slash: '
+        f'{listed}')
+
+
+def removed_note_alias_paths(root):
+    """Origin redirect files for the retired notes. Callers exclude these from content-page checks."""
+    found = set()
+    for slug in REMOVED_NOTE_SLUGS:
+        path = root / 'notes' / slug / 'index.html'
+        assert path.is_file(), f'notes/{slug}/index.html: origin alias redirect missing'
+        assert homepage_alias_redirect(path.read_text()), (
+            f'notes/{slug}/index.html: must refresh to {SITE} and stay out of the index')
+        found.add(path.resolve())
+    return found
+
+
+def check_removed_notes_not_in_sitemap(sitemap_urls):
+    assert f'{SITE}notes/' in sitemap_urls, '/notes/ must remain in the sitemap'
+    for slug in REMOVED_NOTE_SLUGS:
+        for path in (f'notes/{slug}', f'notes/{slug}/'):
+            url = SITE + path
+            assert url not in sitemap_urls, f'{url}: removed note must not be in the sitemap'
 
 
 def check_page(root, path):
@@ -143,12 +194,15 @@ FOOTER_NAV = re.compile(r'<nav class="footer-links"[^>]*>(.*?)</nav>', re.DOTALL
 FOOTER_X = re.compile(r'<a href="' + re.escape(X_PROFILE) + r'" rel="me">X</a>')
 
 
-def check_footer_x_and_homepage_alternatives(root, results):
-    """Every footer links the X profile, and every alternatives page stays on its homepage row."""
+def check_footer_x_and_homepage_alternatives(root, results, alias_paths):
+    """Every content page footer links the X profile, and every alternatives page stays on its homepage row."""
     html_pages = sorted(root.rglob('*.html'))
     assert html_pages, 'generated HTML'
     for path in html_pages:
         label = path.relative_to(root).as_posix()
+        if path.resolve() in alias_paths:
+            assert 'footer-links' not in path.read_text(), f'{label}: alias redirect has no site footer'
+            continue
         navs = FOOTER_NAV.findall(path.read_text())
         assert len(navs) == 1, f'{label}: one footer link list'
         nav = navs[0]
@@ -344,8 +398,8 @@ def check_not_found(root):
                    for tag, attrs in page.elements), f'{url}: 404 theme script present'
 
 
-def check_google_analytics(root):
-    """Every public page loads the existing GA4 stream and leaves campaign parameters to gtag.js."""
+def check_google_analytics(root, alias_paths):
+    """Every content page loads the existing GA4 stream and leaves campaign parameters to gtag.js."""
     pages = sorted(root.rglob('*.html'))
     assert pages, 'generated HTML'
     required = (
@@ -361,6 +415,11 @@ def check_google_analytics(root):
         assert relative in found, f'{relative.as_posix()}: public page missing'
     for path in pages:
         label = path.relative_to(root).as_posix()
+        if path.resolve() in alias_paths:
+            text = path.read_text()
+            assert GA_MEASUREMENT_ID not in text and 'gtag(' not in text, (
+                f'{label}: removed note alias is not a tracked page')
+            continue
         text = path.read_text()
         page = Page()
         page.feed(text)
@@ -446,10 +505,12 @@ def check_notes_feed(root, results, notes):
 
 def check(root):
     root = Path(root).resolve()
+    check_removed_note_alias_source()
+    alias_paths = removed_note_alias_paths(root)
     check_refund_assurances(root)
     check_not_found(root)
-    check_google_analytics(root)
-    pages = sorted(path for path in root.rglob('index.html'))
+    check_google_analytics(root, alias_paths)
+    pages = sorted(path for path in root.rglob('index.html') if path.resolve() not in alias_paths)
     results = {url: (text, page, metadata, nodes) for url, text, page, metadata, nodes in (check_page(root, path) for path in pages)}
     canonical = SITE
 
@@ -484,7 +545,7 @@ def check(root):
     home_links = {urlsplit(urljoin(canonical, href)).path for href in hrefs(page)}
     for url in project_urls:
         assert urlsplit(url).path in home_links, f'{url}: linked from the homepage'
-    check_footer_x_and_homepage_alternatives(root, results)
+    check_footer_x_and_homepage_alternatives(root, results, alias_paths)
 
     privacy_url = canonical + PRIVACY_PATH.lstrip('/')
     assert privacy_url in results, f'Privacy policy must stay at {PRIVACY_PATH}'
@@ -506,7 +567,8 @@ def check(root):
 
     sitemap = ET.parse(root / 'sitemap.xml')
     sitemap_urls = [element.text for element in sitemap.iter() if element.tag == '{http://www.sitemaps.org/schemas/sitemap/0.9}loc']
-    assert sorted(sitemap_urls) == sorted(results), 'Sitemap lists exactly the generated pages'
+    check_removed_notes_not_in_sitemap(sitemap_urls)
+    assert sorted(sitemap_urls) == sorted(results), 'Sitemap lists exactly the content pages'
 
     for url, (page_text, page_obj, page_metadata, page_nodes) in results.items():
         if url == canonical:

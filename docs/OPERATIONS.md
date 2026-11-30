@@ -31,6 +31,8 @@ On 2026-11-19, `ermolov_notes_removed` and `ermolov_trailing_slash` were added l
 
 The repository definition of `ermolov_notes_removed` matches only `/notes/dependable-automation`, `/notes/does-this-need-ai` and `/notes/first-saas-release`, each with and without a trailing slash. The previous prefix match covered both slash forms. `/notes`, `/notes/` and any other article are not matched. CI does not deploy this JSON; changing the live rule is a separate single-rule update.
 
+The homepage publishes the same six paths as Hugo aliases (`content/_index.md`). The build writes `notes/<slug>/index.html` for each slug: a `noindex` refresh to `https://ermolov.dev/`. Hugo keeps one file for both slash forms. Those files are not sitemap URLs, and `/notes/` stays in the sitemap. The edge rule still returns the 301; the alias is the origin copy of that redirect.
+
 Exact hostname conditions exclude unrelated subdomains. Non-GET/HEAD requests are not affected by these redirect rules. Existing HTTPS behavior and Cloudflare protection remain separate from these rules.
 
 The static response rule sets:
