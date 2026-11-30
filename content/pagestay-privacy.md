@@ -117,7 +117,7 @@ Pagestay is not directed to children under 13, or under 16 in the EEA and the UK
 
 ## This website
 
-This policy covers the Pagestay extension. Pagestay has no analytics and sends nothing to the ermolov.dev website. How the website itself handles visits is described in the [ermolov.dev privacy policy](/privacy/).
+This policy covers the Pagestay extension. Pagestay has no analytics, has no connection to the ermolov.dev website and sends nothing to it. The website, including this page, uses Cloudflare Web Analytics to measure visits and page performance, and Google Analytics 4 (measurement ID G-CV3FSD2MY4) to measure page views, including campaign parameters in the page address, and clicks on links to the Clipstay and Pagestay Chrome Web Store listings (which link and where on the page). How the website handles visits, including when Google Analytics is not loaded, is described in the [ermolov.dev privacy policy](/privacy/).
 
 ## Changes and contact
 
