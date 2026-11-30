@@ -1,7 +1,7 @@
 ---
 title: "Clipstay Privacy Policy"
 description: "Clipstay keeps your clipboard history on your device. It never sends your clips anywhere and has no account or analytics."
-date: 2026-11-24
+date: 2026-11-29
 url: "/clipstay/privacy/"
 layout: "legal"
 schemaType: "WebPage"
@@ -87,16 +87,60 @@ Current purchase options also include the Clipstay + Pagestay Pro bundle for $6.
 - **Payment is handled by [Stripe](https://stripe.com/privacy)**, on a Stripe-hosted page that opens in a new browser tab, outside the extension. Stripe collects your payment details and email address under its own privacy policy. The developer receives your email address and the payment details Stripe shows a merchant (such as name, amount, country or postcode, and card brand and last four digits); full card numbers are never seen or stored by the developer. Clipstay itself never sees any payment information.
 - **Activation sends one request** (version 1.1 and later). In Settings you enter the email address you paid with and press Activate. Clipstay then sends **only that email address** to a small license service run by the developer (a Cloudflare Worker), which answers yes or no. If the answer is yes, Pro is switched on locally in your browser. The email address is not saved in the extension.
 - **What the license service stores.** The developer's license service (a Cloudflare Worker, shared with Pagestay) stores an unsalted SHA-256 hash of your normalized purchase email (a one-way function, but one that could be matched against a list of known email addresses), per product, together with Stripe payment IDs, so that activation and refunds can work. The email address itself is not stored by the service; it stays with Stripe. Each payment has its own record of the licenses it covers. After a full refund, that payment can no longer be used to activate Pro. If no other unrefunded payment covers the license, its license entry is deleted. The payment record and a refund marker remain without expiry, so a late or repeated notification of the refunded payment cannot switch Pro on again. They contain the Stripe payment ID and, where one was recorded, the email hash; a refund marker for a payment with no known license record can contain only the payment ID. You can have these records removed on request (see “Your control”). A separate replay-prevention marker containing only an opaque HMAC ID and the attempt start time is kept without expiry. No device identifiers or license keys are used.
-- **Network checks happen only when you activate Pro or start the $2 upgrade, never in the background.** Your clips, settings and history are never sent for activation or upgrade eligibility. The service sees your IP address like any web server and uses it only for brief rate limiting.
+- **Network checks happen only when you activate Pro or start the $2 upgrade, never in the background.** Your clips, settings and history are never sent for activation or upgrade eligibility. The service sees your IP address like any web server and uses it only to limit repeated requests, as described under Legal basis.
 - To use Pro on another computer, enter the same email there.
 - Refund terms are on the [Pro refund policy](/clipstay/refunds/) page.
 
+## Who is responsible
+
+Clipstay is made by me, Viktor Ermolov, an individual based in the United States. I am the controller of the personal data described in this policy. Contact: [viktor@ermolov.dev](mailto:viktor@ermolov.dev).
+
+## Legal basis
+
+Your clips and settings stay on your device, and I never receive them. For the data that does leave your device:
+
+- **Activation, the $2 upgrade and Pro licensing** (your purchase email, its hash and payment IDs): to provide the Pro purchase you asked for (performance of a contract, Article 6(1)(b) GDPR and UK GDPR).
+- **Refunds, fraud prevention and rate limiting** (payment and refund records, and your IP address, used only to count activation requests in a 60-second window, through Cloudflare's rate limiting, so that repeated requests can be limited; I never write it to my own storage): legitimate interests in handling refunds correctly and protecting the license service from abuse (Article 6(1)(f)).
+- **Purchase records:** to meet tax and accounting obligations (Article 6(1)(c)). Stripe also processes payment data as an independent controller under its [privacy policy](https://stripe.com/privacy).
+
+## How long data is kept
+
+- Temporary checkout records for the $2 upgrade are kept only as long as needed to complete that checkout, and then deleted automatically.
+- Purchase and refund records (the email hash and Stripe payment IDs) are kept for as long as the purchase lets you activate Pro, so that activation and refunds keep working, or until you ask me to delete them (see Your control). After they are deleted, Pro can no longer be activated with that email.
+- Stripe keeps payment records under its own retention rules.
+- Everything stored in your browser stays until you delete it or uninstall Clipstay.
+
+## Transfers outside your country
+
+The license service runs on Cloudflare, and payments are handled by Stripe. Both process data in the United States and other countries. For personal data from the EEA, the UK or Switzerland, each relies on the following safeguards:
+
+- **Cloudflare** is certified under the EU-U.S. Data Privacy Framework, its UK Extension and the Swiss-U.S. Data Privacy Framework ([certification](https://www.dataprivacyframework.gov/participant/5666)), and its [Data Processing Addendum](https://www.cloudflare.com/cloudflare-customer-dpa/) also includes the EU standard contractual clauses.
+- **Stripe** (Stripe, LLC) is certified under the same three frameworks ([certification](https://www.dataprivacyframework.gov/participant/10014), [Stripe Data Privacy Framework Policy](https://stripe.com/legal/data-privacy-framework)), and its Data Transfers Addendum adds other transfer mechanisms in case it can no longer rely on them.
+
+You can ask me for more information about these safeguards at [viktor@ermolov.dev](mailto:viktor@ermolov.dev).
+
+## Your rights
+
+If you are in the EEA, the UK or Switzerland, you have the right to access your personal data, have it corrected or erased, restrict its processing, receive it in a portable format, and object to processing based on legitimate interests. To use these rights, email [viktor@ermolov.dev](mailto:viktor@ermolov.dev). You can also complain to a data protection authority: in the UK, the [Information Commissioner's Office](https://ico.org.uk/make-a-complaint/); in the EU, the authority in the country where you live or work.
+
+## California residents
+
+If you buy Pro, I collect identifiers (your purchase email, through Stripe, and a hash of it in the license service) and commercial information (purchase and refund records), from you and from Stripe, for the purposes described above. If you only use the free version, no personal information is collected.
+
+I do not sell or share personal information, as those terms are defined in the California Consumer Privacy Act.
+
+You have the right to know what personal information is collected about you, to have it deleted, and to have it corrected. You will not be treated differently for using these rights. To make a request, email [viktor@ermolov.dev](mailto:viktor@ermolov.dev).
+
+## Children
+
+Clipstay is not directed to children under 13, or under 16 in the EEA and the UK.
+
 ## This website
 
-This policy covers the Clipstay extension. The ermolov.dev website, including this page, uses Cloudflare Web Analytics to measure visits and page performance, and Google Analytics 4 (measurement ID G-CV3FSD2MY4) to measure page views, including campaign parameters in the page address, and clicks on links to the Clipstay and Pagestay Chrome Web Store listings (which link and where on the page). The extension has no connection to the website and sends nothing to it.
+This policy covers the Clipstay extension. Clipstay has no analytics and sends nothing to the ermolov.dev website. How the website itself handles visits is described in the [ermolov.dev privacy policy](/privacy/).
 
 ## Changes and contact
 
-Changes to this policy will be posted on this page with a new "last updated" date.
+Last updated: November 29, 2026. Changes to this policy will be posted on this page with a new "last updated" date.
 
 Questions: [viktor@ermolov.dev](mailto:viktor@ermolov.dev).
