@@ -636,6 +636,7 @@ def check_notes_feed(root, results, notes):
 
 
 SOURCE_PROJECTS = ('/workspace-mcp/',)
+ACTOR_PROJECTS = ('/companies-house/',)
 WORKSPACE_URL = SITE + 'workspace-mcp/'
 WORKSPACE_GITHUB = 'https://github.com/viktorermolov/workspace-mcp'
 WORKSPACE_NOTE = '/notes/workspace-mcp/'
@@ -765,7 +766,7 @@ def check_workspace_mcp(root, results, home_text):
         assert not urlsplit(link).query and not urlsplit(link).fragment, f'{WORKSPACE_URL}: note link has no UTM'
 
     rows = re.findall(r'<article class="project">(.*?)</article>', home_text, re.DOTALL)
-    assert len(rows) == len(SOURCE_PROJECTS) + 2, 'homepage project cards'
+    assert len(rows) == len(SOURCE_PROJECTS) + len(ACTOR_PROJECTS) + 2, 'homepage project cards'
     workspace_rows = [row for row in rows if 'href="/workspace-mcp/"' in row]
     assert len(workspace_rows) == 1, 'homepage Workspace MCP card'
     row = workspace_rows[0]
@@ -824,6 +825,116 @@ def check_workspace_mcp(root, results, home_text):
         assert image_size(asset) == size, f'{relative}: dimensions {image_size(asset)}'
 
 
+COMPANIES_URL = SITE + 'companies-house/'
+COMPANIES_STORE = (
+    'https://apify.com/vermolov/companies-house'
+    '?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=companies-house'
+)
+COMPANIES_NAME = 'UK Companies House'
+COMPANIES_TAGLINE = 'UK company profiles, officers and PSC from the public register, on Apify.'
+COMPANIES_LEDE = (
+    'An Apify actor that looks up UK companies on the Companies House public register. '
+    'For each company it returns the profile and, if you want them, its officers and persons with significant control (PSC). '
+    'You bring your own free Companies House API key.'
+)
+COMPANIES_META = (
+    'An Apify actor that looks up UK company profiles, officers and persons with significant control (PSC) '
+    'from the Companies House Public Data API. $0.004 per company returned.'
+)
+COMPANIES_DISCLAIMER = (
+    'This actor is not affiliated with or endorsed by Companies House or the UK Government.'
+)
+COMPANIES_PRICE = (
+    '$0.004 per company returned and $0.00005 per run start, charged by Apify per event. '
+    'Lookups that fail are not charged the per-company price.'
+)
+COMPANIES_HOME_LEDE = (
+    'I’m Viktor, an independent developer. I make small software products: Chrome extensions, '
+    'an MCP server for AI agents and an Apify actor, all built and maintained by me.'
+)
+COMPANIES_ICON = (
+    'ecdf657437f3c40f00066e25941f596c43f3320a1363899cd3e02319e28d9569',
+    (128, 128),
+)
+
+
+def check_companies_house(root, results, home_text):
+    """UK Companies House is an Apify actor: no Chrome Web Store listing and no GitHub repo."""
+    assert len(COMPANIES_META) == 172, 'Companies House meta description length'
+    assert COMPANIES_URL in results, f'{COMPANIES_URL}: product page must be generated'
+    assert COMPANIES_URL + 'privacy/' not in results, f'{COMPANIES_URL}: do not invent a privacy page'
+    page_text, page_obj, metadata, nodes = results[COMPANIES_URL]
+    assert 'SoftwareApplication' not in nodes, f'{COMPANIES_URL}: not a Chrome Web Store application'
+    assert set(nodes) == {'Person', 'WebSite', 'WebPage'}, f'{COMPANIES_URL}: standalone page structured data'
+    assert 'installUrl' not in page_text, f'{COMPANIES_URL}: no Chrome Web Store installUrl'
+    assert metadata.get('description') == COMPANIES_META, f'{COMPANIES_URL}: meta description'
+    assert metadata.get('og:type') == 'website', f'{COMPANIES_URL}: Open Graph website type'
+    headings = re.findall(r'<h1 id="product-title" class="hero__title">([^<]*)</h1>', page_text)
+    assert headings == [COMPANIES_TAGLINE], f'{COMPANIES_URL}: heading'
+    brands = re.findall(
+        r'<p class="product-hero__brand"><img[^>]*><span>([^<]*)</span></p>',
+        page_text,
+    )
+    assert brands == [COMPANIES_NAME], f'{COMPANIES_URL}: brand name'
+    ledes = re.findall(r'<p class="hero__lede">([^<]*)</p>', page_text)
+    assert ledes == [COMPANIES_LEDE], f'{COMPANIES_URL}: lede'
+    assert f'<em>{COMPANIES_DISCLAIMER}</em>' in page_text, f'{COMPANIES_URL}: disclaimer'
+    assert COMPANIES_PRICE in page_text, f'{COMPANIES_URL}: price'
+    assert 'The current price is always on the <a href="' in page_text
+    assert '>Apify Store page</a>.' in page_text
+    assert '$0.004' in COMPANIES_META and '$0.004' in COMPANIES_PRICE
+    assert 'plus Apify usage' not in page_text, f'{COMPANIES_URL}: unverified usage phrase'
+    for phrase in ('Add to Chrome', 'Coming soon', 'Chrome Web Store', 'Leave a review'):
+        assert phrase not in page_text, f'{COMPANIES_URL}: {phrase}'
+    buttons = [attrs.get('href', '') for tag, attrs in page_obj.elements
+               if tag == 'a' and 'btn--primary' in attrs.get('class', '').split()]
+    assert buttons == [COMPANIES_STORE], f'{COMPANIES_URL}: store button'
+    assert '>Open on the Apify Store</a>' in page_text
+    store_links = [link for link in hrefs(page_obj) if urlsplit(link).netloc == 'apify.com']
+    assert store_links == [COMPANIES_STORE, COMPANIES_STORE], f'{COMPANIES_URL}: store links'
+    gov_links = [link for link in hrefs(page_obj)
+                 if urlsplit(link).netloc == 'developer.company-information.service.gov.uk']
+    assert len(gov_links) == 2, f'{COMPANIES_URL}: Companies House API links'
+    assert all(not urlsplit(link).query and not urlsplit(link).fragment for link in gov_links)
+    assert 'write to ' in page_text and 'viktor@ermolov.dev' in page_text
+    assert page_text.count('<!--email_off-->') == page_text.count('<!--/email_off-->')
+    assert 'src="/img/companies-house/icon-128.png"' in page_text
+
+    assert f'<p class="hero__lede">{COMPANIES_HOME_LEDE}</p>' in home_text, 'homepage intro'
+    assert 'starting with Chrome extensions' not in home_text, 'retired homepage intro'
+    _, _, home_meta, _ = results[SITE]
+    assert home_meta.get('description') == COMPANIES_HOME_LEDE, 'homepage meta description'
+    rows = re.findall(r'<article class="project">(.*?)</article>', home_text, re.DOTALL)
+    actor_rows = [row for row in rows if 'href="/companies-house/"' in row]
+    assert len(actor_rows) == 1, 'homepage Companies House card'
+    row = actor_rows[0]
+    assert f'<h3 class="project__name"><a href="/companies-house/">{COMPANIES_NAME}</a></h3>' in row
+    assert f'<p class="project__tagline">{COMPANIES_TAGLINE}</p>' in row
+    assert 'project__shot' not in row, 'Companies House card has no screenshot'
+    assert '>Available on the Apify Store</a>' in row
+    assert '>Open on the Apify Store</a>' in row
+    assert 'Chrome Web Store' not in row and 'Coming soon' not in row and 'GitHub' not in row
+    row_page = Page()
+    row_page.feed(row)
+    row_store = [link for link in hrefs(row_page) if urlsplit(link).netloc == 'apify.com']
+    assert row_store == [COMPANIES_STORE, COMPANIES_STORE], 'homepage store links'
+    cws_rows = [item for item in rows if 'Available on the Chrome Web Store' in item]
+    assert len(cws_rows) == 2, 'Clipstay and Pagestay keep the Chrome Web Store chip'
+    for cws_row in cws_rows:
+        assert '<span class="chip chip--live">Available on the Chrome Web Store</span>' in cws_row
+        assert 'apify.com' not in cws_row
+
+    sitemap = (root / 'sitemap.xml').read_text()
+    assert COMPANIES_URL in sitemap, f'{COMPANIES_URL}: sitemap'
+    assert COMPANIES_URL + 'privacy/' not in sitemap
+    relative = 'img/companies-house/icon-128.png'
+    asset = root / relative
+    digest, size = COMPANIES_ICON
+    assert asset.is_file(), f'Missing asset: {relative}'
+    assert hashlib.sha256(asset.read_bytes()).hexdigest() == digest, f'{relative}: sha256'
+    assert image_size(asset) == size, f'{relative}: dimensions'
+
+
 def check(root):
     root = Path(root).resolve()
     check_removed_note_alias_source()
@@ -862,17 +973,21 @@ def check(root):
     project_urls = sorted(url for url, (_, _, _, page_nodes) in results.items() if 'SoftwareApplication' in page_nodes)
     assert project_urls, 'At least one project page'
     rows = sum(1 for tag, attrs in page.elements if tag == 'article' and 'project' in attrs.get('class', '').split())
-    # Store applications keep one homepage row each. Listed source projects add their own rows.
-    # An unlisted row, or a missing store or source row, still fails.
-    assert rows == len(project_urls) + len(SOURCE_PROJECTS), 'Every project page has exactly one homepage row'
+    # Chrome Web Store applications, source projects and actor projects each keep one homepage row.
+    # An unlisted row, or a missing row, still fails.
+    assert rows == len(project_urls) + len(SOURCE_PROJECTS) + len(ACTOR_PROJECTS), (
+        'Every project page has exactly one homepage row')
     home_links = {urlsplit(urljoin(canonical, href)).path for href in hrefs(page)}
     for url in project_urls:
         assert urlsplit(url).path in home_links, f'{url}: linked from the homepage'
     for path in SOURCE_PROJECTS:
         assert path in home_links, f'{canonical + path.lstrip("/")}: linked from the homepage'
+    for path in ACTOR_PROJECTS:
+        assert path in home_links, f'{canonical + path.lstrip("/")}: linked from the homepage'
     check_footer_x_and_homepage_alternatives(root, results, alias_paths)
     check_site_legal_links(root, alias_paths)
     check_workspace_mcp(root, results, text)
+    check_companies_house(root, results, text)
 
     privacy_url = canonical + PRIVACY_PATH.lstrip('/')
     assert privacy_url in results, f'Privacy policy must stay at {PRIVACY_PATH}'
@@ -976,7 +1091,8 @@ def check(root):
         assert (root / asset).is_file(), f'Missing asset: {asset}'
     print(
         f'PASS: {len(results)} pages; {len(project_urls)} store project page(s), '
-        f'{len(SOURCE_PROJECTS)} source project page(s), anchors, local assets, SEO and structured data'
+        f'{len(SOURCE_PROJECTS)} source project page(s), '
+        f'{len(ACTOR_PROJECTS)} actor project page(s), anchors, local assets, SEO and structured data'
     )
 
 

@@ -36,6 +36,7 @@ REQUIRED = (
     'clipstay/alternatives/index.html',
     'pagestay/alternatives/index.html',
     'workspace-mcp/index.html',
+    'companies-house/index.html',
 )
 
 
