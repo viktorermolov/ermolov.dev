@@ -1,7 +1,7 @@
 ---
 title: "Terms of Sale: Clipstay Pro and Pagestay Pro"
 description: "Terms for buying Clipstay Pro and Pagestay Pro: one-time prices in US dollars, activation with your purchase email, 30-day refunds, and who to contact."
-date: 2026-11-29
+date: 2026-11-30
 url: "/terms/"
 layout: "legal"
 schemaType: "WebPage"
@@ -9,7 +9,7 @@ schemaType: "WebPage"
 
 These terms apply when you buy Clipstay Pro, Pagestay Pro, the Clipstay + Pagestay bundle, or a $2 upgrade between them. Clipstay and Pagestay are Chrome extensions, and both work without Pro. Pro is an optional purchase that unlocks extra features.
 
-Last updated: November 29, 2026.
+Last updated: November 30, 2026.
 
 ## Who sells Pro
 
@@ -17,11 +17,13 @@ Pro is sold by Viktor Ermolov, an individual based in the United States. Contact
 
 Postal address: Viktor Ermolov, 1420 E Roseville Pkwy, Ste 140 #183, Roseville, CA 95661, USA
 
+Payments for Pro are accepted and processed by Sold through Link, LLC, an affiliate of Stripe, as merchant of record. Checkout shows your purchase as "Sold through Link". Link handles the payment and the tax on it, and sends your receipt. Questions about the payment or your order go to [Link support](https://support.link.com/topics/sold-through-link) (chat or "contact support" in your Link account); questions about Pro itself go to me. Link is not the seller of Pro: I am, and I am responsible for Pro itself.
+
 Google and the Chrome Web Store are not the seller of Pro and are not responsible for Pro purchases.
 
 ## What you buy and what it costs
 
-All prices are in US dollars and are one-time payments. There is no subscription and no recurring charge.
+Prices are set in US dollars, include any tax, and are one-time payments. There is no subscription and no recurring charge.
 
 - **Clipstay Pro:** $4.99.
 - **Pagestay Pro:** $4.99.
@@ -32,7 +34,15 @@ What Pro unlocks in each extension is described on the [Clipstay](/clipstay/) an
 
 ## Payment and taxes
 
-Payments are processed by [Stripe](https://stripe.com/). Prices are in US dollars and may be subject to applicable taxes. If your card is in another currency, your bank may charge its own conversion fees.
+When you pay, your purchase is also subject to [Link's terms for customers](https://link.com/terms).
+
+On your card or bank statement, the purchase appears as "LINK.COM* ERMOLOV.DEV" (your bank or app may shorten it).
+
+To calculate tax, checkout asks for your name and billing address (such as street address, city, postal code and, where it applies, state).
+
+Prices include any sales tax or VAT that applies where you live. You see the final amount before you pay.
+
+Checkout may show the price in your local currency. If it does, the amount shown is the amount you pay.
 
 ## How you get Pro
 
@@ -46,7 +56,7 @@ When you pay, you get the right to use the Pro features of the extension you bou
 
 ## Refunds
 
-You can get a full refund within 30 days of purchase, no questions asked. Email [viktor@ermolov.dev](mailto:viktor@ermolov.dev) with the email address you paid with. Refunds go back to the original payment method. After a full refund, that payment can no longer be used to activate Pro. Pro that is already turned on in your browser is not switched off automatically.
+You can get a full refund within 30 days of purchase, no questions asked. Email [viktor@ermolov.dev](mailto:viktor@ermolov.dev) with the email address you paid with. Link may also refund a payment under [its own refund policy](https://support.link.com/questions/requesting-a-refund-for-a-sold-through-link-payment), for example if a payment was not authorised. Refunds go back to the original payment method. After a full refund, that payment can no longer be used to activate Pro. Pro that is already turned on in your browser is not switched off automatically.
 
 The details, including bundles and upgrades, are in the [Clipstay Pro refund policy](/clipstay/refunds/) and the [Pagestay Pro refund policy](/pagestay/refunds/).
 
