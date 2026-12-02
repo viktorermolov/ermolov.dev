@@ -1121,6 +1121,71 @@ def check_hero_products(home_text):
         assert captions == [expected['caption']], f"{expected['href']}: caption"
 
 
+RESPONSIVE_SHOT_WIDTHS = (400, 800, 1200)
+RESPONSIVE_PRODUCTS = ('clipstay', 'pagestay')
+
+
+def check_product_responsive_shots(root, results):
+    """Clipstay and Pagestay screenshots ship with srcset/sizes from assets/ processing."""
+    for slug in RESPONSIVE_PRODUCTS:
+        url = SITE + f'{slug}/'
+        page_text, page_obj, _, nodes = results[url]
+        shots = [
+            attrs for tag, attrs in page_obj.elements
+            if tag == 'img' and any(
+                token.endswith('__shot') for token in (attrs.get('class') or '').split()
+            )
+        ]
+        assert shots, f'{url}: product screenshots'
+        hero = [attrs for attrs in shots if 'product-hero__shot' in (attrs.get('class') or '').split()]
+        highlights = [attrs for attrs in shots if 'highlight__shot' in (attrs.get('class') or '').split()]
+        assert len(hero) == 1, f'{url}: one hero screenshot'
+        assert hero[0].get('loading') != 'lazy', f'{url}: hero screenshot is not lazy-loaded'
+        assert highlights, f'{url}: feature screenshots'
+        for attrs in highlights:
+            assert attrs.get('loading') == 'lazy', f'{url}: feature screenshots are lazy-loaded'
+        for attrs in shots:
+            srcset = attrs.get('srcset') or ''
+            sizes = attrs.get('sizes') or ''
+            assert srcset and sizes, f'{url}: screenshot has srcset and sizes'
+            assert attrs.get('width') == '1280' and attrs.get('height') == '800', (
+                f'{url}: screenshot keeps intrinsic 1280×800 dimensions')
+            entries = [part.strip() for part in srcset.split(',') if part.strip()]
+            widths = []
+            for entry in entries:
+                parts = entry.split()
+                assert len(parts) == 2 and parts[1].endswith('w'), f'{url}: srcset entry {entry!r}'
+                asset_url = parts[0]
+                width = int(parts[1][:-1])
+                widths.append(width)
+                resolved = urlsplit(urljoin(url, asset_url))
+                asset = root / unquote(resolved.path).lstrip('/')
+                assert asset.is_file(), f'{url}: missing srcset target {asset_url}'
+                assert image_size(asset)[0] == width, f'{url}: srcset width mismatch for {asset_url}'
+            assert tuple(widths) == RESPONSIVE_SHOT_WIDTHS, f'{url}: expected widths {RESPONSIVE_SHOT_WIDTHS}'
+            src = attrs.get('src') or ''
+            assert src, f'{url}: screenshot src'
+            src_asset = root / unquote(urlsplit(urljoin(url, src)).path).lstrip('/')
+            assert src_asset.is_file(), f'{url}: missing screenshot src {src}'
+            assert '800w' in src or src_asset.name.endswith('.webp'), f'{url}: src is a processed WebP'
+
+        app = nodes['SoftwareApplication']
+        screenshots = app.get('screenshot') or []
+        assert screenshots, f'{url}: schema screenshots'
+        for shot_url in screenshots:
+            path = unquote(urlsplit(shot_url).path).lstrip('/')
+            assert (root / path).is_file(), f'{url}: schema screenshot missing on disk: {shot_url}'
+            assert path.startswith(f'img/{slug}/') and path.endswith('.webp'), (
+                f'{url}: schema screenshot stays under img/{slug}/')
+
+        home_row = next(
+            row for row in re.findall(r'<article class="project">(.*?)</article>', results[SITE][0], re.DOTALL)
+            if f'href="/{slug}/"' in row
+        )
+        assert 'srcset=' in home_row and 'project__shot' in home_row, (
+            f'homepage {slug} card uses a responsive screenshot')
+
+
 def check_homepage_card_actions(rows):
     """Each homepage card has one primary link and one Learn more to its own page.
 
@@ -1338,6 +1403,7 @@ def check(root):
             assert page_metadata.get('og:type') == 'article', f'{url}: Open Graph article type'
     check_alternatives_store_utm(results)
     check_title_suffix(results)
+    check_product_responsive_shots(root, results)
     check_cws_links(root)
     check_note_code_block(root, results)
     robots = RobotFileParser()

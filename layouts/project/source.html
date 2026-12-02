@@ -13,7 +13,17 @@
         </div>
       </div>
       {{- with .Params.cardImage }}
+      {{- $path := strings.TrimPrefix "/" . -}}
+      {{- if resources.Get $path -}}
+      {{ partial "responsive-shot.html" (dict
+        "src" .
+        "alt" $.Params.cardImageAlt
+        "class" "product-hero__shot"
+        "sizes" "(max-width: 960px) calc(100vw - 40px), min(560px, 48vw)"
+      ) }}
+      {{- else -}}
       <img class="product-hero__shot" src="{{ . }}" alt="{{ $.Params.cardImageAlt }}" width="1280" height="800">
+      {{- end -}}
       {{- end }}
     </div>
   </section>

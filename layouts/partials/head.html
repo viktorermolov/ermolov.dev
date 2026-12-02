@@ -105,7 +105,16 @@
 {{- if $isProject -}}
   {{- $appID := printf "%s#app" .Permalink -}}
   {{- $shots := slice -}}
-  {{- range .Params.highlights }}{{ with .image }}{{ $shots = $shots | append (absURL .) }}{{ end }}{{ end -}}
+  {{- range .Params.highlights -}}
+    {{- with .image -}}
+      {{- $shotPath := strings.TrimPrefix "/" . -}}
+      {{- with resources.Get $shotPath -}}
+        {{- $shots = $shots | append .Permalink -}}
+      {{- else -}}
+        {{- $shots = $shots | append (absURL .) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
   {{- $app := dict
     "@type" "SoftwareApplication"
     "@id" $appID
