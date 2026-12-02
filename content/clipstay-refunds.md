@@ -1,21 +1,25 @@
 ---
 title: "Clipstay Pro Refund Policy"
-description: "Starting with Clipstay 1.1, Pro is an optional one-time purchase of $4.99. Ask for a refund within 30 days and get your money back, no questions asked."
-date: 2026-11-04
+description: "Starting with Clipstay 1.1, Pro is an optional one-time purchase of $4.99 (US dollars, including any tax), sold through Link. Ask for a refund within 30 days and get your money back, no questions asked."
+date: 2026-11-30
 url: "/clipstay/refunds/"
 layout: "legal"
 schemaType: "WebPage"
 ---
 
-Starting with Clipstay 1.1, Pro is an optional one-time purchase of $4.99. There is no subscription and no recurring charge.
+Starting with Clipstay 1.1, Pro is an optional one-time purchase of $4.99. There is no subscription and no recurring charge. Pro is sold through Link: Sold through Link, LLC, an affiliate of Stripe, is the merchant of record and handles the payment and the tax on it. Prices are in US dollars and include any tax; checkout may show the amount in your currency.
 
 ## Refunds
 
 If Clipstay Pro does not work for you, email [viktor@ermolov.dev](mailto:viktor@ermolov.dev) within 30 days of purchase and include the email address you paid with. You will get a full refund, no questions asked. Refunds go back to the original payment method; your bank may take a few business days to show them.
 
+Refunds are made through Stripe. You can also ask Link for a refund directly: see [how to request a refund for a Sold through Link payment](https://support.link.com/questions/requesting-a-refund-for-a-sold-through-link-payment). Link's terms for these purchases are the [Sold through Link terms](https://link.com/terms#sold-through-link-terms).
+
 ## What happens to Pro after a refund
 
-After a refund, the refunded payment can no longer be used to activate Pro.
+After a full refund, the refunded payment can no longer be used to activate Pro.
+
+A partial refund does not stop the payment from activating Pro. If a payment is disputed with the bank (a chargeback), it can no longer be used to activate Pro; if the dispute is closed in my favour, it can be used again. These rules apply to new activations with the purchase email.
 
 If Pro is no longer active on a computer (for example, after reinstalling without activating), export stays free. In Clipstay 1.1.4, existing and imported history and pins are not trimmed merely because they exceed the Free limits. Import, opening the popup, browser startup and Undo do not by themselves trim saved history to 100. When Free history is full, each genuinely new capture can replace one oldest unpinned clip, including an existing or imported clip; a replacement triggered by an earlier capture can finish later. New clipboard text imported when the popup opens counts as a new capture. Pinned clips do not roll off under the history limit. Free lets you add a pin only while fewer than five clips are pinned; existing and imported pins remain even above five.
 
