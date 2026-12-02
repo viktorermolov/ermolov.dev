@@ -76,7 +76,7 @@ Header and footer anchors use `/#section` off the homepage. `scripts/check_site.
 
 ## Content model: projects
 
-Each product is **one markdown file** in `content/` with `type: project` (see `content/clipstay.md`, which documents every field). The homepage builds its rows from those files, sorted by `weight`; adding a product means adding one file plus its icon and screenshots under `static/img/<slug>/`. Product pages keep a stable URL (`url:` in front matter).
+Each product is **one markdown file** in `content/` with `type: project` (see `content/clipstay.md`, which documents every field). The homepage builds its rows from those files, sorted by `weight`; adding a product means adding one file, its icon under `static/img/<slug>/`, and screenshots under `assets/img/<slug>/` (Hugo builds responsive `srcset` widths from those masters). Product pages keep a stable URL (`url:` in front matter).
 
 - `status` is `pending-review`, `live` or `archived`. **The site never shows "Pending review".** Until `live`, visitors see "Coming soon to the Chrome Web Store" and no store link. Switching to `live` shows the store link and adds `installUrl` to the schema.
 - Product pages carry SoftwareApplication schema (`applicationCategory: BrowserApplication`, `operatingSystem: Chrome`). `check_site.py` validates it, the homepage row, the privacy link and the store-link rules.

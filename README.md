@@ -25,7 +25,7 @@ node --check assets/js/app.js
 ## Add a product
 
 1. Copy `content/clipstay.md` to `content/<slug>.md` and edit the front matter.
-2. Put the icon and screenshots in `static/img/<slug>/`.
+2. Put the icon in `static/img/<slug>/` and product screenshots in `assets/img/<slug>/` (Hugo builds `srcset` widths from those masters).
 3. Keep `status: pending-review` until the product is published; the site shows "Coming soon" until it is `live`.
 4. Build and run `scripts/check_site.py`.
 

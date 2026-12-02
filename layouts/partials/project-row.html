@@ -24,6 +24,17 @@
     </p>
   </div>
   {{- with .Params.cardImage }}
+  {{- $path := strings.TrimPrefix "/" . -}}
+  {{- if resources.Get $path -}}
+  {{ partial "responsive-shot.html" (dict
+    "src" .
+    "alt" $.Params.cardImageAlt
+    "class" "project__shot"
+    "sizes" "(max-width: 960px) calc(100vw - 40px), 380px"
+    "lazy" true
+  ) }}
+  {{- else -}}
   <img class="project__shot" src="{{ . }}" alt="{{ $.Params.cardImageAlt }}" width="1280" height="800" loading="lazy">
+  {{- end -}}
   {{- end }}
 </article>
