@@ -1,7 +1,7 @@
 ---
 title: "Pagestay Privacy Policy"
 description: "Pagestay keeps your notes and the addresses of the pages they are attached to on your device. It has no account, no sync, no AI and no analytics."
-date: 2026-12-03
+date: 2026-12-02
 url: "/pagestay/privacy/"
 layout: "legal"
 schemaType: "WebPage"
@@ -87,9 +87,9 @@ Your notes and settings stay on your device, and I never receive them. For the d
 ## How long data is kept
 
 - Temporary checkout records for the $2 upgrade are kept only as long as needed to complete that checkout, and then deleted automatically.
-- The optional checkout answer stays with the Stripe payment record. I do not copy it into any other system or database, and I use it only for channel counts, which do not identify you.
 - Purchase and refund records (the email hash and Stripe payment IDs) are kept for as long as the purchase lets you activate Pro, so that activation and refunds keep working, or until you ask me to delete them (see Your control). After they are deleted, Pro can no longer be activated with that email.
 - Stripe keeps payment records under its own retention rules.
+- The optional checkout answer stays with the Stripe payment record. I do not copy it into any other system or database, and I use it only for channel counts, which do not identify you.
 - Everything stored in your browser stays until you delete it or uninstall Pagestay.
 
 ## Transfers outside your country
@@ -123,6 +123,6 @@ This policy covers the Pagestay extension. Pagestay has no analytics, has no con
 
 ## Changes and contact
 
-Last updated: December 3, 2026. Changes to this policy will be posted on this page with a new "last updated" date.
+Last updated: December 2, 2026. Changes to this policy will be posted on this page with a new "last updated" date.
 
 Questions: [viktor@ermolov.dev](mailto:viktor@ermolov.dev).
