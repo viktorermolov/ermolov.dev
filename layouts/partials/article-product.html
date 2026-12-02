@@ -1,0 +1,37 @@
+{{- /*
+  Product CTA block for an article.
+  .page is the article. .placement is "article-top" or "article-bottom" (utm_content).
+  .products is a slice of product slugs from front matter.
+*/ -}}
+{{- $article := .page -}}
+{{- $placement := .placement -}}
+{{- $campaign := $article.File.ContentBaseName -}}
+{{- with .products }}
+<aside class="article-product" aria-label="Product">
+  {{- range . }}
+  {{- $slug := . -}}
+  {{- $product := site.GetPage (printf "/%s" $slug) -}}
+  {{- if not $product -}}
+    {{- errorf "%s: unknown product %q" $article.File.Path $slug -}}
+  {{- end -}}
+  {{- $icon := $product.Params.icon | default (printf "/img/%s/icon-128.png" $slug) -}}
+  <div class="article-product__item">
+    <p class="article-product__brand"><img src="{{ $icon }}" alt="" width="40" height="40"><span>{{ with $product.Params.name }}{{ . }}{{ else }}{{ errorf "%s: name is required" $product.File.Path }}{{ end }}</span></p>
+    <p class="article-product__tagline">{{ with $product.Params.tagline }}{{ . }}{{ else }}{{ errorf "%s: tagline is required" $product.File.Path }}{{ end }}</p>
+    <div class="button-row article-product__actions">
+      {{- if $product.Params.github -}}
+      <a class="btn btn--primary" href="{{ partial "cws-url.html" (dict "href" $product.Params.github "campaign" $campaign "content" $placement) }}">{{ with $product.Params.sourceLabel }}{{ . }}{{ else }}{{ errorf "%s: sourceLabel is required" $product.File.Path }}{{ end }}</a>
+      {{- else if and (eq $product.Params.status "live") $product.Params.storeURL $product.Params.ctaLabel -}}
+      {{- /* storeURL already includes its UTM query; do not pass it through cws-url.html. */ -}}
+      <a class="btn btn--primary" href="{{ $product.Params.storeURL }}">{{ $product.Params.ctaLabel }}</a>
+      {{- else if and (eq $product.Params.status "live") $product.Params.storeURL -}}
+      <a class="btn btn--primary" href="{{ partial "cws-url.html" (dict "href" $product.Params.storeURL "campaign" $campaign "content" $placement) }}">Add to Chrome</a>
+      {{- else -}}
+      <span class="btn btn--static">{{ partial "project-status.html" $product }}</span>
+      {{- end }}
+      <a class="btn btn--quiet" href="{{ $product.RelPermalink }}">Learn more</a>
+    </div>
+  </div>
+  {{- end }}
+</aside>
+{{- end -}}

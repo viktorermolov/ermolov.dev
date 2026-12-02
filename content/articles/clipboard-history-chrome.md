@@ -5,6 +5,7 @@ title: "How to see your clipboard history in Chrome (Mac, Windows, ChromeOS)"
 description: "See clipboard history on Windows, Mac, and ChromeOS with the tools already on the computer, and when a Chrome extension is the better place to keep text you copy."
 date: 2026-11-22
 weight: 1
+product: "clipstay"
 ---
 
 To see clipboard history while you are in Chrome, open the history the computer already keeps. Copying and pasting in a Chrome window uses that system clipboard.
@@ -66,7 +67,7 @@ Windows and ChromeOS also keep images in that history. A sentence you want again
 
 Use an extension when you want the text you copy on web pages in a list you can search and pin, kept on that computer, without turning on account sync. Keep using the system history for images and for the last few copies. The extension covers the text those short lists drop.
 
-[Clipstay](/clipstay/) is a Chrome extension for that text history. [Add it from the Chrome Web Store](https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=clipboard-history-chrome&utm_content=cta-top).
+[Clipstay](/clipstay/) is a Chrome extension for that text history.
 
 ## What Clipstay keeps
 
@@ -83,5 +84,3 @@ A few limits matter before you rely on it:
 - Export the history to JSON or CSV at any time, and import the file on another computer. The file stays on your machine.
 
 The permissions Chrome shows when you add a clipboard extension, and what those permissions allow the extension to see, are in [What a clipboard extension can see: Chrome clipboard permissions explained](/articles/clipboard-permissions-chrome/).
-
-The [Clipstay page](/clipstay/) has the free plan, Pro, and the shortcut. The [privacy policy](/clipstay/privacy/) lists what is stored. [Add Clipstay from the Chrome Web Store](https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=clipboard-history-chrome&utm_content=cta-bottom).
