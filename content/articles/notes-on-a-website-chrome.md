@@ -1,4 +1,6 @@
 ---
+aliases:
+  - /notes/notes-on-a-website-chrome/
 title: "Take notes on a specific website in Chrome, without an account"
 description: "Keep a note for one page or a whole site in Chrome without an account, and see where that note is stored."
 date: 2026-11-22
