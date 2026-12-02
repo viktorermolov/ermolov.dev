@@ -1,4 +1,6 @@
 ---
+aliases:
+  - /notes/clipboard-managers-manifest-v2/
 title: "Clipboard managers after Manifest V2: what changed (Clipstay)"
 description: "See what Chrome did to Manifest V2 extensions, what the operating system still keeps, and how a Manifest V3 extension stores text you copy."
 date: 2026-11-23
@@ -9,7 +11,7 @@ If a clipboard extension disappeared from Chrome, the clipboard on the computer 
 
 ## The history that did not move
 
-Windows, Mac and ChromeOS still keep a short clipboard history outside the extension. On Windows, press the Windows logo key + V. On a Mac, Spotlight can search recent clipboard items. On a Chromebook, press Search+V, or Launcher+V where the key has that label. The steps, and the limits of each list, are in [How to see your clipboard history in Chrome](/notes/clipboard-history-chrome/). Those tools are not extensions. The Manifest V2 change did not remove them. They also are not a searchable list of only the text you copied on web pages.
+Windows, Mac and ChromeOS still keep a short clipboard history outside the extension. On Windows, press the Windows logo key + V. On a Mac, Spotlight can search recent clipboard items. On a Chromebook, press Search+V, or Launcher+V where the key has that label. The steps, and the limits of each list, are in [How to see your clipboard history in Chrome](/articles/clipboard-history-chrome/). Those tools are not extensions. The Manifest V2 change did not remove them. They also are not a searchable list of only the text you copied on web pages.
 
 ## What Chrome did to Manifest V2
 
@@ -43,7 +45,7 @@ A clipboard extension cannot rely on a background page that stays open and reads
 
 The save happens when you copy or cut on the page, including in tabs that were already open. Clipstay does not watch other apps in the background. If “Add clipboard when the popup opens” is on, and capture is active, opening the popup can save text that is already on the system clipboard, including text from another app. That read happens because you opened the popup. Turn the option off in Settings when you do not want it. Web-page capture skips password fields and Incognito pages. Chrome-restricted pages, such as the Chrome Web Store and `chrome://` pages, do not allow automatic capture.
 
-The suggested shortcut is Control+Shift+V on a Mac and Alt+Shift+V on other systems. Change it at `chrome://extensions/shortcuts`. Pins, the keys inside the popup, and the free limits are in [Reuse the text you type every day: pins and keyboard shortcuts in Chrome](/notes/pins-shortcuts-chrome/). Each clip stores up to 100 KiB of text. Longer text is cut to that size on the free plan and on Pro. Free includes 100 unpinned clips, and you can add a pin while fewer than five clips are pinned. Clips and pins you already have, including ones you import, stay even above those numbers. Pro is $4.99, paid once, and removes the history and pin limits. Search, export and import stay free.
+The suggested shortcut is Control+Shift+V on a Mac and Alt+Shift+V on other systems. Change it at `chrome://extensions/shortcuts`. Pins, the keys inside the popup, and the free limits are in [Reuse the text you type every day: pins and keyboard shortcuts in Chrome](/articles/pins-shortcuts-chrome/). Each clip stores up to 100 KiB of text. Longer text is cut to that size on the free plan and on Pro. Free includes 100 unpinned clips, and you can add a pin while fewer than five clips are pinned. Clips and pins you already have, including ones you import, stay even above those numbers. Pro is $4.99, paid once, and removes the history and pin limits. Search, export and import stay free.
 
 Installing Clipstay does not restore another extension’s saved history. If the old extension exported a file, keep that file. Do not assume the new extension can read it. Clipstay imports a JSON or CSV file exported from Clipstay, in Settings, and that import is free. Export from Clipstay the same way when you want a copy outside the extension. The file stays on your machine. Uninstalling Clipstay removes what it stored in Chrome.
 

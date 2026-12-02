@@ -11,7 +11,15 @@ import re
 import sys
 from pathlib import Path
 
-from check_site import REMOVED_NOTE_SLUGS, assert_alias_has_no_email, check, homepage_alias_redirect
+from check_site import (
+    ARTICLE_SLUGS,
+    ARTICLES_SECTION,
+    REMOVED_NOTE_SLUGS,
+    alias_redirect,
+    assert_alias_has_no_email,
+    check,
+    homepage_alias_redirect,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFINITION = {
@@ -68,21 +76,42 @@ def check_built_pages(root):
     assert pages, f'{root}: no HTML pages'
     missing = [rel for rel in REQUIRED if not (root / rel).is_file()]
     assert not missing, f'{root}: missing {missing}'
-    alias_paths = {f'notes/{slug}/index.html' for slug in REMOVED_NOTE_SLUGS}
+    removed_aliases = {f'notes/{slug}/index.html' for slug in REMOVED_NOTE_SLUGS}
+    article_aliases = {f'notes/{slug}/index.html' for slug in ARTICLE_SLUGS}
+    notes_index = 'notes/index.html'
+    notes_is_articles_alias = (
+        (root / notes_index).is_file()
+        and alias_redirect((root / notes_index).read_text(), ARTICLES_SECTION))
     alias_pages = 0
     content_pages = 0
     for path in pages:
         relative = path.relative_to(root)
+        label = relative.as_posix()
         html = path.read_text()
-        if relative.as_posix() in alias_paths:
-            assert_alias_has_no_email(relative.as_posix(), html)
+        if label in removed_aliases:
+            assert_alias_has_no_email(label, html)
             assert homepage_alias_redirect(html), (
                 f'{relative}: removed note must be a homepage alias with no email address')
             alias_pages += 1
             continue
+        if label in article_aliases:
+            target = f'{ARTICLES_SECTION}{label.split("/")[1]}/'
+            assert_alias_has_no_email(label, html)
+            assert alias_redirect(html, target), (
+                f'{relative}: article alias must refresh to {target} with no email address')
+            alias_pages += 1
+            continue
+        if label == notes_index and notes_is_articles_alias:
+            assert_alias_has_no_email(label, html)
+            assert alias_redirect(html, ARTICLES_SECTION), (
+                f'{relative}: /notes/ alias must refresh to {ARTICLES_SECTION} with no email address')
+            alias_pages += 1
+            continue
         check_page(relative, html)
         content_pages += 1
-    assert alias_pages == len(REMOVED_NOTE_SLUGS), 'removed note alias redirects'
+    expected_aliases = len(REMOVED_NOTE_SLUGS) + len(ARTICLE_SLUGS) + (1 if notes_is_articles_alias else 0)
+    assert alias_pages == expected_aliases, (
+        f'alias redirects: expected {expected_aliases}, found {alias_pages}')
     return content_pages
 
 

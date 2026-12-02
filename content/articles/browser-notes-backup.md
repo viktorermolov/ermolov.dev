@@ -1,4 +1,6 @@
 ---
+aliases:
+  - /notes/browser-notes-backup/
 title: "Where your browser notes actually live, and how to back them up (Pagestay)"
 description: "See where notes in Chrome are stored, why signing in does not copy them, and how to keep a file you can restore."
 date: 2026-11-23
@@ -13,7 +15,7 @@ A bookmark is the address and a name. Chrome can save bookmarks, the reading lis
 
 Saving the page itself stores the page as a file: **More**, then **More tools**, then **Save page as**. [Download a file](https://support.google.com/chrome/answer/95759?hl=en) includes that step, and the download setting **Ask where to save each file before downloading** (Settings, then Downloads). That file is the page. It is not a note you wrote beside it.
 
-Google Docs and Google Keep keep text in a Google account. A notes app on the computer can sync through the account on that computer. Those are separate files. Nothing in Chrome opens them when you return to the site. [Take notes on a specific website in Chrome, without an account](/notes/notes-on-a-website-chrome/) is the note on attaching text to a page or a site instead.
+Google Docs and Google Keep keep text in a Google account. A notes app on the computer can sync through the account on that computer. Those are separate files. Nothing in Chrome opens them when you return to the site. [Take notes on a specific website in Chrome, without an account](/articles/notes-on-a-website-chrome/) is the note on attaching text to a page or a site instead.
 
 ## Where a Pagestay note lives
 
@@ -31,7 +33,7 @@ What that local storage holds:
 - Deleted notes in the trash. Settings can delete them 30 days after they were moved there. The checkbox is **Delete notes 30 days after they were moved to the trash**. Turn it off and they stay until you empty the trash.
 - A copy of the note you are editing, written while you type, so the text can survive if the panel closes before the note is saved. That copy is removed once the note is saved or you discard the changes.
 
-A single note whose text is over 1 MB is not saved. The free plan does not limit how many notes you can keep. Pagestay needs Chrome 130 or newer. How the side panel and page notes work is in [Using Chrome’s side panel for notes while you read](/notes/chrome-side-panel-notes/).
+A single note whose text is over 1 MB is not saved. The free plan does not limit how many notes you can keep. Pagestay needs Chrome 130 or newer. How the side panel and page notes work is in [Using Chrome’s side panel for notes while you read](/articles/chrome-side-panel-notes/).
 
 ## A file you can keep
 

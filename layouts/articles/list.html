@@ -1,0 +1,12 @@
+{{ define "main" }}
+  <section class="page" aria-labelledby="articles-index-title">
+    <div class="wrap">
+      <header class="page-head"><h1 id="articles-index-title" class="page-title">{{ .Title }}</h1><p class="page-lede">{{ .Description }}</p></header>
+      <ol class="note-list">
+        {{- range .Pages.ByDate.Reverse }}
+        <li><a href="{{ .RelPermalink }}"><div class="note-list__copy"><time class="note-list__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time><h2>{{ .Title }}</h2></div><p>{{ .Description }}</p></a></li>
+        {{- end }}
+      </ol>
+    </div>
+  </section>
+{{ end }}

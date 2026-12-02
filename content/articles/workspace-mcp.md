@@ -1,4 +1,6 @@
 ---
+aliases:
+  - /notes/workspace-mcp/
 title: "How to keep agent context when you switch AI platforms"
 description: "A self-hosted MCP server that stores working rules, roles, tasks and checkpoints, so a new AI platform can continue from the same workspace. What it does, what it does not do, and how to try it."
 date: 2026-11-29

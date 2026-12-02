@@ -1,4 +1,6 @@
 ---
+aliases:
+  - /notes/pins-shortcuts-chrome/
 title: "Reuse the text you type every day: pins and keyboard shortcuts in Chrome (Clipstay)"
 description: "Pin text you paste often and open it from the keyboard in Chrome, including what Windows already pins and what an extension adds."
 date: 2026-11-23
@@ -11,7 +13,7 @@ Text you paste every day does not have to be typed again. Copy it once, pin it, 
 
 On Windows, press the Windows logo key + V. The first time, select **Turn on**. You can pin items you use often. Windows keeps 25 copied entries. Older items are removed unless you pin them. Restarting the PC clears the history except for pinned items. Text, HTML and bitmap images are supported, up to 4 MB per item. Sync to other Windows PCs is optional and uses a Microsoft account or a work account. Leave it off when this PC should be the only place the history lives. Microsoft’s guide: [Using the clipboard](https://support.microsoft.com/en-us/windows/apps/using-the-clipboard).
 
-Mac and ChromeOS have their own short histories. The steps and the limits are in [How to see your clipboard history in Chrome](/notes/clipboard-history-chrome/). Those lists belong to the operating system. They include copies from other apps. They are not a list of pinned snippets inside Chrome, and they are not limited to text you copied on a web page.
+Mac and ChromeOS have their own short histories. The steps and the limits are in [How to see your clipboard history in Chrome](/articles/clipboard-history-chrome/). Those lists belong to the operating system. They include copies from other apps. They are not a list of pinned snippets inside Chrome, and they are not limited to text you copied on a web page.
 
 A document or a sticky note can also hold a sentence you reuse. You leave the page to get it. That is enough when the sentence lives in one file. It is a poor fit when you want the sentence in a list you open over the page, then paste.
 
