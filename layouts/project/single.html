@@ -13,7 +13,7 @@
         <p class="hero__lede">{{ .Params.lede }}</p>
         <div class="button-row">
           {{- if $live }}
-          <a class="btn btn--primary" href="{{ partial "cws-url.html" (dict "href" .Params.storeURL "campaign" $slug) }}">Add to Chrome</a>
+          <a class="btn btn--primary" href="{{ partial "cws-url.html" (dict "href" .Params.storeURL "campaign" $slug "content" "hero-add") }}">Add to Chrome</a>
           <a class="btn btn--quiet" href="#plan">See what's in Pro</a>
           {{- else }}
           <span class="btn btn--static">{{ partial "project-status.html" . }}</span>
@@ -22,7 +22,7 @@
         </div>
         {{- if $live }}
         <p class="product-hero__trust">Your data stays on your device · <a href="{{ .Params.privacyURL }}">Privacy policy</a></p>
-        <p class="product-hero__meta">{{ if in (.Params.proPlan | default "") "$4.99 one-time" }}Free · Pro $4.99 one-time · {{ end }}<a href="{{ partial "cws-url.html" (dict "href" .Params.storeURL "campaign" (printf "%s-reviews" $slug) "suffix" "reviews") }}">★ Leave a review</a></p>
+        <p class="product-hero__meta">{{ if in (.Params.proPlan | default "") "$4.99 one-time" }}Free · Pro $4.99 one-time · {{ end }}<a href="{{ partial "cws-url.html" (dict "href" .Params.storeURL "campaign" (printf "%s-reviews" $slug) "content" "hero-review" "suffix" "reviews") }}">★ Leave a review</a></p>
         {{- end }}
         {{- with .Content }}
         <div class="product-hero__follow">{{ . }}</div>

@@ -312,14 +312,15 @@ def query_map(link):
 
 
 def check_alternatives_store_utm(results):
-    """Alternatives CTAs keep their own campaign, separate from product pages."""
-    expected = {
-        'utm_source': 'ermolov.dev',
-        'utm_medium': 'referral',
-        'utm_campaign': 'alt-alternatives',
-    }
+    """Alternatives CTAs use a per-product campaign and a placement content tag."""
     for slug in ('clipstay', 'pagestay'):
         url = f'{SITE}{slug}/alternatives/'
+        expected = {
+            'utm_source': 'ermolov.dev',
+            'utm_medium': 'referral',
+            'utm_campaign': f'{slug}-alternatives',
+            'utm_content': 'cta-main',
+        }
         _, page, _, _ = results[url]
         buttons = [attrs.get('href', '') for tag, attrs in page.elements
                    if tag == 'a' and 'btn--primary' in attrs.get('class', '').split()
@@ -379,12 +380,15 @@ def check_cws_links(root):
                 assert set(params) <= STORE_UTM_KEYS, f'{label}: unexpected store query {href}'
                 for key, value in OUR_UTM.items():
                     assert params.get(key) == value, f'{label}: {key} on {href}'
-                assert re.fullmatch(r'[A-Za-z0-9_-]+', params.get('utm_campaign') or ''), (
-                    f'{label}: utm_campaign on {href}')
+                # Placement scheme: lowercase a-z 0-9 -, no backticks/spaces/uppercase.
+                campaign = params.get('utm_campaign') or ''
+                assert re.fullmatch(r'[a-z0-9-]+', campaign), f'{label}: utm_campaign on {href}'
                 if norm.endswith('/reviews'):
-                    assert params['utm_campaign'] == f'{product}-reviews', f'{label}: review campaign {href}'
+                    assert campaign == f'{product}-reviews', f'{label}: review campaign {href}'
                 if 'utm_content' in params:
-                    assert params['utm_content'], f'{label}: empty utm_content {href}'
+                    content = params.get('utm_content') or ''
+                    assert re.fullmatch(r'[a-z0-9-]{1,40}', content), (
+                        f'{label}: utm_content on {href}')
                 seen_ours.append(href)
             else:
                 assert not parts.query and not parts.fragment, (
@@ -1299,7 +1303,7 @@ def check(root):
                 assert f'{STORE_HOST}/detail/' in install, f'{url}: store listing URL'
                 assert not urlsplit(install).query and not urlsplit(install).fragment, (
                     f'{url}: installUrl stays the store listing without campaign parameters')
-                # Add to Chrome and Leave a review. Alternatives pages keep utm_campaign=alt-alternatives.
+                # Add to Chrome and Leave a review. Alternatives UTM is checked separately.
                 campaign = urlsplit(url).path.strip('/').split('/')[0]
                 buttons = [attrs.get('href', '') for tag, attrs in page_obj.elements
                            if tag == 'a' and 'btn--primary' in attrs.get('class', '').split()
@@ -1309,6 +1313,7 @@ def check(root):
                     'utm_source': 'ermolov.dev',
                     'utm_medium': 'referral',
                     'utm_campaign': campaign,
+                    'utm_content': 'hero-add',
                 }
                 for href in buttons:
                     assert store_listing(href) == listing, f'{url}: Add to Chrome opens the store listing'
@@ -1320,6 +1325,7 @@ def check(root):
                     'utm_source': 'ermolov.dev',
                     'utm_medium': 'referral',
                     'utm_campaign': f'{campaign}-reviews',
+                    'utm_content': 'hero-review',
                 }
                 for href in reviews:
                     assert store_listing(href).rstrip('/') == listing.rstrip('/') + '/reviews', (
@@ -1485,9 +1491,10 @@ def check_store_query_join():
             page = Page()
             page.feed((dest / slug / 'index.html').read_text(encoding='utf-8'))
             hrefs = [attrs.get('href') for tag, attrs in page.elements if tag == 'a']
-            add = (f'{bare}?hl=en&utm_source=ermolov.dev&utm_medium=referral&utm_campaign={slug}')
+            add = (f'{bare}?hl=en&utm_source=ermolov.dev&utm_medium=referral'
+                   f'&utm_campaign={slug}&utm_content=hero-add')
             review = (f'{bare}/reviews?hl=en&utm_source=ermolov.dev'
-                      f'&utm_medium=referral&utm_campaign={slug}-reviews')
+                      f'&utm_medium=referral&utm_campaign={slug}-reviews&utm_content=hero-review')
             assert add in hrefs, f'{slug}: Add to Chrome keeps the existing query'
             assert review in hrefs, f'{slug}: Leave a review keeps the existing query before UTM'
             assert '?hl=en/reviews' not in '\n'.join(hrefs), f'{slug}: reviews path must stay out of the query'
