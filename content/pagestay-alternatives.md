@@ -7,7 +7,7 @@ layout: "legal"
 schemaType: "WebPage"
 plain: true
 ctaText: "Add Pagestay to Chrome"
-ctaURL: "https://chromewebstore.google.com/detail/lehddjgolnpdbmmijbefdffhblbgiejj?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=alt-alternatives"
+ctaURL: "https://chromewebstore.google.com/detail/lehddjgolnpdbmmijbefdffhblbgiejj?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=pagestay-alternatives&utm_content=cta-main"
 ---
 
 If you want notes beside the page you are reading, start with where those notes should live. Pagestay keeps them in Chrome's side panel, attached to a page or a whole site, and stores them on your device.

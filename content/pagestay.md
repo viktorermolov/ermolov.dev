@@ -56,7 +56,7 @@ features:
   - "Pro: folders and tags"
   - "Pro: rule notes that show a matching note when the panel opens"
   - "Pro: scheduled local backups"
-proPlan: "Pro: $4.99 one-time, no subscription. It adds search inside notes and tags, folders and tags, rule notes and scheduled backups. Pagestay and Clipstay together are $6.99 as a bundle, which unlocks Pro in both. You activate Pro by entering your purchase email once. 30-day refund, no questions asked."
+proPlan: "Pro: $4.99 one-time, no subscription. It adds search inside notes and tags, folders and tags, rule notes and scheduled backups. Pagestay and Clipstay together are $6.99 as a bundle, which unlocks Pro in both. You activate Pro by entering your purchase email once. 30-day refund, no questions asked. Prices are in US dollars and include any tax. Pro is sold through Link (Sold through Link, LLC, an affiliate of Stripe), the merchant of record, so your statement shows LINK.COM* ERMOLOV.DEV (your bank or app may shorten it)."
 refundsURL: "/pagestay/refunds/"
 freePlan: "The free plan has unlimited notes in the side panel, page and site notes, autosave, version history, a 30-day trash, a title filter and export to JSON or Markdown. Your existing notes are never locked, and restoring them is never gated, with or without Pro."
 goodToKnow:
