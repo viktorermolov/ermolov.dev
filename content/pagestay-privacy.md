@@ -1,7 +1,7 @@
 ---
 title: "Pagestay Privacy Policy"
 description: "Pagestay keeps your notes and the addresses of the pages they are attached to on your device. It has no account, no sync, no AI and no analytics."
-date: 2026-11-30
+date: 2026-12-03
 url: "/pagestay/privacy/"
 layout: "legal"
 schemaType: "WebPage"
@@ -64,7 +64,7 @@ The use of information received by Pagestay adheres to the [Chrome Web Store Use
 
 Pagestay has a free plan and an optional Pro plan: $4.99, paid once. Pro is also sold together with Clipstay for $6.99, and Pagestay Pro owners can add Clipstay Pro for $2, through a link shown inside Pagestay. The free plan includes unlimited notes, page and site notes, autosave, revisions, trash and export.
 
-- **Payment is accepted by Sold through Link, LLC**, an affiliate of Stripe, as merchant of record, on a Stripe-hosted page that opens in a new browser tab, outside the extension. Link and Stripe collect your name, email address, billing address and card or other payment details to take the payment, calculate and pay taxes, and prevent fraud, under [Link's privacy policy](https://link.com/privacy) and [Stripe's privacy policy](https://stripe.com/privacy). I can see your name, email address, billing address and the payment details Stripe shows a seller (such as amount, country, and card brand and last four digits) in my Stripe account. If checkout asks for, and you give, other order details, such as a phone number, a shipping address or a tax ID, Link may share them with me under its terms. I never see or store full card numbers. Pagestay itself never sees any payment information.
+- **Payment is accepted by Sold through Link, LLC**, an affiliate of Stripe, as merchant of record, on a Stripe-hosted page that opens in a new browser tab, outside the extension. Link and Stripe collect your name, email address, billing address and card or other payment details to take the payment, calculate and pay taxes, and prevent fraud, under [Link's privacy policy](https://link.com/privacy) and [Stripe's privacy policy](https://stripe.com/privacy). I can see your name, email address, billing address and the payment details Stripe shows a seller (such as amount, country, and card brand and last four digits) in my Stripe account. If checkout asks for, and you give, other order details, such as a phone number, a shipping address or a tax ID, Link may share them with me under its terms. At checkout, Stripe shows an optional question, "How did you hear about this?"; if you answer, I can see your choice with the payment details in my Stripe account and use it only to see which channels bring buyers, and it is not sent to or stored in the extension. I never see or store full card numbers. Pagestay itself never sees any payment information.
 - **Activation sends one request.** In Options, under Plan, you enter the email address you paid with and press Activate. Pagestay then sends **only that email address, and the name of the product (“pagestay”)** to a small license service run by the developer (a Cloudflare Worker, shared with Clipstay), which answers yes or no. If the answer is yes, Pro is switched on locally in your browser. The email address is not saved in the extension.
 - **What the license service stores.** The developer's license service (a Cloudflare Worker, shared with Clipstay) stores an unsalted SHA-256 hash of your normalized purchase email (a one-way function, but one that could be matched against a list of known email addresses), per product, together with Stripe payment IDs, so that activation and refunds can work. The email address itself is not stored by the service; it stays with Stripe. Each payment has its own record of the licenses it covers. After a full refund, that payment can no longer be used to activate Pro. If no other unrefunded payment covers the license, its license entry is deleted. The payment record and a refund marker remain without expiry, so a late or repeated notification of the refunded payment cannot switch Pro on again. They contain the Stripe payment ID and, where one was recorded, the email hash; a refund marker for a payment with no known license record can contain only the payment ID. You can have these records removed on request (see “Your control”). A separate replay-prevention marker containing only an opaque HMAC ID and the attempt start time is kept without expiry. No device identifiers or license keys are used.
 - **Network checks happen only when you activate Pro or start the $2 upgrade, never in the background.** Your notes, addresses, settings and history are never sent for activation or upgrade eligibility. The service sees your IP address like any web server and uses it only to limit repeated requests, as described under Legal basis.
@@ -81,11 +81,13 @@ Your notes and settings stay on your device, and I never receive them. For the d
 
 - **Activation, the $2 upgrade and Pro licensing** (your purchase email, its hash and payment IDs): to provide the Pro purchase you asked for (performance of a contract, Article 6(1)(b) GDPR and UK GDPR).
 - **Refunds, fraud prevention and rate limiting** (payment and refund records, and your IP address, used only to count activation requests in a 60-second window, through Cloudflare's rate limiting, so that repeated requests can be limited; I never write it to my own storage): legitimate interests in handling refunds correctly and protecting the license service from abuse (Article 6(1)(f)).
+- **Optional checkout question** (your answer to "How did you hear about this?", if you give one): legitimate interests in seeing which channels bring buyers (Article 6(1)(f) GDPR and UK GDPR). You do not have to answer, the purchase works without an answer, and you can object (see "Your rights").
 - **Purchase records:** to meet tax and accounting obligations (Article 6(1)(c)). For Managed Payments purchases, Stripe is the controller of the payment data it processes to complete the purchase and handle support, refunds and disputes, under [Stripe's privacy policy](https://stripe.com/privacy) and [Link's privacy policy](https://link.com/privacy).
 
 ## How long data is kept
 
 - Temporary checkout records for the $2 upgrade are kept only as long as needed to complete that checkout, and then deleted automatically.
+- The optional checkout answer stays with the Stripe payment record. I do not copy it into any other system or database, and I use it only for channel counts, which do not identify you.
 - Purchase and refund records (the email hash and Stripe payment IDs) are kept for as long as the purchase lets you activate Pro, so that activation and refunds keep working, or until you ask me to delete them (see Your control). After they are deleted, Pro can no longer be activated with that email.
 - Stripe keeps payment records under its own retention rules.
 - Everything stored in your browser stays until you delete it or uninstall Pagestay.
@@ -105,7 +107,7 @@ If you are in the EEA, the UK or Switzerland, you have the right to access your 
 
 ## California residents
 
-If you buy Pro, I collect identifiers (your name and purchase email, through Stripe, and a hash of the email in the license service), your billing address, and commercial information (purchase and refund records), from you and from Stripe, for the purposes described above. If you only use the free version, no personal information is collected.
+If you buy Pro, I collect identifiers (your name and purchase email, through Stripe, and a hash of the email in the license service), your billing address, and commercial information (purchase and refund records), and, if you give it, your optional answer to the checkout question "How did you hear about this?" (other information you provide at checkout), from you and from Stripe, for the purposes described above. If you only use the free version, no personal information is collected.
 
 I do not sell or share personal information, as those terms are defined in the California Consumer Privacy Act.
 
@@ -121,6 +123,6 @@ This policy covers the Pagestay extension. Pagestay has no analytics, has no con
 
 ## Changes and contact
 
-Last updated: November 30, 2026. Changes to this policy will be posted on this page with a new "last updated" date.
+Last updated: December 3, 2026. Changes to this policy will be posted on this page with a new "last updated" date.
 
 Questions: [viktor@ermolov.dev](mailto:viktor@ermolov.dev).
