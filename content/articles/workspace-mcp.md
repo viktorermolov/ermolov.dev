@@ -6,9 +6,10 @@ description: "A self-hosted MCP server that stores working rules, roles, tasks a
 date: 2026-11-29
 publishDate: 2026-11-29
 weight: 8
+product: "workspace-mcp"
 ---
 
-Switching from one AI platform to another usually means rebuilding the same setup: working rules, role instructions, open tasks, and where work stopped. [Workspace MCP](https://github.com/viktorermolov/workspace-mcp?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=cta-top) is a self-hosted service that keeps that workspace in one place and serves it as a remote MCP server.
+Switching from one AI platform to another usually means rebuilding the same setup: working rules, role instructions, open tasks, and where work stopped. [Workspace MCP](/workspace-mcp/) is a self-hosted service that keeps that workspace in one place and serves it as a remote MCP server.
 
 The [README](https://github.com/viktorermolov/workspace-mcp/blob/v0.11.0/README.md#L5) puts it this way: connect the service and tell the agent, “This is my workspace, call `start` and continue from there.” What the platform then changes stays in the workspace for the next one.
 
@@ -88,11 +89,3 @@ The same container serves a phone-first web interface, including version compari
 - Keep a copy of `SECRET_KEY`. Losing it signs everyone out and makes stored GitHub and webhook secrets unreadable.
 
 The repository, licence, tool reference and security model are on [GitHub](https://github.com/viktorermolov/workspace-mcp?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=cta-bottom).
-
-## Other things I build
-
-Workspace MCP keeps the workspace on a machine you run, without an account or telemetry. These Chrome extensions likewise keep their data on your computer.
-
-[Clipstay](/clipstay/?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=cta-clipstay) is a history of text you copy in Chrome, stored on the device. There is no account and no analytics. [Add Clipstay from the Chrome Web Store](https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=cta-clipstay-cws).
-
-[Pagestay](/pagestay/?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=cta-pagestay) keeps notes in Chrome’s side panel, attached to a page, a site, or kept globally. Notes autosave and keep a version history; there is no account, no sync, no AI and no analytics. [Add Pagestay from the Chrome Web Store](https://chromewebstore.google.com/detail/lehddjgolnpdbmmijbefdffhblbgiejj?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=cta-pagestay-cws).

@@ -66,10 +66,13 @@
     return url.hostname === "chrome.google.com" && url.pathname.indexOf("/webstore") === 0;
   }
 
+  // link_location suffixes: hero (product hero), article (.prose), cta (.button-row),
+  // article-cta (article product block), page (everything else). Prefix is the path.
   function linkLocation(link) {
     var path = window.location.pathname.replace(/^\/+|\/+$/g, "");
     var section = "page";
-    if (link.closest(".product-hero")) section = "hero";
+    if (link.closest(".article-product")) section = "article-cta";
+    else if (link.closest(".product-hero")) section = "hero";
     else if (link.closest(".prose")) section = "article";
     else if (link.closest(".button-row")) section = "cta";
     return (path || "home") + "/" + section;
