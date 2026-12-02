@@ -5,6 +5,7 @@ title: "Take notes on a specific website in Chrome, without an account"
 description: "Keep a note for one page or a whole site in Chrome without an account, and see where that note is stored."
 date: 2026-11-22
 weight: 2
+product: pagestay
 ---
 
 You can keep a note for one web page, or for every page on a site, in Chrome without an account. The note stays on that computer and can be opened again with the page.

@@ -5,6 +5,7 @@ title: "Using Chrome’s side panel for notes while you read (Pagestay)"
 description: "Keep a note beside the page you are reading in Chrome’s side panel, and see what Chrome’s own panels already do."
 date: 2026-11-23
 weight: 3
+product: pagestay
 ---
 
 You can keep a note beside a web page while you read it. Chrome’s side panel is the column that sits next to the page. The panels Chrome includes are for bookmarks, history, a reading list, Reading mode and Google Lens. None of those is a note you write and see again on that page. An extension can add its own panel. That is the piece that holds the note.

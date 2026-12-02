@@ -5,6 +5,7 @@ title: "Clipboard managers after Manifest V2: what changed (Clipstay)"
 description: "See what Chrome did to Manifest V2 extensions, what the operating system still keeps, and how a Manifest V3 extension stores text you copy."
 date: 2026-11-23
 weight: 6
+product: clipstay
 ---
 
 If a clipboard extension disappeared from Chrome, the clipboard on the computer is still there. What changed is Chrome’s rules for extensions. Manifest V2 extensions were turned off, and on August 31, 2026 the remaining ones were removed from the Chrome Web Store. The operating system’s own history did not move. A Manifest V3 extension can still keep text you copy on web pages.

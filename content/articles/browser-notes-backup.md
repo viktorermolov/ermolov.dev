@@ -5,6 +5,7 @@ title: "Where your browser notes actually live, and how to back them up (Pagesta
 description: "See where notes in Chrome are stored, why signing in does not copy them, and how to keep a file you can restore."
 date: 2026-11-23
 weight: 5
+product: pagestay
 ---
 
 A note you type next to a web page lives with the tool that stored it. Signing in to Chrome does not turn that note into a file, and it does not copy an extension’s local storage to another computer. If you want a copy you can move, export one. Pagestay keeps notes on the device and treats the export as the backup.

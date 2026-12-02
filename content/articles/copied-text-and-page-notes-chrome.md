@@ -5,6 +5,9 @@ title: "Keep copied text and page notes in Chrome, on this computer"
 description: "Hold on to sentences you copy and notes attached to a page or a site, in Chrome, without creating an account."
 date: 2026-11-25
 weight: 7
+product:
+  - clipstay
+  - pagestay
 ---
 
 Copying a sentence from a page, then copying something else, leaves only the second sentence on the clipboard. Writing a thought about a page in a document keeps the words, but nothing in Chrome opens that document when you return to the page. Chrome does not do either job on its own.

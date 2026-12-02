@@ -5,6 +5,7 @@ title: "How to see your clipboard history in Chrome (Mac, Windows, ChromeOS)"
 description: "See clipboard history on Windows, Mac, and ChromeOS with the tools already on the computer, and when a Chrome extension is the better place to keep text you copy."
 date: 2026-11-22
 weight: 1
+product: clipstay
 ---
 
 To see clipboard history while you are in Chrome, open the history the computer already keeps. Copying and pasting in a Chrome window uses that system clipboard.

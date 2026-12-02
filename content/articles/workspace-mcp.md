@@ -6,6 +6,7 @@ description: "A self-hosted MCP server that stores working rules, roles, tasks a
 date: 2026-11-29
 publishDate: 2026-11-29
 weight: 8
+product: workspace-mcp
 ---
 
 Switching from one AI platform to another usually means rebuilding the same setup: working rules, role instructions, open tasks, and where work stopped. [Workspace MCP](https://github.com/viktorermolov/workspace-mcp?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=cta-top) is a self-hosted service that keeps that workspace in one place and serves it as a remote MCP server.

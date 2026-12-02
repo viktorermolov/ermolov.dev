@@ -6,6 +6,7 @@ description: "What Chrome’s install warnings mean for a clipboard extension, w
 date: 2026-11-29
 publishDate: 2026-11-29
 weight: 8
+product: clipstay
 ---
 
 Adding a clipboard extension from the Chrome Web Store is not only a button. Before the extension is installed, Chrome can show permission warnings. Those warnings describe what the extension is allowed to do, not a promise of how one product is written.

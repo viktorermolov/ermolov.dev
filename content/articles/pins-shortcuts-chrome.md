@@ -5,6 +5,7 @@ title: "Reuse the text you type every day: pins and keyboard shortcuts in Chrome
 description: "Pin text you paste often and open it from the keyboard in Chrome, including what Windows already pins and what an extension adds."
 date: 2026-11-23
 weight: 4
+product: clipstay
 ---
 
 Text you paste every day does not have to be typed again. Copy it once, pin it, and open the list from the keyboard the next time you need it. Chrome itself does not keep a clipboard history, and it does not pin copied text. Windows can pin items in its own clipboard history. A Chrome extension can pin the text you copy on web pages and open that list over the page.
