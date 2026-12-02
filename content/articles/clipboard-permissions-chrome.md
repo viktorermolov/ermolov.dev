@@ -1,4 +1,6 @@
 ---
+aliases:
+  - /notes/clipboard-permissions-chrome/
 title: "What a clipboard extension can see: Chrome clipboard permissions explained"
 description: "What Chrome’s install warnings mean for a clipboard extension, which permissions let it read copied text or a web page, and what it still cannot see."
 date: 2026-11-29
@@ -8,7 +10,7 @@ weight: 8
 
 Adding a clipboard extension from the Chrome Web Store is not only a button. Before the extension is installed, Chrome can show permission warnings. Those warnings describe what the extension is allowed to do, not a promise of how one product is written.
 
-The same word, “clipboard,” covers more than one kind of access. One permission lets an extension read data you copy and paste. A separate kind of access lets it run on the web pages you visit, which is enough to read more than the text you just copied. The built-in lists already on Windows, Mac and ChromeOS are a different tool; the steps for those are in [How to see your clipboard history in Chrome (Mac, Windows, ChromeOS)](/notes/clipboard-history-chrome/).
+The same word, “clipboard,” covers more than one kind of access. One permission lets an extension read data you copy and paste. A separate kind of access lets it run on the web pages you visit, which is enough to read more than the text you just copied. The built-in lists already on Windows, Mac and ChromeOS are a different tool; the steps for those are in [How to see your clipboard history in Chrome (Mac, Windows, ChromeOS)](/articles/clipboard-history-chrome/).
 
 ## The warnings at install
 

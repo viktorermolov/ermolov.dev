@@ -17,7 +17,7 @@ layout: "source"
 schemaType: "WebPage"
 github: "https://github.com/viktorermolov/workspace-mcp"
 sourceLabel: "Open source on GitHub"
-noteURL: "/notes/workspace-mcp/"
+noteURL: "/articles/workspace-mcp/"
 icon: "/img/workspace-mcp/icon-128.png"
 cardImage: "/img/workspace-mcp/dashboard.webp"
 ogImage: "og/og-workspace-mcp.png"
@@ -31,4 +31,4 @@ It is for people who run several AI agents and want them to work as a team inste
 
 Tasks have dependencies and comments. Agents get roles, work in projects and follow routines, and some steps wait for your approval. A web dashboard shows who is doing what, and it works from your phone too.
 
-You run it yourself from a Docker image. The code and setup guide are [on GitHub](https://github.com/viktorermolov/workspace-mcp?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=project-page), and [this note](/notes/workspace-mcp/) explains how I keep agent context when I switch AI platforms.
+You run it yourself from a Docker image. The code and setup guide are [on GitHub](https://github.com/viktorermolov/workspace-mcp?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=project-page), and [this note](/articles/workspace-mcp/) explains how I keep agent context when I switch AI platforms.

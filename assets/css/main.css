@@ -152,6 +152,8 @@ a.chip--live { color: var(--on-accent); }
 .note-list li { border-bottom: 1px solid var(--line); }
 .note-list a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 8px clamp(24px, 6vw, 88px); padding-block: 26px; text-decoration: none; color: inherit; transition: background-color .15s; }
 .note-list a:hover { background: var(--tint); }
+.note-list__copy { display: grid; gap: 8px; align-content: start; }
+.note-list__date { font-family: var(--font-display); font-size: .95rem; color: var(--muted); }
 .note-list h2, .note-list h3 { font-size: clamp(1.25rem, 2vw, 1.55rem); letter-spacing: -.02em; color: var(--ink); }
 .note-list p { margin: 0; color: var(--muted); max-width: 36em; }
 
