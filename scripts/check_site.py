@@ -1879,11 +1879,41 @@ def check(root):
         assert (root / asset).is_file(), f'Missing asset: {asset}'
     assert (root / 'site.webmanifest').is_file(), 'Missing asset: site.webmanifest'
     check_static_img_versions(root)
+    check_tap_targets(root, results[SITE][1])
     print(
         f'PASS: {len(results)} pages; {len(project_urls)} store project page(s), '
         f'{len(SOURCE_PROJECTS)} source project page(s), '
         f'{len(ACTOR_PROJECTS)} actor project page(s), anchors, local assets, SEO and structured data'
     )
+
+
+def check_tap_targets(root, home_page):
+    """Standalone header/footer controls keep a 44px hit area in the shipped CSS."""
+    css_hrefs = [
+        attrs.get('href', '') for tag, attrs in home_page.elements
+        if tag == 'link' and 'stylesheet' in attrs.get('rel', '').split()
+    ]
+    assert len(css_hrefs) == 1, 'homepage stylesheet'
+    css = (root / urlsplit(css_hrefs[0]).path.lstrip('/')).read_text(encoding='utf-8')
+    compact = re.sub(r'\s+', '', css)
+
+    def rule_body(selector):
+        match = re.search(re.escape(selector.replace(' ', '')) + r'\{([^}]*)\}', compact)
+        assert match, f'CSS rule for {selector}'
+        return match.group(1)
+
+    brand = rule_body('.brand')
+    assert 'min-height:44px' in brand, '.brand tap target'
+    nav = rule_body('.site-nav a')
+    assert 'min-height:44px' in nav, '.site-nav a tap target'
+    toggle = rule_body('.theme-toggle')
+    assert 'width:44px' in toggle and 'height:44px' in toggle, '.theme-toggle tap target'
+    footer = rule_body('.footer-links a')
+    assert 'min-height:44px' in footer and 'min-width:44px' in footer, '.footer-links a tap target'
+    meta = rule_body('.project__meta .project__link')
+    assert 'min-height:44px' in meta, '.project__meta .project__link tap target'
+    hero_meta = rule_body('.product-hero__meta a')
+    assert 'min-height:44px' in hero_meta, '.product-hero__meta a tap target'
 
 
 def check_store_query_join():

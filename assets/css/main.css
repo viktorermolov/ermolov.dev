@@ -77,14 +77,14 @@ p { margin: 0 0 1em; }
 /* Header */
 .site-header { position: sticky; top: 0; z-index: 50; background: var(--bg); border-bottom: 1px solid var(--line); }
 .header-inner { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px; min-height: 68px; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--accent); text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--accent); text-decoration: none; }
 .brand-mark { width: 28px; height: 28px; flex: none; }
 .brand-name { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; color: var(--ink); }
 .site-nav { display: flex; justify-content: flex-end; gap: clamp(14px, 2.4vw, 32px); font-family: var(--font-display); font-size: .97rem; font-weight: 500; }
 .site-nav a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; color: var(--ink); text-decoration: none; padding: 6px 8px; border-bottom: 2px solid transparent; }
 .site-nav a:hover { border-bottom-color: var(--accent); }
 .site-nav a[aria-current="page"] { font-weight: 600; border-bottom-color: var(--accent); }
-.theme-toggle { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; }
+.theme-toggle { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--ink); width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; }
 .theme-toggle:hover { border-color: var(--accent); }
 .theme-toggle svg { width: 20px; height: 20px; }
 .theme-toggle__moon { display: none; }
@@ -201,7 +201,7 @@ a.chip--live { color: var(--on-accent); }
 .site-footer { border-top: 1px solid var(--line); padding-block: 40px; }
 .footer-inner { display: grid; grid-template-columns: auto 1fr; gap: 20px 40px; align-items: center; }
 .footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 24px; font-family: var(--font-display); font-weight: 500; font-size: .95rem; }
-.footer-links a { color: var(--ink); }
+.footer-links a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 4px; color: var(--ink); }
 .footer-copyright { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: .95rem; }
 
 /* Product page */
