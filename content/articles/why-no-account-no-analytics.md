@@ -13,7 +13,7 @@ product:
 
 [Clipstay](/clipstay/) saves text you copy in Chrome. [Pagestay](/pagestay/) keeps notes in the side panel, attached to a page or a site. Neither extension asks you to create an account, and neither includes analytics. Your clips and notes stay on this computer.
 
-Because the data is stored on the device, there is no Clipstay or Pagestay account to sign in to, and the extensions do not measure how you use them. The one exception is optional Pro, which is unlocked by entering a purchase email once.
+Because the data is stored on the device, there is no Clipstay or Pagestay account to sign in to, and the extensions do not send any measurement of how you use them. The one exception is optional Pro, which is unlocked by entering a purchase email once.
 
 ## What “no account” means
 
@@ -37,13 +37,13 @@ If you only use the free version of either extension, the product privacy polici
 
 Each extension has a free plan and an optional Pro plan, a one-time purchase. You unlock Pro by entering the email you paid with, once, in Settings (Clipstay) or in Options under Plan (Pagestay).
 
-Starting with Clipstay 1.1.3 and Pagestay 1.0.1, the extensions make no network requests except a one-time check when you activate Pro and an eligibility check when you start the $2 upgrade (the path for owners of one Pro plan who add the other). Those checks never run in the background. Your clips, notes, settings and history are not sent for activation or upgrade eligibility.
+Starting with Clipstay 1.1.3 and Pagestay 1.0.1, the extensions make no network requests except a one-time check when you activate Pro and an eligibility check when you start the $2 upgrade (the path for owners of one Pro plan who add the other). Those checks never run in the background. Your clips, notes, settings and history are not sent for activation or upgrade eligibility. The $2 eligibility check sends your email, the target product and an attempt ID to the license service, which starts a Stripe checkout and keeps a temporary record of that attempt.
 
-Activation works like this. You enter the purchase email and press Activate. The extension sends only that email address — Pagestay also sends the product name “pagestay” — to a small license service run by the developer (a Cloudflare Worker). The service answers yes or no. If the answer is yes, Pro is switched on locally in your browser. The email address is not saved in the extension. To use Pro on another computer, enter the same email there.
+Activation works like this. You enter the purchase email and press Activate. The extension sends only that email address — Pagestay also sends the product name “pagestay” — to a small license service run by the developer (a Cloudflare Worker). The service answers yes or no. If the answer is yes, Pro is switched on locally in your browser. The email address is not saved in the extension. The license service stores a hash of that email, together with Stripe payment IDs, so that activation and refunds can work. The email address itself stays with Stripe. To use Pro on another computer, enter the same email there.
 
 Payment is accepted by Sold through Link, LLC, an affiliate of Stripe, as merchant of record, on a Stripe-hosted page that opens in a new browser tab, outside the extension. The extension itself never sees any payment information. For Managed Payments purchases, the privacy policies state that Stripe is the controller of the payment data it processes to complete the purchase and handle support, refunds and disputes.
 
-Stripe's checkout page may show an optional question about how you heard about the extension; it is a dropdown, the answer stays with the payment record in Stripe, and it is not sent to or stored in the extension.
+Stripe's checkout page shows an optional dropdown question, “How did you hear about this?”. If you answer, the developer can see your choice with the payment details in the Stripe account and uses it only to see which channels bring buyers. The answer stays with the Stripe payment record, and it is not sent to or stored in the extension.
 
 Buying Pro is optional. The free plans keep working without it, including export.
 
