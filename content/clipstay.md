@@ -6,6 +6,7 @@
 #   publishes the item, change `status` to `live`; `storeURL` is already filled in.
 # privacyURL must be <product url>privacy/ (the page must exist). privacyLead and privacyNote are the
 # product page's Privacy section text (both required, plain text only). footerPrivacy: false hides the product's privacy link in the footer.
+# showReviewLink: false hides the hero "★ Leave a review" link (use while the CWS listing has no public ratings).
 # version: current Chrome Web Store version. whatsNew / whatsNewLead: the What's new block; bullets must match that version's release notes. Leave historical "Starting with …" version scoping in freePlan, goodToKnow and faq unchanged.
 title: "Clipstay — Pin & Reuse Text: Clipboard Manager, Stored Locally"
 name: "Clipstay"
