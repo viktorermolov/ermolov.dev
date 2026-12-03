@@ -14,7 +14,13 @@ Paid-flow paths (also listed in `.github/paid-flow-paths.txt`):
 - `content/clipstay-privacy.md`
 - `content/pagestay-privacy.md`
 - `content/pagestay-alternatives.md`
+- `content/clipstay-alternatives.md`
+- `content/companies-house.md`
 - `layouts/project/single.html`
+- `layouts/partials/project-store.html`
+- `layouts/partials/article-product.html`
+- `layouts/partials/project-row.html`
+- `layouts/_default/legal.html`
 - `content/articles/why-no-account-no-analytics.md`
 - `content/articles/clipboard-history-chrome.md`
 - `content/articles/copied-text-and-page-notes-chrome.md`
@@ -23,3 +29,6 @@ Paid-flow paths (also listed in `.github/paid-flow-paths.txt`):
 - `content/articles/chrome-side-panel-notes.md`
 - `content/articles/notes-on-a-website-chrome.md`
 - `content/articles/pins-shortcuts-chrome.md`
+- `.github/workflows/release-branch.yml`
+- `.github/scripts/check-release-branch.sh`
+- `.github/paid-flow-paths.txt`

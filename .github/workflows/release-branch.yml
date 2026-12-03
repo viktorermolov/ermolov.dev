@@ -18,10 +18,26 @@ jobs:
           fetch-depth: 0
       - name: Require release/* for paid-flow path changes
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           set -euo pipefail
-          chmod +x .github/scripts/check-release-branch.sh
-          .github/scripts/check-release-branch.sh \
-            "${{ github.event.pull_request.base.sha }}" \
-            "${{ github.event.pull_request.head.sha }}" \
-            "${{ github.head_ref }}"
+          TMP="$(mktemp -d)"
+          # Run the checker and path list from the base tree so the PR cannot
+          # rewrite them to bypass the gate. Bootstrap from the workspace only
+          # when those files are not on the base yet (first introduction).
+          if git cat-file -e "${BASE_SHA}:.github/scripts/check-release-branch.sh" 2>/dev/null \
+            && git cat-file -e "${BASE_SHA}:.github/paid-flow-paths.txt" 2>/dev/null; then
+            git show "${BASE_SHA}:.github/scripts/check-release-branch.sh" >"$TMP/check-release-branch.sh"
+            git show "${BASE_SHA}:.github/paid-flow-paths.txt" >"$TMP/paid-flow-paths.txt"
+            echo "Using checker and path list from base ${BASE_SHA}"
+          else
+            cp .github/scripts/check-release-branch.sh "$TMP/check-release-branch.sh"
+            cp .github/paid-flow-paths.txt "$TMP/paid-flow-paths.txt"
+            echo "Base lacks gate files; bootstrapping checker and path list from the workspace"
+          fi
+          chmod +x "$TMP/check-release-branch.sh"
+          PAID_FLOW_PATHS_FILE="$TMP/paid-flow-paths.txt" \
+            "$TMP/check-release-branch.sh" "$BASE_SHA" "$HEAD_SHA" "$HEAD_REF"
