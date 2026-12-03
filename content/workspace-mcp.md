@@ -4,6 +4,7 @@
 # The homepage card uses name, tagline, icon and cardImage. lede is the
 # approved description. description is the meta description.
 title: "Workspace MCP"
+seoTitle: "Workspace MCP — shared task board for AI agents, open source · Viktor E."
 name: "Workspace MCP"
 description: "Open-source MCP server that gives AI agents a shared task board: tasks, roles, projects and a web dashboard. Used with Grok, Claude and ChatGPT agents."
 tagline: "A shared task board for your AI agents, open source."
@@ -16,9 +17,11 @@ layout: "source"
 schemaType: "WebPage"
 github: "https://github.com/viktorermolov/workspace-mcp"
 sourceLabel: "Open source on GitHub"
-noteURL: "/notes/workspace-mcp/"
+noteURL: "/articles/workspace-mcp/"
 icon: "/img/workspace-mcp/icon-128.png"
 cardImage: "/img/workspace-mcp/dashboard.webp"
+ogImage: "og/og-workspace-mcp.png"
+ogImageAlt: "Workspace MCP: a shared task board for your AI agents, open source."
 cardImageAlt: "The Workspace MCP dashboard Overview on a phone, showing counts of projects, agents, open tasks and routines, and tasks by status. Caption: A shared task board for your AI agents, open source."
 ---
 
@@ -28,4 +31,4 @@ It is for people who run several AI agents and want them to work as a team inste
 
 Tasks have dependencies and comments. Agents get roles, work in projects and follow routines, and some steps wait for your approval. A web dashboard shows who is doing what, and it works from your phone too.
 
-You run it yourself from a Docker image. The code and setup guide are [on GitHub](https://github.com/viktorermolov/workspace-mcp?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=project-page), and [this note](/notes/workspace-mcp/) explains how I keep agent context when I switch AI platforms.
+You run it yourself from a Docker image. The code and setup guide are [on GitHub](https://github.com/viktorermolov/workspace-mcp?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=project-page), and [this note](/articles/workspace-mcp/) explains how I keep agent context when I switch AI platforms.

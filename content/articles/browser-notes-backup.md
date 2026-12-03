@@ -1,8 +1,11 @@
 ---
+aliases:
+  - /notes/browser-notes-backup/
 title: "Where your browser notes actually live, and how to back them up (Pagestay)"
 description: "See where notes in Chrome are stored, why signing in does not copy them, and how to keep a file you can restore."
 date: 2026-11-23
 weight: 5
+product: "pagestay"
 ---
 
 A note you type next to a web page lives with the tool that stored it. Signing in to Chrome does not turn that note into a file, and it does not copy an extension’s local storage to another computer. If you want a copy you can move, export one. Pagestay keeps notes on the device and treats the export as the backup.
@@ -13,11 +16,11 @@ A bookmark is the address and a name. Chrome can save bookmarks, the reading lis
 
 Saving the page itself stores the page as a file: **More**, then **More tools**, then **Save page as**. [Download a file](https://support.google.com/chrome/answer/95759?hl=en) includes that step, and the download setting **Ask where to save each file before downloading** (Settings, then Downloads). That file is the page. It is not a note you wrote beside it.
 
-Google Docs and Google Keep keep text in a Google account. A notes app on the computer can sync through the account on that computer. Those are separate files. Nothing in Chrome opens them when you return to the site. [Take notes on a specific website in Chrome, without an account](/notes/notes-on-a-website-chrome/) is the note on attaching text to a page or a site instead.
+Google Docs and Google Keep keep text in a Google account. A notes app on the computer can sync through the account on that computer. Those are separate files. Nothing in Chrome opens them when you return to the site. [Take notes on a specific website in Chrome, without an account](/articles/notes-on-a-website-chrome/) is the note on attaching text to a page or a site instead.
 
 ## Where a Pagestay note lives
 
-[Pagestay](/pagestay/) stores notes in Chrome’s local extension storage, `chrome.storage.local`, on that computer. There is no account, no sync and no analytics. [Add it from the Chrome Web Store](https://chromewebstore.google.com/detail/lehddjgolnpdbmmijbefdffhblbgiejj?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=browser-notes-backup&utm_content=cta-top).
+[Pagestay](/pagestay/) stores notes in Chrome’s local extension storage, `chrome.storage.local`, on that computer. There is no account, no sync and no analytics.
 
 Chrome’s storage API describes that area as local to each machine. The data is cleared when the extension is removed. It is a different area from `chrome.storage.sync`, which is the area that syncs when Chrome sync is on. Clearing the cache and browsing history does not clear extension storage. The reference is [chrome.storage](https://developer.chrome.com/docs/extensions/reference/storage).
 
@@ -31,7 +34,7 @@ What that local storage holds:
 - Deleted notes in the trash. Settings can delete them 30 days after they were moved there. The checkbox is **Delete notes 30 days after they were moved to the trash**. Turn it off and they stay until you empty the trash.
 - A copy of the note you are editing, written while you type, so the text can survive if the panel closes before the note is saved. That copy is removed once the note is saved or you discard the changes.
 
-A single note whose text is over 1 MB is not saved. The free plan does not limit how many notes you can keep. Pagestay needs Chrome 130 or newer. How the side panel and page notes work is in [Using Chrome’s side panel for notes while you read](/notes/chrome-side-panel-notes/).
+A single note whose text is over 1 MB is not saved. The free plan does not limit how many notes you can keep. Pagestay needs Chrome 130 or newer. How the side panel and page notes work is in [Using Chrome’s side panel for notes while you read](/articles/chrome-side-panel-notes/).
 
 ## A file you can keep
 
@@ -56,5 +59,3 @@ Turning backups on asks for permission to save files. Chrome asks only then. Tur
 If Pro is no longer active, new scheduled backups pause. Files already in the folder stay where they are. Your notes in the extension stay either way. If a scheduled backup says the notes are too large for it, use **Export all notes (JSON)** instead.
 
 Pro is $4.99, paid once. The bundle with Clipstay is $6.99 and unlocks Pro in both. Search inside notes, folders, tags and rule notes are the other Pro pieces. Export and import stay free without Pro.
-
-The [Pagestay page](/pagestay/) lists the free plan and Pro. The [privacy policy](/pagestay/privacy/) is the full account of what is stored, and of backup files you saved. [Add Pagestay from the Chrome Web Store](https://chromewebstore.google.com/detail/lehddjgolnpdbmmijbefdffhblbgiejj?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=browser-notes-backup&utm_content=cta-bottom).

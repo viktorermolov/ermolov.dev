@@ -1,0 +1,81 @@
+{{ define "main" }}
+  {{- $raw := .Params.product -}}
+  {{- if not $raw -}}
+    {{- errorf "%s: product is required" .File.Path -}}
+  {{- end -}}
+  {{- $products := $raw -}}
+  {{- if not (reflect.IsSlice $products) -}}
+    {{- $products = slice $products -}}
+  {{- end -}}
+  {{- range $products -}}
+    {{- if not (in (slice "clipstay" "pagestay" "workspace-mcp" "companies-house") .) -}}
+      {{- errorf "%s: product %q is not a known product" $.File.Path . -}}
+    {{- end -}}
+  {{- end -}}
+  <article class="page article" aria-labelledby="article-title">
+    <div class="wrap article__layout">
+      <header class="article__header">
+        <p class="article__crumb"><a href="/articles/">{{ with site.GetPage "/articles" }}{{ .Title }}{{ end }}</a></p>
+        <h1 id="article-title" class="page-title">{{ .Title }}</h1>
+        <p class="article__lede">{{ .Description }}</p>
+        <p class="article__meta">{{ .Site.Params.author }}, <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>. {{ .ReadingTime }} min read.</p>
+      </header>
+      {{ partial "article-product.html" (dict "page" . "products" $products "placement" "article-top") }}
+      <div class="prose">
+        {{ .Content }}
+      </div>
+      {{ partial "article-product.html" (dict "page" . "products" $products "placement" "article-bottom") }}
+      <aside class="article__aside" aria-label="Contact">
+        <p>Thoughts or questions? Email {{ "<!--email_off-->" | safeHTML }}<a href="mailto:{{ .Site.Params.contact.email }}">{{ .Site.Params.contact.email }}</a>{{ "<!--/email_off-->" | safeHTML }}.</p>
+      </aside>
+      {{- $others := where (where .Site.RegularPages "Section" "articles") "Permalink" "ne" .Permalink -}}
+      {{- $same := slice -}}
+      {{- $rest := slice -}}
+      {{- range $others.ByDate.Reverse -}}
+        {{- $otherRaw := .Params.product -}}
+        {{- $otherProducts := $otherRaw -}}
+        {{- if and $otherRaw (not (reflect.IsSlice $otherProducts)) -}}
+          {{- $otherProducts = slice $otherProducts -}}
+        {{- end -}}
+        {{- $shared := false -}}
+        {{- range $otherProducts -}}
+          {{- if in $products . -}}
+            {{- $shared = true -}}
+          {{- end -}}
+        {{- end -}}
+        {{- if $shared -}}
+          {{- $same = $same | append . -}}
+        {{- else -}}
+          {{- $rest = $rest | append . -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $related := slice -}}
+      {{- range $same -}}
+        {{- if lt (len $related) 3 -}}
+          {{- $related = $related | append . -}}
+        {{- end -}}
+      {{- end -}}
+      {{- range $rest -}}
+        {{- if lt (len $related) 3 -}}
+          {{- $related = $related | append . -}}
+        {{- end -}}
+      {{- end -}}
+      {{- if or $related $products }}
+      <nav class="article__more" aria-label="Related">
+        <h2 class="small-heading">Related</h2>
+        {{- with $related }}
+        <ul>{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}</ul>
+        {{- end }}
+        <ul class="article__more-products">
+          {{- range $products -}}
+          {{- $product := site.GetPage (printf "/%s" .) -}}
+          {{- with $product }}
+          <li><a href="{{ .RelPermalink }}">More about {{ .Params.name }}</a></li>
+          {{- end -}}
+          {{- end }}
+        </ul>
+      </nav>
+      {{- end }}
+    </div>
+  </article>
+{{ end }}

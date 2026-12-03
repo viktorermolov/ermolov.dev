@@ -8,8 +8,9 @@ enableRobotsTXT = true
 locale = "en-US"
 language = "en"
 title = "Viktor E. — Independent software developer"
-# RSS is the notes section only: /notes/index.xml. Taxonomy and term pages stay
-# disabled. The homepage has no feed, so product and legal pages are not syndicated.
+# RSS is per section: /articles/index.xml, and /notes/index.xml when notes exist.
+# Taxonomy and term pages stay disabled. The homepage has no feed, so product
+# and legal pages are not syndicated.
 disableKinds = ["taxonomy", "term"]
 enableGitInfo = true  # lastmod (sitemap, dateModified) = last commit touching the page; needs full git history at build time
 
@@ -42,3 +43,17 @@ enableGitInfo = true  # lastmod (sitemap, dateModified) = last commit touching t
     github = "https://github.com/viktorermolov"
     linkedin = "https://www.linkedin.com/in/vermolov/"
     x = "https://x.com/vikermolov"
+
+# github-dark comments (#8b949e on #0d1117) are 6.15:1. Monokai comments
+# (#75715e on #272822) are about 3:1, under the 4.5:1 text minimum.
+# Product screenshots are UI captures (text and panels). Prefer a text hint and
+# higher default quality when Hugo resizes them for srcset.
+[imaging]
+  [imaging.webp]
+    hint = "text"
+    quality = 90
+
+[markup]
+  [markup.highlight]
+    noClasses = true
+    style = "github-dark"

@@ -101,5 +101,5 @@ faq:
       href: "/clipstay/alternatives/"
 ---
 
-Want saved copied text and notes on the page itself? Read [Keep copied text and page notes in Chrome, on this computer](/notes/copied-text-and-page-notes-chrome/) to see how Clipstay and Pagestay work together.
+Want saved copied text and notes on the page itself? Read [Keep copied text and page notes in Chrome, on this computer](/articles/copied-text-and-page-notes-chrome/) to see how Clipstay and Pagestay work together.
 

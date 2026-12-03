@@ -8,7 +8,7 @@ Local technical and product context for agents working in this repository. Read 
 hugo server                                   # local dev server with live reload (http://localhost:1313)
 hugo --environment production --destination /tmp/ermolov-site
 python3 scripts/check_site.py /tmp/ermolov-site   # generated HTML, links, structured data, project pages, SEO
-python3 scripts/check_site.py --notes-fixture     # notes RSS at /notes/index.xml; the note exists only in a temp build
+python3 scripts/check_site.py --notes-fixture     # notes RSS at /notes/index.xml; the note exists only in a temp build (articles stay published)
 node --check assets/js/app.js
 ```
 
@@ -67,7 +67,7 @@ Hugo site. Active templates in `layouts/`:
 - `index.html`: homepage (hero → projects → engineering notes, only when notes exist → contact). It shows the products; no principles, services or about blocks. The hero is text only and product-neutral (no product visuals or links to one product): the Projects list is the showcase and should start on the first screen.
 - `404.html`: not-found page (noindex)
 - `project/single.html`: product page (hero, what it does, privacy, free plan, good to know, support with FAQ)
-- `notes/single.html`, `notes/list.html`: engineering notes (BlogPosting / CollectionPage schema). Notes are published under `content/notes/`. The three service-era notes were removed in October 2026. The homepage section and the Notes links in the header and footer appear automatically when `content/notes/` has a published note; `content/notes/_index.md` holds the section description. The notes section feed is `/notes/index.xml`, linked from the notes list `<head>`. The homepage does not publish a feed. Taxonomies stay disabled.
+- `articles/single.html`, `articles/list.html`: long-form articles (BlogPosting / CollectionPage schema) under `content/articles/`. The homepage Articles section and the Articles links in the header and footer appear when a published article exists; the section feed is `/articles/index.xml`. Old `/notes/<slug>/` paths stay as aliases. `notes/single.html` and `notes/list.html` remain so a Notes section can reappear when a short note is published under `content/notes/`; then both sections and feeds show. The three service-era notes were removed in October 2026 (homepage aliases + Cloudflare rule). The homepage does not publish a feed. Taxonomies stay disabled.
 - `robots.txt`
 
 Header and footer anchors use `/#section` off the homepage. `scripts/check_site.py` checks every generated page (self-canonical, one h1, schema, local links and cross-page anchors, sitemap equals the generated pages) plus the rules below.
@@ -76,7 +76,7 @@ Header and footer anchors use `/#section` off the homepage. `scripts/check_site.
 
 ## Content model: projects
 
-Each product is **one markdown file** in `content/` with `type: project` (see `content/clipstay.md`, which documents every field). The homepage builds its rows from those files, sorted by `weight`; adding a product means adding one file plus its icon and screenshots under `static/img/<slug>/`. Product pages keep a stable URL (`url:` in front matter).
+Each product is **one markdown file** in `content/` with `type: project` (see `content/clipstay.md`, which documents every field). The homepage builds its rows from those files, sorted by `weight`; adding a product means adding one file, its icon under `static/img/<slug>/`, and screenshots under `assets/img/<slug>/` (Hugo builds responsive `srcset` widths from those masters). Product pages keep a stable URL (`url:` in front matter).
 
 - `status` is `pending-review`, `live` or `archived`. **The site never shows "Pending review".** Until `live`, visitors see "Coming soon to the Chrome Web Store" and no store link. Switching to `live` shows the store link and adds `installUrl` to the schema.
 - Product pages carry SoftwareApplication schema (`applicationCategory: BrowserApplication`, `operatingSystem: Chrome`). `check_site.py` validates it, the homepage row, the privacy link and the store-link rules.

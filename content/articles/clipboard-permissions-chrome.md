@@ -1,14 +1,17 @@
 ---
+aliases:
+  - /notes/clipboard-permissions-chrome/
 title: "What a clipboard extension can see: Chrome clipboard permissions explained"
 description: "What Chrome’s install warnings mean for a clipboard extension, which permissions let it read copied text or a web page, and what it still cannot see."
 date: 2026-11-29
 publishDate: 2026-11-29
 weight: 8
+product: "clipstay"
 ---
 
 Adding a clipboard extension from the Chrome Web Store is not only a button. Before the extension is installed, Chrome can show permission warnings. Those warnings describe what the extension is allowed to do, not a promise of how one product is written.
 
-The same word, “clipboard,” covers more than one kind of access. One permission lets an extension read data you copy and paste. A separate kind of access lets it run on the web pages you visit, which is enough to read more than the text you just copied. The built-in lists already on Windows, Mac and ChromeOS are a different tool; the steps for those are in [How to see your clipboard history in Chrome (Mac, Windows, ChromeOS)](/notes/clipboard-history-chrome/).
+The same word, “clipboard,” covers more than one kind of access. One permission lets an extension read data you copy and paste. A separate kind of access lets it run on the web pages you visit, which is enough to read more than the text you just copied. The built-in lists already on Windows, Mac and ChromeOS are a different tool; the steps for those are in [How to see your clipboard history in Chrome (Mac, Windows, ChromeOS)](/articles/clipboard-history-chrome/).
 
 ## The warnings at install
 
@@ -49,7 +52,7 @@ The system clipboard is shared across apps and with Incognito. Reading it can th
 
 ## What Clipstay 1.1.6 asks for
 
-[Clipstay](/clipstay/?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=clipboard-permissions-chrome&utm_content=intro-clipstay) is a Chrome extension that saves text you copy or cut on supported web pages, on this computer. [Add Clipstay from the Chrome Web Store](https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=clipboard-permissions-chrome&utm_content=cta-clipstay-top).
+[Clipstay](/clipstay/) is a Chrome extension that saves text you copy or cut on supported web pages, on this computer.
 
 The published 1.1.6 manifest (tag `v1.1.6`) requests `storage`, `unlimitedStorage`, `clipboardRead`, `clipboardWrite` and `scripting`. It also requests host permissions for `http://*/*` and `https://*/*`, and it declares a content script on `<all_urls>`, in all frames, at `document_start`. Chrome’s install warnings for that combination are the clipboard warnings above, plus the host-access warning. `storage`, `unlimitedStorage` and `scripting` do not add a warning in the permissions list.
 
@@ -58,5 +61,3 @@ Those host and content-script permissions would allow reading more of a page tha
 `clipboardRead` is used when you open the popup, if “Add clipboard when the popup opens” is on and capture is not paused, so text already on the system clipboard can be saved, including text from other apps. Because the system clipboard does not record where text came from, something you copied in an Incognito window or from a password manager can be saved this way too. Starting with Clipstay 1.1.4, Resume (turning capture back on after a pause) also reads the current clipboard to set a local fingerprint, even when that import option is off. Clipstay does not watch other apps in the background. `clipboardWrite` is used to put a saved item back on the clipboard when you click it. `scripting` is used to start capture in tabs that were already open when the extension was installed or updated. The [privacy policy](/clipstay/privacy/) lists these permissions and what each one is used for.
 
 You can exclude sites, or pause capture, in Settings. Turn off “Add clipboard when the popup opens” if you do not want the popup to import the current clipboard.
-
-The [Clipstay page](/clipstay/?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=clipboard-permissions-chrome&utm_content=cta-clipstay) has the product details. The [privacy policy](/clipstay/privacy/) lists what is stored and why each permission is requested. [Add Clipstay from the Chrome Web Store](https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=clipboard-permissions-chrome&utm_content=cta-clipstay-bottom).

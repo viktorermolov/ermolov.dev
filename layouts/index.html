@@ -4,14 +4,33 @@
       <div class="hero__copy">
         <h1 id="hero-title" class="hero__title">Small products that keep working.</h1>
         <p class="hero__lede">I’m Viktor, an independent developer. I make small software products: Chrome extensions, an MCP server for AI agents and an Apify actor, all built and maintained by me.</p>
-        <div class="button-row"><a class="btn btn--primary" href="#projects">See projects</a></div>
+        <div class="button-row"><a class="btn btn--primary" href="#projects">See products</a></div>
       </div>
+      <nav class="hero-products" aria-label="Products">
+        <ul class="hero-products__list">
+          {{- $captions := dict "clipstay" "Clipboard history for Chrome" "pagestay" "Page notes in the side panel" "workspace-mcp" "Task board for AI agents" "companies-house" "Apify actor" -}}
+          {{- range sort (where .Site.RegularPages "Type" "project") "Weight" }}
+          {{- $slug := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 -}}
+          {{- $caption := index $captions $slug -}}
+          {{- if not $caption }}{{ errorf "%s: hero caption is required" .File.Path }}{{ end }}
+          <li>
+            <a href="{{ .RelPermalink }}">
+              <img src="{{ or .Params.icon (printf "/img/%s/icon-128.png" $slug) }}" alt="" width="44" height="44">
+              <span class="hero-products__text">
+                <span class="hero-products__name">{{ .Params.name }}</span>
+                <span class="hero-products__caption">{{ $caption }}</span>
+              </span>
+            </a>
+          </li>
+          {{- end }}
+        </ul>
+      </nav>
     </div>
   </section>
 
   <section class="section" id="projects" aria-labelledby="projects-title">
     <div class="wrap">
-      <div class="section-head"><h2 id="projects-title">Projects</h2></div>
+      <div class="section-head"><h2 id="projects-title">Products</h2></div>
       <div class="projects">
         {{- range sort (where .Site.RegularPages "Type" "project") "Weight" }}
         {{ partial "project-row.html" . }}
@@ -19,6 +38,42 @@
       </div>
     </div>
   </section>
+
+{{- with (where .Site.RegularPages "Section" "articles").ByDate.Reverse }}
+  {{- $productNames := dict -}}
+  {{- range where site.RegularPages "Type" "project" -}}
+    {{- $slug := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 -}}
+    {{- $productNames = merge $productNames (dict $slug .Params.name) -}}
+  {{- end -}}
+  <section class="section" id="latest-articles" aria-labelledby="latest-articles-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="latest-articles-title">Latest articles</h2></div>
+      <ol class="latest-articles">
+        {{- range first 3 . }}
+        <li>
+          <a href="{{ .RelPermalink }}">
+            <h3>{{ .Title }}</h3>
+            <p class="latest-articles__meta">
+              <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2, 2006" }}</time>
+              {{- with .Params.product -}}
+                {{- $tags := . -}}
+                {{- if not (reflect.IsSlice $tags) -}}{{- $tags = slice $tags -}}{{- end -}}
+                {{- range $tags -}}
+                  {{- with index $productNames . -}}
+              <span class="chip">{{ . }}</span>
+                  {{- end -}}
+                {{- end -}}
+              {{- end -}}
+            </p>
+          </a>
+        </li>
+        {{- end }}
+      </ol>
+      <p class="section-more"><a class="text-link" href="/articles/">All articles</a></p>
+    </div>
+  </section>
+
+{{- end }}
 
 {{- with (where .Site.RegularPages "Section" "notes").ByWeight }}
   <section class="section" id="notes" aria-labelledby="notes-title">

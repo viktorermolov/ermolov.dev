@@ -2,7 +2,7 @@
 {{- $desc := or .Params.description .Site.Params.description -}}
 {{- $ogImage := absURL (or .Params.ogImage .Site.Params.ogImage "og/og-default.png") -}}
 {{- $ogAlt := or .Params.ogImageAlt .Site.Params.ogImageAlt -}}
-{{- $isNote := and .IsPage (eq .Section "notes") -}}
+{{- $isNote := and .IsPage (or (eq .Section "notes") (eq .Section "articles")) -}}
 {{- $isProject := eq .Params.schemaType "SoftwareApplication" -}}
 {{- $isLegal := eq .Params.schemaType "WebPage" -}}
 {{- $themeLight := or .Site.Params.themeColorLight "#ffffff" -}}
@@ -105,7 +105,16 @@
 {{- if $isProject -}}
   {{- $appID := printf "%s#app" .Permalink -}}
   {{- $shots := slice -}}
-  {{- range .Params.highlights }}{{ with .image }}{{ $shots = $shots | append (absURL .) }}{{ end }}{{ end -}}
+  {{- range .Params.highlights -}}
+    {{- with .image -}}
+      {{- $shotPath := strings.TrimPrefix "/" . -}}
+      {{- with resources.Get $shotPath -}}
+        {{- $shots = $shots | append .Permalink -}}
+      {{- else -}}
+        {{- $shots = $shots | append (absURL .) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
   {{- $app := dict
     "@type" "SoftwareApplication"
     "@id" $appID

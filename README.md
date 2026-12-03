@@ -16,7 +16,7 @@ node --check assets/js/app.js
 
 ## Structure
 
-- `content/`: product pages (one markdown file per product, `type: project`) and the Clipstay and Pagestay privacy policies. Engineering notes go in `content/notes/` and are published; the homepage Notes section appears when at least one published note exists. That section's RSS feed is `/notes/index.xml`.
+- `content/`: product pages (one markdown file per product, `type: project`) and the Clipstay and Pagestay privacy policies. Articles go in `content/articles/` and are published; the homepage Articles section appears when at least one published article exists. That section's RSS feed is `/articles/index.xml`. Short notes can go in `content/notes/`; when any are published, Notes and `/notes/index.xml` appear alongside Articles.
 - `layouts/`, `assets/`, `static/`: Hugo templates, CSS, browser JS, fonts, images.
 - `config.toml`: public site information, Cloudflare analytics token and GA4 measurement ID (not credentials).
 - `scripts/check_site.py`: checks the generated site (links, SEO, structured data, project pages) and, with `--notes-fixture`, the notes RSS feed.
@@ -25,7 +25,7 @@ node --check assets/js/app.js
 ## Add a product
 
 1. Copy `content/clipstay.md` to `content/<slug>.md` and edit the front matter.
-2. Put the icon and screenshots in `static/img/<slug>/`.
+2. Put the icon in `static/img/<slug>/` and product screenshots in `assets/img/<slug>/` (Hugo builds `srcset` widths from those masters).
 3. Keep `status: pending-review` until the product is published; the site shows "Coming soon" until it is `live`.
 4. Build and run `scripts/check_site.py`.
 

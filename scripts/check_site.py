@@ -3,7 +3,9 @@
 
 `--notes-fixture` builds a throwaway copy of the site with temporary notes and
 checks that `/notes/index.xml` is generated, linked and valid. Those notes are
-not part of the published site.
+not part of the published site. The published long-form section is Articles
+(`/articles/`, feed `/articles/index.xml`); old `/notes/<slug>/` paths stay as
+aliases while Notes is empty.
 """
 import hashlib
 import json
@@ -54,9 +56,39 @@ class Page(HTMLParser):
 
 SITE = 'https://ermolov.dev/'
 BRAND = 'Viktor E.'
+ARTICLES_SECTION = SITE + 'articles/'
+ARTICLES_FEED = SITE + 'articles/index.xml'
 NOTES_SECTION = SITE + 'notes/'
 NOTES_FEED = SITE + 'notes/index.xml'
 ATOM_LINK = '{http://www.w3.org/2005/Atom}link'
+ARTICLE_SLUGS = (
+    'clipboard-history-chrome',
+    'notes-on-a-website-chrome',
+    'chrome-side-panel-notes',
+    'pins-shortcuts-chrome',
+    'browser-notes-backup',
+    'clipboard-managers-manifest-v2',
+    'copied-text-and-page-notes-chrome',
+    'workspace-mcp',
+    'clipboard-permissions-chrome',
+)
+# product front matter per article (#152 step 1 / #153 Guides). Lists are multi-product.
+ARTICLE_PRODUCTS = {
+    'clipboard-history-chrome': ('clipstay',),
+    'notes-on-a-website-chrome': ('pagestay',),
+    'chrome-side-panel-notes': ('pagestay',),
+    'pins-shortcuts-chrome': ('clipstay',),
+    'browser-notes-backup': ('pagestay',),
+    'clipboard-managers-manifest-v2': ('clipstay',),
+    'copied-text-and-page-notes-chrome': ('clipstay', 'pagestay'),
+    'workspace-mcp': ('workspace-mcp',),
+    'clipboard-permissions-chrome': ('clipstay',),
+}
+PRIMARY_NAV = re.compile(r'<nav class="site-nav"[^>]*>(.*?)</nav>', re.DOTALL)
+VALID_ARTICLE_PRODUCTS = frozenset({
+    'clipstay', 'pagestay', 'workspace-mcp', 'companies-house',
+})
+CWS_ARTICLE_PRODUCTS = frozenset({'clipstay', 'pagestay'})
 GA_MEASUREMENT_ID = 'G-CV3FSD2MY4'
 GA_TAG_SRC = f'https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}'
 GA_CONFIG = re.compile(r"gtag\(\s*'config'\s*,\s*'([^']*)'\s*(,\s*\{.*?\})?\s*\)", re.DOTALL)
@@ -97,8 +129,8 @@ def assert_alias_has_no_email(path, html):
     assert '@' not in plain, f'{path}: email address in alias redirect'
 
 
-def homepage_alias_redirect(html):
-    """True for a Hugo alias stub that refreshes to the homepage and is not a content page."""
+def alias_redirect(html, target):
+    """True for a Hugo alias stub that refreshes to target and is not a content page."""
     page = Page()
     page.feed(html)
     canonical = [attrs.get('href') for tag, attrs in page.elements
@@ -109,7 +141,7 @@ def homepage_alias_redirect(html):
               if tag == 'meta' and attrs.get('name', '').lower() == 'robots']
     plain = unescape(html)
     folded = plain.casefold()
-    return (canonical == [SITE] and refresh == [f'0; url={SITE}'] and robots == ['noindex']
+    return (canonical == [target] and refresh == [f'0; url={target}'] and robots == ['noindex']
             and not any(tag == 'h1' for tag, _ in page.elements)
             and 'mailto:' not in html and GA_MEASUREMENT_ID not in html
             and 'viktor@ermolov.dev' not in html and 'viktor@ermolov.dev' not in plain
@@ -117,6 +149,11 @@ def homepage_alias_redirect(html):
             and '__cf_email__' not in html and '__cf_email__' not in plain
             and 'mailto:' not in folded
             and '@' not in plain)
+
+
+def homepage_alias_redirect(html):
+    """True for a Hugo alias stub that refreshes to the homepage and is not a content page."""
+    return alias_redirect(html, SITE)
 
 
 def check_removed_note_alias_source():
@@ -127,6 +164,38 @@ def check_removed_note_alias_source():
     assert listed == expected, (
         'Homepage aliases must be the three removed notes, with and without a trailing slash: '
         f'{listed}')
+
+
+def front_matter_list(front, key):
+    """Values under a YAML list key such as aliases: or product:."""
+    # Front matter extracted without a trailing newline still has a final list item.
+    match = re.search(
+        rf'(?m)^{re.escape(key)}:\n((?:  - .+(?:\n|$))+)',
+        front if front.endswith('\n') else front + '\n',
+    )
+    if not match:
+        return []
+    return re.findall(r'(?m)^  - (\S+)\s*$', match.group(1))
+
+
+def check_article_alias_source():
+    """Each published article keeps a /notes/<slug>/ alias while Notes is empty."""
+    articles = Path(__file__).resolve().parents[1] / 'content' / 'articles'
+    listed = []
+    for path in sorted(articles.glob('*.md')):
+        if path.name == '_index.md':
+            continue
+        text = path.read_text()
+        front = text.split('---\n', 2)[1]
+        aliases = front_matter_list(front, 'aliases')
+        listed.append((path.stem, aliases))
+    expected = [(slug, [f'/notes/{slug}/']) for slug in sorted(ARTICLE_SLUGS)]
+    assert listed == expected, f'Article aliases must map each slug to /notes/<slug>/: {listed}'
+    section = (articles / '_index.md').read_text()
+    section_front = section.split('---\n', 2)[1]
+    section_aliases = front_matter_list(section_front, 'aliases')
+    assert section_aliases == ['/notes/'], (
+        f'Articles section aliases /notes/ while Notes is empty: {section_aliases}')
 
 
 def removed_note_alias_paths(root):
@@ -144,12 +213,55 @@ def removed_note_alias_paths(root):
     return found
 
 
-def check_removed_notes_not_in_sitemap(sitemap_urls):
-    assert f'{SITE}notes/' in sitemap_urls, '/notes/ must remain in the sitemap'
+def article_alias_paths(root, notes_section_published):
+    """Origin redirect files for moved articles under /notes/. Exclude from content-page checks."""
+    found = set()
+    for slug in ARTICLE_SLUGS:
+        path = root / 'notes' / slug / 'index.html'
+        label = f'notes/{slug}/index.html'
+        target = f'{ARTICLES_SECTION}{slug}/'
+        assert path.is_file(), f'{label}: origin alias redirect missing'
+        text = path.read_text()
+        assert_alias_has_no_email(label, text)
+        assert alias_redirect(text, target), (
+            f'{label}: must refresh to {target} and stay out of the index')
+        found.add(path.resolve())
+    notes_index = root / 'notes' / 'index.html'
+    if notes_section_published:
+        assert notes_index.is_file(), 'Notes section list page missing'
+        text = notes_index.read_text()
+        assert not alias_redirect(text, ARTICLES_SECTION), (
+            'notes/index.html: published Notes section must not be an Articles alias')
+    else:
+        label = 'notes/index.html'
+        assert notes_index.is_file(), f'{label}: Articles section alias for /notes/ missing'
+        text = notes_index.read_text()
+        assert_alias_has_no_email(label, text)
+        assert alias_redirect(text, ARTICLES_SECTION), (
+            f'{label}: must refresh to {ARTICLES_SECTION} while Notes is empty')
+        found.add(notes_index.resolve())
+    return found
+
+
+def check_notes_and_article_urls_in_sitemap(sitemap_urls, notes_section_published):
+    """Retired note paths and article aliases stay out of the sitemap; /notes/ only when Notes exists."""
+    if notes_section_published:
+        assert f'{SITE}notes/' in sitemap_urls, '/notes/ must be in the sitemap when Notes exists'
+    else:
+        assert f'{SITE}notes/' not in sitemap_urls, (
+            '/notes/ is an Articles alias and must stay out of the sitemap')
     for slug in REMOVED_NOTE_SLUGS:
         for path in (f'notes/{slug}', f'notes/{slug}/'):
             url = SITE + path
             assert url not in sitemap_urls, f'{url}: removed note must not be in the sitemap'
+    for slug in ARTICLE_SLUGS:
+        for path in (f'notes/{slug}', f'notes/{slug}/'):
+            url = SITE + path
+            assert url not in sitemap_urls, f'{url}: article alias must not be in the sitemap'
+    assert ARTICLES_SECTION in sitemap_urls, '/articles/ must be in the sitemap'
+    for slug in ARTICLE_SLUGS:
+        assert f'{ARTICLES_SECTION}{slug}/' in sitemap_urls, (
+            f'{ARTICLES_SECTION}{slug}/: article must be in the sitemap')
 
 
 def check_page(root, path):
@@ -312,14 +424,15 @@ def query_map(link):
 
 
 def check_alternatives_store_utm(results):
-    """Alternatives CTAs keep their own campaign, separate from product pages."""
-    expected = {
-        'utm_source': 'ermolov.dev',
-        'utm_medium': 'referral',
-        'utm_campaign': 'alt-alternatives',
-    }
+    """Alternatives CTAs use a per-product campaign and a placement content tag."""
     for slug in ('clipstay', 'pagestay'):
         url = f'{SITE}{slug}/alternatives/'
+        expected = {
+            'utm_source': 'ermolov.dev',
+            'utm_medium': 'referral',
+            'utm_campaign': f'{slug}-alternatives',
+            'utm_content': 'cta-main',
+        }
         _, page, _, _ = results[url]
         buttons = [attrs.get('href', '') for tag, attrs in page.elements
                    if tag == 'a' and 'btn--primary' in attrs.get('class', '').split()
@@ -379,12 +492,15 @@ def check_cws_links(root):
                 assert set(params) <= STORE_UTM_KEYS, f'{label}: unexpected store query {href}'
                 for key, value in OUR_UTM.items():
                     assert params.get(key) == value, f'{label}: {key} on {href}'
-                assert re.fullmatch(r'[A-Za-z0-9_-]+', params.get('utm_campaign') or ''), (
-                    f'{label}: utm_campaign on {href}')
+                # Placement scheme: lowercase a-z 0-9 -, no backticks/spaces/uppercase.
+                campaign = params.get('utm_campaign') or ''
+                assert re.fullmatch(r'[a-z0-9-]+', campaign), f'{label}: utm_campaign on {href}'
                 if norm.endswith('/reviews'):
-                    assert params['utm_campaign'] == f'{product}-reviews', f'{label}: review campaign {href}'
+                    assert campaign == f'{product}-reviews', f'{label}: review campaign {href}'
                 if 'utm_content' in params:
-                    assert params['utm_content'], f'{label}: empty utm_content {href}'
+                    content = params.get('utm_content') or ''
+                    assert re.fullmatch(r'[a-z0-9-]{1,40}', content), (
+                        f'{label}: utm_content on {href}')
                 seen_ours.append(href)
             else:
                 assert not parts.query and not parts.fragment, (
@@ -402,6 +518,8 @@ def check_cws_links(root):
         'beacon',
         'link_location',
         'link_url',
+        'article-cta',
+        'article-product',
         'biellalamlbfmgljmpfppaebblmmhokn',
         'lehddjgolnpdbmmijbefdffhblbgiejj',
         'chromewebstore.google.com',
@@ -574,72 +692,89 @@ def rss_links(page):
             and attrs.get('type') == 'application/rss+xml']
 
 
-def feed_text(parent, tag):
+def feed_text(parent, tag, label):
     element = parent.find(tag)
     value = (element.text or '').strip() if element is not None else ''
-    assert value, f'Notes feed missing {tag}'
+    assert value, f'{label} feed missing {tag}'
     return value
 
 
-def check_notes_feed(root, results, notes):
-    """The only feed is the notes section feed, and only that page links to it."""
+def check_section_feed(root, section_url, feed_url, relative_xml, items, label):
+    """One section RSS feed lists exactly the published items for that section."""
+    path = root / relative_xml
+    assert path.is_file(), f'{label} section requires /{relative_xml}'
+    try:
+        document = ET.parse(path)
+    except ET.ParseError as error:
+        raise AssertionError(f'{label} feed is not valid XML: {error}') from error
+    rss = document.getroot()
+    assert rss.tag == 'rss' and rss.attrib.get('version') == '2.0', f'{label} feed must be RSS 2.0'
+    channels = [element for element in rss if element.tag == 'channel']
+    assert len(channels) == 1, f'{label} feed must contain one channel'
+    channel = channels[0]
+    feed_text(channel, 'title', label)
+    assert feed_text(channel, 'link', label) == section_url, (
+        f'{label} feed channel link is the {label.lower()} section')
+    feed_text(channel, 'description', label)
+    assert feed_text(channel, 'language', label) == 'en-US', f'{label} feed language'
+    self_links = [element.attrib.get('href') for element in channel.findall(ATOM_LINK)
+                  if element.attrib.get('rel') == 'self']
+    assert self_links == [feed_url], f'{label} feed self link'
+    item_links = []
+    for item in channel.findall('item'):
+        link = feed_text(item, 'link', label)
+        feed_text(item, 'title', label)
+        feed_text(item, 'description', label)
+        assert feed_text(item, 'guid', label) == link, (
+            f'{link}: {label.lower()} feed guid must be the permalink')
+        published = feed_text(item, 'pubDate', label)
+        try:
+            parsedate_to_datetime(published)
+        except (TypeError, ValueError) as error:
+            raise AssertionError(f'{label} feed item date is invalid: {published}') from error
+        item_links.append(link)
+    assert sorted(item_links) == sorted(items), (
+        f'{label} feed lists exactly the published items: {sorted(item_links)}')
+
+
+def check_section_feeds(root, results, articles, notes):
+    """Section feeds exist only for published sections, and only those list pages link to them."""
     xml_files = sorted(path.relative_to(root).as_posix() for path in root.rglob('*.xml'))
-    section = NOTES_SECTION in results
-    expected_xml = ['notes/index.xml', 'sitemap.xml'] if section else ['sitemap.xml']
-    assert xml_files == expected_xml, f'Unexpected XML files {xml_files}; notes feed is /notes/index.xml'
+    expected_xml = ['sitemap.xml']
+    if articles:
+        expected_xml.append('articles/index.xml')
+    if notes:
+        expected_xml.append('notes/index.xml')
+    expected_xml = sorted(expected_xml)
+    assert xml_files == expected_xml, (
+        f'Unexpected XML files {xml_files}; section feeds are /articles/index.xml and /notes/index.xml')
     pages = list(results.items())
     not_found = Page()
     not_found.feed((root / '404.html').read_text())
     pages.append((SITE + '404.html', (None, not_found, None, None)))
-    if not section:
-        for url, (_, page, _, _) in pages:
-            assert not rss_links(page), f'{url}: no RSS link without a notes section'
-        return
-
-    assert (root / 'notes' / 'index.xml').is_file(), 'Notes section requires /notes/index.xml'
-    try:
-        document = ET.parse(root / 'notes' / 'index.xml')
-    except ET.ParseError as error:
-        raise AssertionError(f'Notes feed is not valid XML: {error}') from error
-    rss = document.getroot()
-    assert rss.tag == 'rss' and rss.attrib.get('version') == '2.0', 'Notes feed must be RSS 2.0'
-    channels = [element for element in rss if element.tag == 'channel']
-    assert len(channels) == 1, 'Notes feed must contain one channel'
-    channel = channels[0]
-    feed_text(channel, 'title')
-    assert feed_text(channel, 'link') == NOTES_SECTION, 'Notes feed channel link is the notes section'
-    feed_text(channel, 'description')
-    assert feed_text(channel, 'language') == 'en-US', 'Notes feed language'
-    self_links = [element.attrib.get('href') for element in channel.findall(ATOM_LINK)
-                  if element.attrib.get('rel') == 'self']
-    assert self_links == [NOTES_FEED], 'Notes feed self link'
-    item_links = []
-    for item in channel.findall('item'):
-        link = feed_text(item, 'link')
-        feed_text(item, 'title')
-        feed_text(item, 'description')
-        assert feed_text(item, 'guid') == link, f'{link}: notes feed guid must be the note permalink'
-        published = feed_text(item, 'pubDate')
-        try:
-            parsedate_to_datetime(published)
-        except (TypeError, ValueError) as error:
-            raise AssertionError(f'Notes feed item date is invalid: {published}') from error
-        item_links.append(link)
-    assert sorted(item_links) == sorted(notes), (
-        f'Notes feed lists exactly the published notes: {sorted(item_links)}')
+    expected_links = {}
+    if articles:
+        check_section_feed(
+            root, ARTICLES_SECTION, ARTICLES_FEED, 'articles/index.xml', articles, 'Articles')
+        expected_links[ARTICLES_SECTION] = [ARTICLES_FEED]
+    if notes:
+        check_section_feed(
+            root, NOTES_SECTION, NOTES_FEED, 'notes/index.xml', notes, 'Notes')
+        expected_links[NOTES_SECTION] = [NOTES_FEED]
     for url, (_, page, _, _) in pages:
         found = rss_links(page)
-        if url == NOTES_SECTION:
-            assert found == [NOTES_FEED], 'Notes list must link to the RSS feed /notes/index.xml'
+        if url in expected_links:
+            assert found == expected_links[url], (
+                f'{url}: list must link to its RSS feed {expected_links[url][0]}')
         else:
-            assert not found, f'{url}: RSS autodiscovery stays on the notes list page'
+            assert not found, f'{url}: RSS autodiscovery stays on the section list page'
 
 
 SOURCE_PROJECTS = ('/workspace-mcp/',)
 ACTOR_PROJECTS = ('/companies-house/',)
 WORKSPACE_URL = SITE + 'workspace-mcp/'
 WORKSPACE_GITHUB = 'https://github.com/viktorermolov/workspace-mcp'
-WORKSPACE_NOTE = '/notes/workspace-mcp/'
+WORKSPACE_NOTE = '/articles/workspace-mcp/'
 WORKSPACE_NAME = 'Workspace MCP'
 WORKSPACE_TAGLINE = 'A shared task board for your AI agents, open source.'
 WORKSPACE_DESCRIPTION = (
@@ -761,7 +896,8 @@ def check_workspace_mcp(root, results, home_text):
         link for link in hrefs(page_obj)
         if urlsplit(urljoin(WORKSPACE_URL, link)).path == WORKSPACE_NOTE
     ]
-    assert len(note_links) == 2, f'{WORKSPACE_URL}: note link in the prose and the button row'
+    assert len(note_links) == 3, (
+        f'{WORKSPACE_URL}: note link in the prose, the button row, and Guides')
     for link in note_links:
         assert not urlsplit(link).query and not urlsplit(link).fragment, f'{WORKSPACE_URL}: note link has no UTM'
 
@@ -779,8 +915,10 @@ def check_workspace_mcp(root, results, home_text):
     assert taglines == [WORKSPACE_TAGLINE], 'homepage Workspace MCP card: tagline'
     assert 'Available on the Chrome Web Store' not in row and 'Coming soon' not in row, (
         'homepage Workspace MCP card has no Chrome Web Store chip')
-    assert 'class="chip chip--live project__link"' in row, 'homepage chip stays clickable'
-    assert '>Open source on GitHub</a>' in row and '>GitHub</a>' in row and '>Note</a>' in row
+    assert 'Live on Chrome Web Store' not in row, 'homepage Workspace MCP card has no store status'
+    assert 'chip--live' not in row, 'homepage Workspace MCP card has no filled status pill'
+    assert row.count('>GitHub</a>') == 1, 'homepage Workspace MCP card: one GitHub action'
+    assert '>Learn more</a>' in row and '>Note</a>' in row
     assert 'src="/img/workspace-mcp/icon-128.png"' in row
     assert 'alt=""' in row
     assert f'src="/img/workspace-mcp/dashboard.webp"' in row
@@ -790,7 +928,7 @@ def check_workspace_mcp(root, results, home_text):
     row_links = hrefs(row_page)
     assert '/workspace-mcp/' in row_links, 'card name links to the product page'
     home_github = [link for link in row_links if urlsplit(link).path.rstrip('/') == '/viktorermolov/workspace-mcp']
-    assert len(home_github) == 2, 'homepage chip and GitHub link'
+    assert len(home_github) == 1, 'homepage GitHub action'
     for link in home_github:
         assert urlsplit(link).query == WORKSPACE_HOME_QUERY, f'homepage GitHub UTM {link}'
     meta_links = []
@@ -805,12 +943,30 @@ def check_workspace_mcp(root, results, home_text):
         assert 'project__link' in classes, (
             f'homepage Workspace MCP card: project__link missing on {href}')
         meta_links.append(href)
-    assert len(meta_links) == 3, 'homepage Workspace MCP card: chip, GitHub and Note links'
+    assert len(meta_links) == 2, 'homepage Workspace MCP card: GitHub and Note links'
     home_notes = [link for link in row_links if urlsplit(urljoin(SITE, link)).path == WORKSPACE_NOTE]
     assert len(home_notes) == 1, 'homepage note link'
     assert not urlsplit(home_notes[0]).query, 'homepage note link has no UTM'
-    cws_rows = [item for item in rows if 'Available on the Chrome Web Store' in item]
-    assert len(cws_rows) == 2, 'Clipstay and Pagestay keep the Chrome Web Store chip'
+    cws_rows = [item for item in rows if 'Live on Chrome Web Store' in item]
+    assert len(cws_rows) == 2, 'Clipstay and Pagestay show a Chrome Web Store status'
+    for item in cws_rows:
+        assert 'chip--live' not in item, 'store status is not a filled button'
+        assert '>Add to Chrome</a>' in item and '>Learn more</a>' in item
+        card = Page()
+        card.feed(item)
+        adds = [href for href in hrefs(card) if STORE_HOST in href]
+        assert len(adds) == 1, 'homepage store card: one Add to Chrome link'
+        params = query_map(adds[0])
+        assert params.get('utm_source') == 'ermolov.dev' and params.get('utm_medium') == 'referral', (
+            'homepage Add to Chrome keeps the referral UTM')
+        assert params.get('utm_content') == 'home-card', 'homepage Add to Chrome marks the home card'
+        title_href = re.search(r'<h3 class="project__name"><a href="([^"]*)">', item)
+        assert title_href, 'homepage store card title'
+        card_slug = urlsplit(title_href.group(1)).path.strip('/').split('/')[0]
+        assert params.get('utm_campaign') == card_slug, 'homepage Add to Chrome campaign matches the card'
+        parsed = cws_link(adds[0])
+        assert parsed and len(parsed[0]) == 1 and OUR_LISTINGS.get(parsed[0][0]) == card_slug, (
+            'homepage Add to Chrome opens this product')
     for slug in ('clipstay', 'pagestay'):
         assert f'href="/{slug}/"' in cws_rows[0] + cws_rows[1]
         assert 'Add to Chrome' in results[f'{SITE}{slug}/'][0], f'{slug}: Add to Chrome is unchanged'
@@ -823,6 +979,203 @@ def check_workspace_mcp(root, results, home_text):
         assert asset.is_file(), f'Missing asset: {relative}'
         assert hashlib.sha256(asset.read_bytes()).hexdigest() == digest, f'{relative}: sha256'
         assert image_size(asset) == size, f'{relative}: dimensions {image_size(asset)}'
+    og_image = metadata.get('og:image')
+    assert og_image == SITE + 'og/og-workspace-mcp.png', f'{WORKSPACE_URL}: product share image'
+    og_file = root / 'og' / 'og-workspace-mcp.png'
+    assert og_file.is_file(), 'Missing asset: og/og-workspace-mcp.png'
+    og_bytes = og_file.read_bytes()
+    assert og_bytes.startswith(b'\x89PNG\r\n\x1a\n'), 'og/og-workspace-mcp.png: PNG'
+    assert struct.unpack('>II', og_bytes[16:24]) == (1200, 630), 'og/og-workspace-mcp.png: 1200x630'
+    assert metadata.get('og:title') == (
+        'Workspace MCP — shared task board for AI agents, open source · Viktor E.'
+    ), f'{WORKSPACE_URL}: descriptive share title'
+
+
+def check_title_suffix(results):
+    """Alternatives pages use the same " · Viktor E." title suffix as the rest of the site."""
+    for path in ('clipstay/alternatives/', 'pagestay/alternatives/'):
+        url = SITE + path
+        title = re.search(r'<title>([^<]*)</title>', results[url][0])
+        assert title, f'{url}: title'
+        text = unescape(title.group(1))
+        assert text.endswith(f' · {BRAND}'), f'{url}: title suffix {text}'
+        assert ' | ' not in text, f'{url}: title uses the site separator'
+
+
+def _srgb_channel(value):
+    value = value / 255
+    if value <= 0.04045:
+        return value / 12.92
+    return ((value + 0.055) / 1.055) ** 2.4
+
+
+def contrast_ratio(foreground, background):
+    """WCAG contrast of two #rrggbb colors."""
+    def luminance(hex_color):
+        rgb = [int(hex_color[i:i + 2], 16) for i in (1, 3, 5)]
+        return (0.2126 * _srgb_channel(rgb[0])
+                + 0.7152 * _srgb_channel(rgb[1])
+                + 0.0722 * _srgb_channel(rgb[2]))
+    lighter = max(luminance(foreground), luminance(background))
+    darker = min(luminance(foreground), luminance(background))
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def article_front_matter_products(text):
+    """Return the product slug tuple from an article markdown file."""
+    match = re.match(r'(?s)\A---\n(.*?)\n---', text)
+    assert match, 'article front matter'
+    fm = match.group(1)
+    listed = front_matter_list(fm, 'product')
+    if listed:
+        return tuple(listed)
+    single = re.search(r'(?m)^product:\s*"?([^"\n]+)"?\s*$', fm)
+    assert single, 'product field'
+    return (single.group(1).strip(),)
+
+
+def check_article_product_source():
+    """Every published article declares a valid product in front matter."""
+    articles = Path(__file__).resolve().parents[1] / 'content' / 'articles'
+    found = {}
+    for path in sorted(articles.glob('*.md')):
+        if path.name == '_index.md':
+            continue
+        slug = path.stem
+        products = article_front_matter_products(path.read_text(encoding='utf-8'))
+        assert products, f'{path.name}: product is required'
+        assert set(products) <= VALID_ARTICLE_PRODUCTS, (
+            f'{path.name}: unknown product {products}')
+        found[slug] = products
+    assert set(found) == set(ARTICLE_SLUGS), f'article product map: {sorted(found)}'
+    for slug, expected in ARTICLE_PRODUCTS.items():
+        assert found[slug] == expected, f'{slug}: product {found[slug]} != {expected}'
+
+
+def internal_href(href):
+    """True for same-site paths that must not carry UTM parameters."""
+    if not href or href.startswith('#') or href.startswith('mailto:') or href.startswith('tel:'):
+        return False
+    if href.startswith('//'):
+        return False
+    if href.startswith('/'):
+        return True
+    parts = urlsplit(href)
+    return parts.scheme in ('http', 'https') and parts.netloc in {
+        'ermolov.dev', 'www.ermolov.dev',
+    }
+
+
+def check_no_internal_utm(results):
+    """Internal hrefs must not carry utm_ parameters (mid-session UTMs steal source)."""
+    for url, (text, page, _, _) in results.items():
+        for href in hrefs(page):
+            if not internal_href(href):
+                continue
+            assert 'utm_' not in href.lower(), f'{url}: internal UTM on {href}'
+
+
+def check_article_product_blocks(root, results, articles):
+    """Each article shows its product block twice and links the product page / CWS as required."""
+    for url in articles:
+        slug = urlsplit(url).path.strip('/').split('/')[-1]
+        products = ARTICLE_PRODUCTS[slug]
+        text, page, _, _ = results[url]
+        blocks = re.findall(
+            r'<aside class="article-product"[^>]*>(.*?)</aside>', text, re.DOTALL)
+        assert len(blocks) == 2, f'{url}: product block after the lede and at the end'
+        assert 'Related' in text and 'aria-label="Related"' in text, f'{url}: Related section'
+        for product in products:
+            product_path = f'/{product}/'
+            product_links = [
+                href for href in hrefs(page)
+                if urlsplit(urljoin(url, href)).path == product_path
+            ]
+            assert len(product_links) >= 1, f'{url}: links the product page {product_path}'
+            assert f'More about' in text and product_path in text, (
+                f'{url}: More about {product} link')
+        if slug == 'workspace-mcp':
+            assert '/workspace-mcp/' in text, f'{url}: intro product page'
+            for href in hrefs(page):
+                parsed = cws_link(href)
+                if parsed is None:
+                    continue
+                ids, _ = parsed
+                assert ids[0] not in OUR_LISTINGS, (
+                    f'{url}: no Clipstay/Pagestay CWS CTA on the workspace article')
+            assert 'Add to Chrome' not in text, f'{url}: no Clipstay/Pagestay CTA'
+            github = [
+                href for href in hrefs(page)
+                if href.startswith('https://github.com/viktorermolov/workspace-mcp')
+            ]
+            assert github, f'{url}: GitHub primary action'
+            for href in github:
+                params = query_map(href)
+                if params.get('utm_content') in {'article-top', 'article-bottom'}:
+                    assert params.get('utm_campaign') == slug, f'{url}: GitHub campaign {href}'
+            continue
+        cws_products = [p for p in products if p in CWS_ARTICLE_PRODUCTS]
+        if not cws_products:
+            continue
+        store_links = []
+        for href in hrefs(page):
+            parsed = cws_link(href)
+            if parsed is None:
+                continue
+            ids, _ = parsed
+            if ids[0] not in OUR_LISTINGS:
+                continue
+            params = query_map(href)
+            assert params.get('utm_source') == 'ermolov.dev', f'{url}: CWS utm_source'
+            assert params.get('utm_medium') == 'referral', f'{url}: CWS utm_medium'
+            assert params.get('utm_campaign') == slug, f'{url}: CWS utm_campaign {href}'
+            assert params.get('utm_content') in {'article-top', 'article-bottom'}, (
+                f'{url}: CWS utm_content {href}')
+            store_links.append((OUR_LISTINGS[ids[0]], params.get('utm_content')))
+        assert store_links, f'{url}: CWS link from the product block'
+        for product in cws_products:
+            for placement in ('article-top', 'article-bottom'):
+                assert (product, placement) in store_links, (
+                    f'{url}: {product} {placement} CWS link')
+
+
+def check_note_code_block(root, results):
+    """A long fenced command stays inside the note column, at 4.5:1 or better.
+
+    The published workspace note is the page that overflowed. The rule is the
+    generated CSS, so a later note with a code block gets the same panel.
+    """
+    url = SITE + 'articles/workspace-mcp/'
+    text, page, _, _ = results[url]
+    pre = re.search(r'<pre\b([^>]*)>(.*?)</pre>', text, re.DOTALL)
+    assert pre, f'{url}: code block'
+    assert 'git clone https://github.com/viktorermolov/workspace-mcp.git' in pre.group(2), (
+        f'{url}: long command stays inside the code block')
+    background = re.search(r'background-color:\s*(#[0-9a-fA-F]{6})', pre.group(1))
+    assert background, f'{url}: code block background'
+    bg = background.group(1).lower()
+    colors = {match.lower() for match in re.findall(r'(?<!background-)color:\s*(#[0-9a-fA-F]{6})', pre.group(0))}
+    assert colors, f'{url}: highlighted code colors'
+    for color in sorted(colors):
+        ratio = contrast_ratio(color, bg)
+        assert ratio >= 4.5, f'{url}: {color} on {bg} is {ratio:.2f}:1, under 4.5:1'
+    css_hrefs = [
+        attrs.get('href', '') for tag, attrs in page.elements
+        if tag == 'link' and 'stylesheet' in attrs.get('rel', '').split()
+    ]
+    assert len(css_hrefs) == 1, f'{url}: stylesheet'
+    css = (root / urlsplit(css_hrefs[0]).path.lstrip('/')).read_text(encoding='utf-8')
+    compact = re.sub(r'\s+', '', css)
+    assert '.prosepre{overflow-x:auto' in compact, f'{url}: code block scrolls inside itself'
+    # Production CSS is minified: `background: none` becomes `background:0 0`,
+    # which is the background shorthand and still clears the inline-code fill.
+    code_rule = re.search(r'\.prose pre code\{([^}]*)\}', css)
+    assert code_rule, f'{url}: code inside the block drops the inline-code pill'
+    body = code_rule.group(1).replace(' ', '')
+    assert 'padding:0' in body and 'border-radius:0' in body and 'font-size:inherit' in body, (
+        f'{url}: code inside the block drops the inline-code pill')
+    assert 'background:none' in body or 'background:00' in body or 'background:transparent' in body, (
+        f'{url}: code inside the block drops the inline-code fill')
 
 
 COMPANIES_URL = SITE + 'companies-house/'
@@ -911,17 +1264,24 @@ def check_companies_house(root, results, home_text):
     assert f'<h3 class="project__name"><a href="/companies-house/">{COMPANIES_NAME}</a></h3>' in row
     assert f'<p class="project__tagline">{COMPANIES_TAGLINE}</p>' in row
     assert 'project__shot' not in row, 'Companies House card has no screenshot'
-    assert '>Available on the Apify Store</a>' in row
-    assert '>Open on the Apify Store</a>' in row
+    assert '>Open on Apify</a>' in row, 'homepage Companies House primary action'
+    assert '>Learn more</a>' in row, 'homepage Companies House secondary action'
+    assert 'chip--live' not in row, 'homepage Companies House status is not a filled button'
+    assert 'Add to Chrome' not in row, 'homepage Companies House is not a Chrome install'
+    assert '>Available on the Apify Store</a>' not in row, 'homepage Companies House has no duplicate store link'
+    assert '<span class="status-label">Live on Apify Store</span>' in row
     assert 'Chrome Web Store' not in row and 'Coming soon' not in row and 'GitHub' not in row
     row_page = Page()
     row_page.feed(row)
     row_store = [link for link in hrefs(row_page) if urlsplit(link).netloc == 'apify.com']
-    assert row_store == [COMPANIES_STORE, COMPANIES_STORE], 'homepage store links'
-    cws_rows = [item for item in rows if 'Available on the Chrome Web Store' in item]
-    assert len(cws_rows) == 2, 'Clipstay and Pagestay keep the Chrome Web Store chip'
+    assert row_store == [COMPANIES_STORE], 'homepage store links'
+    cws_rows = [item for item in rows if 'Live on Chrome Web Store' in item]
+    assert len(cws_rows) == 2, 'Clipstay and Pagestay show a Chrome Web Store status'
     for cws_row in cws_rows:
-        assert '<span class="chip chip--live">Available on the Chrome Web Store</span>' in cws_row
+        assert 'chip--live' not in cws_row, 'store status is not a filled button'
+        assert '<span class="status-label">Live on Chrome Web Store' in cws_row, (
+            'Clipstay and Pagestay status is plain text')
+        assert '>Add to Chrome</a>' in cws_row and '>Learn more</a>' in cws_row
         assert 'apify.com' not in cws_row
 
     sitemap = (root / 'sitemap.xml').read_text()
@@ -935,10 +1295,326 @@ def check_companies_house(root, results, home_text):
     assert image_size(asset) == size, f'{relative}: dimensions'
 
 
+def _anchor_attr(raw, name):
+    match = re.search(rf'\b{name}="([^"]*)"', raw)
+    return match.group(1) if match else ''
+
+
+HERO_PRODUCTS = (
+    {
+        'name': 'Clipstay',
+        'caption': 'Clipboard history for Chrome',
+        'href': '/clipstay/',
+        'icon': '/img/clipstay/icon-128.png',
+    },
+    {
+        'name': 'Pagestay',
+        'caption': 'Page notes in the side panel',
+        'href': '/pagestay/',
+        'icon': '/img/pagestay/icon-128.png',
+    },
+    {
+        'name': 'Workspace MCP',
+        'caption': 'Task board for AI agents',
+        'href': '/workspace-mcp/',
+        'icon': '/img/workspace-mcp/icon-128.png',
+    },
+    {
+        'name': 'UK Companies House',
+        'caption': 'Apify actor',
+        'href': '/companies-house/',
+        'icon': '/img/companies-house/icon-128.png',
+    },
+)
+
+
+def check_hero_products(home_text):
+    """The hero lists every product, in weight order, and keeps the headline and lede.
+
+    Each tile is one link: a decorative icon, the product name and the short caption.
+    """
+    hero = re.search(
+        r'<section class="hero" id="top" aria-labelledby="hero-title">(.*?)</section>',
+        home_text,
+        re.DOTALL,
+    )
+    assert hero, 'homepage hero'
+    hero_html = hero.group(1)
+    assert '<h1 id="hero-title" class="hero__title">Small products that keep working.</h1>' in hero_html, (
+        'homepage hero heading')
+    assert f'<p class="hero__lede">{COMPANIES_HOME_LEDE}</p>' in hero_html, 'homepage hero lede'
+    assert '<a class="btn btn--primary" href="#projects">See products</a>' in hero_html, (
+        'homepage hero keeps See products')
+    navs = re.findall(
+        r'<nav class="hero-products" aria-label="Products">(.*?)</nav>',
+        hero_html,
+        re.DOTALL,
+    )
+    assert len(navs) == 1, 'one hero products row'
+    nav = navs[0]
+    visible = ' '.join(re.sub(r'<[^>]+>', ' ', nav).split())
+    assert visible.startswith('Clipstay'), 'hero products row has no visible label'
+    assert 'Products' not in visible, 'hero products row has no visible label'
+    items = re.findall(r'<li\b[^>]*>(.*?)</li>', nav, re.DOTALL)
+    assert len(items) == len(HERO_PRODUCTS), 'hero products follow project weight'
+    for item, expected in zip(items, HERO_PRODUCTS, strict=True):
+        anchors = re.findall(r'<a\b([^>]*)>(.*?)</a>', item, re.DOTALL)
+        assert len(anchors) == 1, f"{expected['href']}: the whole tile is one link"
+        attrs, inner = anchors[0]
+        href = _anchor_attr(f'<a{attrs}>', 'href')
+        assert href == expected['href'], f'hero product link {href}'
+        assert not urlsplit(href).query and not urlsplit(href).fragment, f'{href}: hero link has no query'
+        imgs = re.findall(r'<img\b([^>]*)>', inner)
+        assert len(imgs) == 1, f"{expected['href']}: one icon"
+        img = imgs[0]
+        assert re.search(r'\balt=""', img), f"{expected['href']}: decorative icon"
+        assert _anchor_attr(f'<img{img}>', 'src') == expected['icon'], f"{expected['href']}: icon"
+        names = re.findall(r'<span class="hero-products__name">([^<]*)</span>', inner)
+        captions = re.findall(r'<span class="hero-products__caption">([^<]*)</span>', inner)
+        assert names == [expected['name']], f"{expected['href']}: name"
+        assert captions == [expected['caption']], f"{expected['href']}: caption"
+
+
+def check_primary_nav(results, notes_section_published):
+    """Header is Products · Articles · Contact; Notes only while Notes is published."""
+    assert set(ARTICLE_PRODUCTS) == set(ARTICLE_SLUGS), 'ARTICLE_PRODUCTS covers every published article'
+    for url, (text, _, _, _) in results.items():
+        navs = PRIMARY_NAV.findall(text)
+        assert len(navs) == 1, f'{url}: one primary nav'
+        nav = navs[0]
+        labels = re.findall(r'>([^<]+)</a>', nav)
+        assert labels[0] == 'Products', f'{url}: Products is the first header link'
+        assert 'Articles' in labels, f'{url}: Articles in header'
+        assert labels[-1] == 'Contact', f'{url}: Contact is the last header link'
+        assert 'Projects' not in labels, f'{url}: header says Products, not Projects'
+        if notes_section_published:
+            assert 'Notes' in labels, f'{url}: Notes stays in the header while published'
+        else:
+            assert 'Notes' not in labels, f'{url}: no Notes link while Notes is empty'
+        products = re.search(r'<a href="/#projects"([^>]*)>Products</a>', nav)
+        articles = re.search(r'<a href="/articles/"([^>]*)>Articles</a>', nav)
+        assert products, f'{url}: Products → /#projects'
+        assert articles, f'{url}: Articles → /articles/'
+        path = urlsplit(url).path
+        products_current = 'aria-current="page"' in (products.group(1) or '')
+        articles_current = 'aria-current="page"' in (articles.group(1) or '')
+        expect_articles = path == '/articles/' or path.startswith('/articles/')
+        expect_products = (
+            path == '/'
+            or path.startswith('/clipstay/')
+            or path.startswith('/pagestay/')
+            or path.startswith('/workspace-mcp/')
+            or path.startswith('/companies-house/')
+        ) and not expect_articles
+        assert products_current == expect_products, f'{url}: Products aria-current'
+        assert articles_current == expect_articles, f'{url}: Articles aria-current'
+        contact = re.search(r'<a href="/#contact"([^>]*)>Contact</a>', nav)
+        assert contact and 'aria-current' not in (contact.group(1) or ''), (
+            f'{url}: Contact has no persistent current state')
+
+
+def check_latest_articles_home(home_text, articles):
+    """Homepage Latest articles shows at most 3 article links plus All articles."""
+    if not articles:
+        assert 'id="latest-articles"' not in home_text, 'hide Latest articles when empty'
+        return
+    section = re.search(
+        r'<section class="section" id="latest-articles"[^>]*>(.*?)</section>',
+        home_text,
+        re.DOTALL,
+    )
+    assert section, 'homepage Latest articles section'
+    html = section.group(1)
+    assert '<h2 id="latest-articles-title">Latest articles</h2>' in html, 'Latest articles heading'
+    article_links = re.findall(r'href="(/articles/[^"]+/)"', html)
+    assert len(article_links) <= 3, f'homepage shows at most 3 articles: {article_links}'
+    assert len(article_links) == min(3, len(articles)), 'homepage shows the newest articles'
+    assert re.search(r'href="/articles/"[^>]*>All articles</a>', html), 'All articles link'
+    assert 'id="articles"' not in home_text, 'homepage uses #latest-articles, not #articles'
+
+
+def check_product_guides(results):
+    """Clipstay/Pagestay (and other products) link every article tagged with them."""
+    by_product = {}
+    for slug, products in ARTICLE_PRODUCTS.items():
+        for product in products:
+            by_product.setdefault(product, []).append(slug)
+    for product in ('clipstay', 'pagestay', 'workspace-mcp', 'companies-house'):
+        url = f'{SITE}{product}/'
+        assert url in results, f'{url}: product page'
+        text = results[url][0]
+        expected = by_product.get(product, [])
+        if not expected:
+            assert 'id="guides"' not in text, f'{url}: Guides hidden when empty'
+            continue
+        section = re.search(
+            r'<section class="section" id="guides"[^>]*>(.*?)</section>',
+            text,
+            re.DOTALL,
+        )
+        assert section, f'{url}: Guides section'
+        html = section.group(1)
+        assert '<h2 id="guides-title">Guides</h2>' in html, f'{url}: Guides heading'
+        linked = re.findall(r'href="(/articles/[^"]+/)"', html)
+        assert len(linked) == len(expected), f'{url}: Guides lists every tagged article'
+        for slug in expected:
+            assert f'/articles/{slug}/' in linked, f'{url}: Guides links /articles/{slug}/'
+        # Newest first: dates on the built article pages decline through the list.
+        dates = []
+        for href in linked:
+            article_url = urljoin(SITE, href)
+            article_text = results[article_url][0]
+            match = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})"', article_text)
+            assert match, f'{article_url}: article date'
+            dates.append(match.group(1))
+        assert dates == sorted(dates, reverse=True), f'{url}: Guides newest first'
+RESPONSIVE_SHOT_WIDTHS = (400, 800, 1200)
+RESPONSIVE_PRODUCTS = ('clipstay', 'pagestay')
+
+
+def check_product_responsive_shots(root, results):
+    """Clipstay and Pagestay screenshots ship with srcset/sizes from assets/ processing."""
+    for slug in RESPONSIVE_PRODUCTS:
+        url = SITE + f'{slug}/'
+        page_text, page_obj, _, nodes = results[url]
+        shots = [
+            attrs for tag, attrs in page_obj.elements
+            if tag == 'img' and any(
+                token.endswith('__shot') for token in (attrs.get('class') or '').split()
+            )
+        ]
+        assert shots, f'{url}: product screenshots'
+        hero = [attrs for attrs in shots if 'product-hero__shot' in (attrs.get('class') or '').split()]
+        highlights = [attrs for attrs in shots if 'highlight__shot' in (attrs.get('class') or '').split()]
+        assert len(hero) == 1, f'{url}: one hero screenshot'
+        assert hero[0].get('loading') != 'lazy', f'{url}: hero screenshot is not lazy-loaded'
+        assert highlights, f'{url}: feature screenshots'
+        for attrs in highlights:
+            assert attrs.get('loading') == 'lazy', f'{url}: feature screenshots are lazy-loaded'
+        for attrs in shots:
+            srcset = attrs.get('srcset') or ''
+            sizes = attrs.get('sizes') or ''
+            assert srcset and sizes, f'{url}: screenshot has srcset and sizes'
+            assert attrs.get('width') == '1280' and attrs.get('height') == '800', (
+                f'{url}: screenshot keeps intrinsic 1280×800 dimensions')
+            entries = [part.strip() for part in srcset.split(',') if part.strip()]
+            widths = []
+            for entry in entries:
+                parts = entry.split()
+                assert len(parts) == 2 and parts[1].endswith('w'), f'{url}: srcset entry {entry!r}'
+                asset_url = parts[0]
+                width = int(parts[1][:-1])
+                widths.append(width)
+                resolved = urlsplit(urljoin(url, asset_url))
+                asset = root / unquote(resolved.path).lstrip('/')
+                assert asset.is_file(), f'{url}: missing srcset target {asset_url}'
+                assert image_size(asset)[0] == width, f'{url}: srcset width mismatch for {asset_url}'
+            assert tuple(widths) == RESPONSIVE_SHOT_WIDTHS, f'{url}: expected widths {RESPONSIVE_SHOT_WIDTHS}'
+            src = attrs.get('src') or ''
+            assert src, f'{url}: screenshot src'
+            src_asset = root / unquote(urlsplit(urljoin(url, src)).path).lstrip('/')
+            assert src_asset.is_file(), f'{url}: missing screenshot src {src}'
+            assert '800w' in src or src_asset.name.endswith('.webp'), f'{url}: src is a processed WebP'
+
+        app = nodes['SoftwareApplication']
+        screenshots = app.get('screenshot') or []
+        assert screenshots, f'{url}: schema screenshots'
+        for shot_url in screenshots:
+            path = unquote(urlsplit(shot_url).path).lstrip('/')
+            assert (root / path).is_file(), f'{url}: schema screenshot missing on disk: {shot_url}'
+            assert path.startswith(f'img/{slug}/') and path.endswith('.webp'), (
+                f'{url}: schema screenshot stays under img/{slug}/')
+
+        home_row = next(
+            row for row in re.findall(r'<article class="project">(.*?)</article>', results[SITE][0], re.DOTALL)
+            if f'href="/{slug}/"' in row
+        )
+        assert 'srcset=' in home_row and 'project__shot' in home_row, (
+            f'homepage {slug} card uses a responsive screenshot')
+
+
+def check_homepage_card_actions(rows):
+    """Each homepage card has one primary link and one Learn more to its own page.
+
+    Add to Chrome must open that card's listing. Open on Apify must use the
+    listing URL once, with a single UTM set. A plain span styled as a button
+    does not count as the action.
+    """
+    assert rows, 'homepage project cards'
+    seen = set()
+    for row in rows:
+        title = re.search(r'<h3 class="project__name"><a href="([^"]*)">', row)
+        assert title, 'homepage card title link'
+        product_path = urlsplit(urljoin(SITE, title.group(1))).path
+        assert product_path not in seen, f'{product_path}: duplicate homepage card'
+        seen.add(product_path)
+        slug = product_path.strip('/').split('/')[0]
+        links = [
+            (_anchor_attr(raw, 'class').split(), unescape(_anchor_attr(raw, 'href')), text)
+            for raw, text in re.findall(r'<a\b([^>]*)>([^<]*)</a>', row)
+        ]
+        learn = [item for item in links if item[2] == 'Learn more']
+        assert len(learn) == 1, f'{product_path}: exactly one Learn more'
+        learn_classes, learn_href, _ = learn[0]
+        assert 'btn--primary' not in learn_classes, f'{product_path}: Learn more is not the primary button'
+        assert urlsplit(urljoin(SITE, learn_href)).path == product_path, (
+            f'{product_path}: Learn more opens this card')
+        assert not urlsplit(learn_href).query and not urlsplit(learn_href).fragment, (
+            f'{product_path}: Learn more has no query')
+        primaries = [item for item in links if 'btn--primary' in item[0]]
+        assert len(primaries) == 1, f'{product_path}: exactly one primary button'
+        primary_classes, primary_href, primary_text = primaries[0]
+        assert 'project__link' in primary_classes, f'{product_path}: primary button is a card link'
+        parsed_row = Page()
+        parsed_row.feed(row)
+        for tag, attrs in parsed_row.elements:
+            classes = attrs.get('class', '').split()
+            if 'btn--primary' in classes or 'chip--live' in classes:
+                assert tag == 'a' and attrs.get('href'), (
+                    f'{product_path}: filled action must be a link')
+        if slug in OUR_LISTINGS.values():
+            assert primary_text == 'Add to Chrome', f'{product_path}: primary action'
+            assert row.count('>Add to Chrome</a>') == 1, f'{product_path}: one Add to Chrome'
+            parsed = cws_link(primary_href)
+            assert parsed and len(parsed[0]) == 1 and OUR_LISTINGS.get(parsed[0][0]) == slug, (
+                f'{product_path}: Add to Chrome opens this product')
+            params = query_map(primary_href)
+            keys = [key for key, _ in parse_qsl(urlsplit(primary_href).query, keep_blank_values=True)]
+            for key in ('utm_source', 'utm_medium', 'utm_campaign', 'utm_content'):
+                assert keys.count(key) == 1, f'{product_path}: duplicated {key}'
+            assert params.get('utm_source') == 'ermolov.dev', f'{product_path}: utm_source'
+            assert params.get('utm_medium') == 'referral', f'{product_path}: utm_medium'
+            assert params.get('utm_campaign') == slug, f'{product_path}: utm_campaign'
+            assert params.get('utm_content') == 'home-card', f'{product_path}: utm_content'
+        elif slug == 'workspace-mcp':
+            assert primary_text == 'GitHub', f'{product_path}: primary action'
+            assert urlsplit(primary_href).path.rstrip('/') == '/viktorermolov/workspace-mcp', (
+                f'{product_path}: GitHub destination')
+            assert urlsplit(primary_href).query == WORKSPACE_HOME_QUERY, f'{product_path}: GitHub UTM'
+        elif slug == 'companies-house':
+            assert primary_text == 'Open on Apify', f'{product_path}: primary action'
+            assert primary_href == COMPANIES_STORE, f'{product_path}: Apify listing'
+            assert 'Add to Chrome' not in row, f'{product_path}: not a Chrome install'
+            keys = [key for key, _ in parse_qsl(urlsplit(primary_href).query, keep_blank_values=True)]
+            for key in ('utm_source', 'utm_medium', 'utm_campaign'):
+                assert keys.count(key) == 1, f'{product_path}: duplicated {key}'
+            assert 'utm_content' not in keys, f'{product_path}: store URL is used as written'
+        else:
+            raise AssertionError(f'{product_path}: unknown homepage card')
+
+
 def check(root):
     root = Path(root).resolve()
     check_removed_note_alias_source()
-    alias_paths = removed_note_alias_paths(root)
+    check_article_alias_source()
+    check_article_product_source()
+    # Detect a published Notes section before excluding aliases: /notes/index.html is
+    # an Articles alias only while Notes is empty. Do not key off index.xml alone —
+    # feed-negative fixtures delete that file while the list page still exists.
+    notes_index = root / 'notes' / 'index.html'
+    notes_section_published = (
+        notes_index.is_file() and not alias_redirect(notes_index.read_text(), ARTICLES_SECTION))
+    alias_paths = removed_note_alias_paths(root) | article_alias_paths(root, notes_section_published)
     check_refund_assurances(root)
     check_not_found(root)
     check_google_analytics(root, alias_paths)
@@ -952,10 +1628,23 @@ def check(root):
         assert 'pending review' not in text.lower(), f'{url}: never show the internal review status'
         assert '/api/' not in text, f'{url}: no references to the retired inquiry API'
         assert not any(phrase in text for phrase in ('US-based', 'Based in the US', 'in the US.')), f'{url}: no location line'
+    articles = [url for url in results if url.startswith(ARTICLES_SECTION) and url != ARTICLES_SECTION]
     notes = [url for url in results if url.startswith(NOTES_SECTION) and url != NOTES_SECTION]
     home_ids = results[SITE][1].ids
+    assert ('latest-articles' in home_ids) == bool(articles), (
+        'Homepage Latest articles section appears exactly when articles exist')
     assert ('notes' in home_ids) == bool(notes), 'Homepage notes section appears exactly when notes exist'
-    check_notes_feed(root, results, notes)
+    assert sorted(url.removeprefix(ARTICLES_SECTION).rstrip('/') for url in articles) == sorted(ARTICLE_SLUGS), (
+        f'Published articles must be exactly the moved set: {sorted(articles)}')
+    for url in results:
+        path = urlsplit(url).path
+        if re.fullmatch(r'/notes/[^/]+/', path) and path.strip('/').split('/')[-1] in ARTICLE_SLUGS:
+            raise AssertionError(f'{url}: content pages must not keep the old /notes/<slug>/ address')
+        if '/notes/' in path and any(f'/notes/{slug}/' in path for slug in ARTICLE_SLUGS):
+            raise AssertionError(f'{url}: unexpected /notes/<slug>/ content page')
+    check_section_feeds(root, results, articles, notes)
+    check_no_internal_utm(results)
+    check_article_product_blocks(root, results, articles)
 
     text, page, metadata, nodes = results[canonical]
     assert set(nodes) == {'Person', 'WebSite', 'WebPage'}, 'Expected structured data entities'
@@ -968,7 +1657,11 @@ def check(root):
     assert nodes['WebPage'].get('inLanguage') == nodes['WebSite'].get('inLanguage') == 'en-US', 'Explicit structured data language'
     for section in ('projects', 'contact'):
         assert section in page.ids, f'Homepage section #{section}'
+    assert '<h2 id="projects-title">Products</h2>' in text, 'Homepage Products heading keeps #projects'
     assert 'mailto:viktor@ermolov.dev' in text, 'Email contact'
+    check_primary_nav(results, notes_section_published)
+    check_latest_articles_home(text, articles)
+    check_product_guides(results)
 
     project_urls = sorted(url for url, (_, _, _, page_nodes) in results.items() if 'SoftwareApplication' in page_nodes)
     assert project_urls, 'At least one project page'
@@ -988,6 +1681,8 @@ def check(root):
     check_site_legal_links(root, alias_paths)
     check_workspace_mcp(root, results, text)
     check_companies_house(root, results, text)
+    check_hero_products(text)
+    check_homepage_card_actions(re.findall(r'<article class="project">(.*?)</article>', text, re.DOTALL))
 
     privacy_url = canonical + PRIVACY_PATH.lstrip('/')
     assert privacy_url in results, f'Privacy policy must stay at {PRIVACY_PATH}'
@@ -1009,8 +1704,13 @@ def check(root):
 
     sitemap = ET.parse(root / 'sitemap.xml')
     sitemap_urls = [element.text for element in sitemap.iter() if element.tag == '{http://www.sitemaps.org/schemas/sitemap/0.9}loc']
-    check_removed_notes_not_in_sitemap(sitemap_urls)
+    check_notes_and_article_urls_in_sitemap(sitemap_urls, bool(notes))
     assert sorted(sitemap_urls) == sorted(results), 'Sitemap lists exactly the content pages'
+    for url, (_, page_obj, _, _) in results.items():
+        for link in hrefs(page_obj):
+            path = urlsplit(urljoin(url, link)).path
+            if re.fullmatch(r'/notes/[^/]+/', path) and path.strip('/').split('/')[-1] in ARTICLE_SLUGS:
+                raise AssertionError(f'{url}: internal link still points to {path}')
 
     for url, (page_text, page_obj, page_metadata, page_nodes) in results.items():
         if url == canonical:
@@ -1041,7 +1741,7 @@ def check(root):
                 assert f'{STORE_HOST}/detail/' in install, f'{url}: store listing URL'
                 assert not urlsplit(install).query and not urlsplit(install).fragment, (
                     f'{url}: installUrl stays the store listing without campaign parameters')
-                # Add to Chrome and Leave a review. Alternatives pages keep utm_campaign=alt-alternatives.
+                # Add to Chrome and Leave a review. Alternatives UTM is checked separately.
                 campaign = urlsplit(url).path.strip('/').split('/')[0]
                 buttons = [attrs.get('href', '') for tag, attrs in page_obj.elements
                            if tag == 'a' and 'btn--primary' in attrs.get('class', '').split()
@@ -1051,6 +1751,7 @@ def check(root):
                     'utm_source': 'ermolov.dev',
                     'utm_medium': 'referral',
                     'utm_campaign': campaign,
+                    'utm_content': 'hero-add',
                 }
                 for href in buttons:
                     assert store_listing(href) == listing, f'{url}: Add to Chrome opens the store listing'
@@ -1062,14 +1763,25 @@ def check(root):
                     'utm_source': 'ermolov.dev',
                     'utm_medium': 'referral',
                     'utm_campaign': f'{campaign}-reviews',
+                    'utm_content': 'hero-review',
                 }
                 for href in reviews:
                     assert store_listing(href).rstrip('/') == listing.rstrip('/') + '/reviews', (
                         f'{url}: Leave a review opens the listing reviews page')
                     assert query_map(href) == review_utm, f'{url}: review link UTM parameters'
             continue
-        if url == NOTES_SECTION:
+        if url in (ARTICLES_SECTION, NOTES_SECTION):
             assert set(page_nodes) == {'Person', 'WebSite', 'CollectionPage'}, f'{url}: collection structured data'
+            if url == ARTICLES_SECTION:
+                list_text = page_text
+                for article_url in articles:
+                    assert article_url in {urljoin(url, link) for link in links} or urlsplit(article_url).path in {
+                        urlsplit(urljoin(url, link)).path for link in links}, (
+                        f'{url}: lists {article_url}')
+                    slug = urlsplit(article_url).path.strip('/').split('/')[-1]
+                    assert f'datetime="' in list_text and slug, f'{url}: article dates are shown'
+                times = [attrs.get('datetime') for tag, attrs in page_obj.elements if tag == 'time']
+                assert len(times) == len(articles), f'{url}: date on every article list item'
         elif 'WebPage' in page_nodes:
             assert set(page_nodes) == {'Person', 'WebSite', 'WebPage'}, f'{url}: standalone page structured data'
             assert page_nodes['WebPage'].get('url') == url, f'{url}: standalone page URL'
@@ -1079,7 +1791,10 @@ def check(root):
             assert article and article.get('url') == url and article.get('headline') and article.get('datePublished'), f'{url}: article structured data'
             assert page_metadata.get('og:type') == 'article', f'{url}: Open Graph article type'
     check_alternatives_store_utm(results)
+    check_title_suffix(results)
+    check_product_responsive_shots(root, results)
     check_cws_links(root)
+    check_note_code_block(root, results)
     robots = RobotFileParser()
     robots.parse((root / 'robots.txt').read_text().splitlines())
     assert robots.site_maps() == [canonical + 'sitemap.xml'], 'Robots references the canonical sitemap'
@@ -1137,8 +1852,12 @@ def expect_feed_failure(root, label):
         check(root)
     except AssertionError as error:
         message = str(error)
-        assert 'feed' in message.lower() or 'rss' in message.lower() or 'notes/index.xml' in message, (
-            f'{label}: unexpected failure: {message}')
+        assert (
+            'feed' in message.lower()
+            or 'rss' in message.lower()
+            or 'notes/index.xml' in message
+            or 'articles/index.xml' in message
+        ), f'{label}: unexpected failure: {message}'
         return
     raise AssertionError(f'{label}: checker accepted an invalid notes feed')
 
@@ -1153,6 +1872,12 @@ def check_notes_fixture():
         tmp = Path(tmp_name)
         content = tmp / 'content'
         shutil.copytree(repo / 'content', content)
+        # While Notes is published, /notes/ belongs to that section, not an Articles alias.
+        articles_index = content / 'articles' / '_index.md'
+        articles_text = articles_index.read_text(encoding='utf-8')
+        articles_index.write_text(
+            re.sub(r'(?m)^aliases:\n(?:  - .*\n)+', '', articles_text),
+            encoding='utf-8')
         notes = content / 'notes'
         notes.mkdir(exist_ok=True)
         section = notes / '_index.md'
@@ -1179,6 +1904,7 @@ def check_notes_fixture():
         for name in FIXTURE_NOTES:
             slug = name.removesuffix('.md')
             assert f'{NOTES_SECTION}{slug}/' in original_feed, f'{slug}: fixture note missing from the feed'
+        assert (dest / 'articles' / 'index.xml').is_file(), 'Articles feed stays when Notes is added'
         feed.write_text('<rss', encoding='utf-8')
         expect_feed_failure(dest, 'invalid XML')
         feed.write_text(original_feed.replace(
@@ -1225,9 +1951,10 @@ def check_store_query_join():
             page = Page()
             page.feed((dest / slug / 'index.html').read_text(encoding='utf-8'))
             hrefs = [attrs.get('href') for tag, attrs in page.elements if tag == 'a']
-            add = (f'{bare}?hl=en&utm_source=ermolov.dev&utm_medium=referral&utm_campaign={slug}')
+            add = (f'{bare}?hl=en&utm_source=ermolov.dev&utm_medium=referral'
+                   f'&utm_campaign={slug}&utm_content=hero-add')
             review = (f'{bare}/reviews?hl=en&utm_source=ermolov.dev'
-                      f'&utm_medium=referral&utm_campaign={slug}-reviews')
+                      f'&utm_medium=referral&utm_campaign={slug}-reviews&utm_content=hero-review')
             assert add in hrefs, f'{slug}: Add to Chrome keeps the existing query'
             assert review in hrefs, f'{slug}: Leave a review keeps the existing query before UTM'
             assert '?hl=en/reviews' not in '\n'.join(hrefs), f'{slug}: reviews path must stay out of the query'
@@ -1263,8 +1990,8 @@ def prove_workspace_copy_pinned(root):
         '<p class="product-hero__brand"><img src="/img/workspace-mcp/icon-128.png" '
         f'alt="" width="44" height="44"><span>{WORKSPACE_NAME}</span></p>'
     )
-    github_class = 'class="project__link" href="https://github.com/viktorermolov/workspace-mcp?'
-    note_class = 'class="project__link" href="/notes/workspace-mcp/"'
+    github_class = 'class="btn btn--primary project__link" href="https://github.com/viktorermolov/workspace-mcp?'
+    note_class = 'class="project__link" href="/articles/workspace-mcp/"'
     cases = (
         ('tagline removed', home, original_home, tagline_p, '', 'homepage Workspace MCP card: tagline'),
         (
@@ -1304,7 +2031,7 @@ def prove_workspace_copy_pinned(root):
             home,
             original_home,
             github_class,
-            github_class.replace('class="project__link"', 'class="text-link"', 1),
+            github_class.replace('project__link', 'text-link', 1),
             'homepage Workspace MCP card: project__link',
         ),
         (

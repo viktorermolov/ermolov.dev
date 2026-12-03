@@ -1,6 +1,5 @@
 ---
 title: "Clipboard manager for Chrome after the Manifest V2 removal"
-seoTitle: "Chrome Clipboard Manager After Manifest V2 | Clipstay"
 description: "Need a clipboard manager after Manifest V2 removal? Clipstay saves text copied in Chrome, with search, pins and one-click copy-back. See how it works."
 date: 2026-10-15
 url: "/clipstay/alternatives/"
@@ -8,7 +7,7 @@ layout: "legal"
 schemaType: "WebPage"
 plain: true
 ctaText: "Add Clipstay to Chrome"
-ctaURL: "https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=alt-alternatives"
+ctaURL: "https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=clipstay-alternatives&utm_content=cta-main"
 ---
 
 Google removed the remaining Manifest V2 extensions from the Chrome Web Store on August 31, 2026. This was a separate step from disabling Manifest V2 extensions in Chrome during 2025. See [Google's official timeline](https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline) for the distinction.

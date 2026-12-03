@@ -3,21 +3,38 @@
   <div class="project__body">
     <h3 class="project__name"><a href="{{ .RelPermalink }}">{{ .Params.name | default .Title }}</a></h3>
     <p class="project__tagline">{{ .Params.tagline }}</p>
-    <p class="project__meta">
-      {{- if .Params.github -}}
+    <div class="project__actions">
       {{- $slug := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 -}}
-      {{- $github := partial "cws-url.html" (dict "href" .Params.github "campaign" $slug "content" "home-card") -}}
-      <a class="chip chip--live project__link" href="{{ $github }}">{{ with .Params.sourceLabel }}{{ . }}{{ else }}{{ errorf "%s: sourceLabel is required" $.File.Path }}{{ end }}</a><a class="project__link" href="{{ $github }}">GitHub</a>
-      {{- with .Params.noteURL }}<a class="project__link" href="{{ . }}">Note</a>{{ else }}{{ errorf "%s: noteURL is required" $.File.Path }}{{ end }}
+      {{- if .Params.github -}}
+      <a class="btn btn--primary project__link" href="{{ partial "cws-url.html" (dict "href" .Params.github "campaign" $slug "content" "home-card") }}">GitHub</a>
       {{- else if and (eq .Params.status "live") .Params.storeURL .Params.ctaLabel -}}
       {{- /* storeURL already includes its UTM query; do not pass it through cws-url.html. */ -}}
-      <a class="chip chip--live project__link" href="{{ .Params.storeURL }}">Available on the {{ or .Params.store "Chrome Web Store" }}</a><a class="project__link" href="{{ .Params.storeURL }}">{{ .Params.ctaLabel }}</a>
+      <a class="btn btn--primary project__link" href="{{ .Params.storeURL }}">Open on Apify</a>
+      {{- else if and (eq .Params.status "live") .Params.storeURL -}}
+      <a class="btn btn--primary project__link" href="{{ partial "cws-url.html" (dict "href" .Params.storeURL "campaign" $slug "content" "home-card") }}">Add to Chrome</a>
+      {{- end }}
+      <a class="btn btn--quiet project__link" href="{{ .RelPermalink }}">Learn more</a>
+    </div>
+    <p class="project__meta">
+      {{- if .Params.github -}}
+      {{- with .Params.noteURL }}<a class="project__link" href="{{ . }}">Note</a>{{ else }}{{ errorf "%s: noteURL is required" $.File.Path }}{{ end }}
       {{- else -}}
       {{ partial "project-status.html" . }}{{ with .Params.privacyURL }}<a class="project__link" href="{{ . }}">Privacy policy</a>{{ end }}{{ with where site.RegularPages "RelPermalink" (printf "%salternatives/" .RelPermalink) }}<a class="project__link" href="{{ (index . 0).RelPermalink }}">{{ $.Params.alternativesLabel | default "See how it compares" }}</a>{{ end }}
       {{- end -}}
     </p>
   </div>
   {{- with .Params.cardImage }}
+  {{- $path := strings.TrimPrefix "/" . -}}
+  {{- if resources.Get $path -}}
+  {{ partial "responsive-shot.html" (dict
+    "src" .
+    "alt" $.Params.cardImageAlt
+    "class" "project__shot"
+    "sizes" "(max-width: 960px) calc(100vw - 40px), 380px"
+    "lazy" true
+  ) }}
+  {{- else -}}
   <img class="project__shot" src="{{ . }}" alt="{{ $.Params.cardImageAlt }}" width="1280" height="800" loading="lazy">
+  {{- end -}}
   {{- end }}
 </article>
