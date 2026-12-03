@@ -11,7 +11,7 @@ product:
   - pagestay
 ---
 
-[Clipstay](/clipstay/?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=why-no-account-no-analytics&utm_content=intro-clipstay) saves text you copy in Chrome. [Pagestay](/pagestay/?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=why-no-account-no-analytics&utm_content=intro-pagestay) keeps notes in the side panel, attached to a page or a site. Neither extension asks you to create an account, and neither includes analytics. Your clips and notes stay on this computer.
+[Clipstay](/clipstay/) saves text you copy in Chrome. [Pagestay](/pagestay/) keeps notes in the side panel, attached to a page or a site. Neither extension asks you to create an account, and neither includes analytics. Your clips and notes stay on this computer.
 
 Because the data is stored on the device, there is no Clipstay or Pagestay account to sign in to, and the extensions do not measure how you use them. The one exception is optional Pro, which is unlocked by entering a purchase email once.
 
@@ -51,4 +51,4 @@ Buying Pro is optional. The free plans keep working without it, including export
 
 The full account of what each extension stores, and of the license service, is in the [Clipstay privacy policy](/clipstay/privacy/) and the [Pagestay privacy policy](/pagestay/privacy/). The Chrome Web Store listings state the same limits: no account, no analytics, and no network requests except those Pro checks.
 
-The [Clipstay page](/clipstay/?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=why-no-account-no-analytics&utm_content=cta-clipstay) and the [Pagestay page](/pagestay/?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=why-no-account-no-analytics&utm_content=cta-pagestay) have the product details. [Add Clipstay from the Chrome Web Store](https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=why-no-account-no-analytics&utm_content=cta-clipstay-cws). [Add Pagestay from the Chrome Web Store](https://chromewebstore.google.com/detail/lehddjgolnpdbmmijbefdffhblbgiejj?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=why-no-account-no-analytics&utm_content=cta-pagestay-cws).
+The [Clipstay page](/clipstay/) and the [Pagestay page](/pagestay/) have the product details. [Add Clipstay from the Chrome Web Store](https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=why-no-account-no-analytics&utm_content=article-bottom). [Add Pagestay from the Chrome Web Store](https://chromewebstore.google.com/detail/lehddjgolnpdbmmijbefdffhblbgiejj?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=why-no-account-no-analytics&utm_content=article-bottom).
