@@ -72,6 +72,7 @@ ARTICLE_SLUGS = (
     'workspace-mcp',
     'clipboard-permissions-chrome',
 )
+# product front matter per article (#152 step 1 / #153 Guides). Lists are multi-product.
 ARTICLE_PRODUCTS = {
     'clipboard-history-chrome': ('clipstay',),
     'notes-on-a-website-chrome': ('pagestay',),
@@ -83,6 +84,7 @@ ARTICLE_PRODUCTS = {
     'workspace-mcp': ('workspace-mcp',),
     'clipboard-permissions-chrome': ('clipstay',),
 }
+PRIMARY_NAV = re.compile(r'<nav class="site-nav"[^>]*>(.*?)</nav>', re.DOTALL)
 VALID_ARTICLE_PRODUCTS = frozenset({
     'clipstay', 'pagestay', 'workspace-mcp', 'companies-house',
 })
@@ -894,7 +896,8 @@ def check_workspace_mcp(root, results, home_text):
         link for link in hrefs(page_obj)
         if urlsplit(urljoin(WORKSPACE_URL, link)).path == WORKSPACE_NOTE
     ]
-    assert len(note_links) == 2, f'{WORKSPACE_URL}: note link in the prose and the button row'
+    assert len(note_links) == 3, (
+        f'{WORKSPACE_URL}: note link in the prose, the button row, and Guides')
     for link in note_links:
         assert not urlsplit(link).query and not urlsplit(link).fragment, f'{WORKSPACE_URL}: note link has no UTM'
 
@@ -1340,8 +1343,8 @@ def check_hero_products(home_text):
     assert '<h1 id="hero-title" class="hero__title">Small products that keep working.</h1>' in hero_html, (
         'homepage hero heading')
     assert f'<p class="hero__lede">{COMPANIES_HOME_LEDE}</p>' in hero_html, 'homepage hero lede'
-    assert '<a class="btn btn--primary" href="#projects">See projects</a>' in hero_html, (
-        'homepage hero keeps See projects')
+    assert '<a class="btn btn--primary" href="#projects">See products</a>' in hero_html, (
+        'homepage hero keeps See products')
     navs = re.findall(
         r'<nav class="hero-products" aria-label="Products">(.*?)</nav>',
         hero_html,
@@ -1372,6 +1375,99 @@ def check_hero_products(home_text):
         assert captions == [expected['caption']], f"{expected['href']}: caption"
 
 
+def check_primary_nav(results, notes_section_published):
+    """Header is Products · Articles · Contact; Notes only while Notes is published."""
+    assert set(ARTICLE_PRODUCTS) == set(ARTICLE_SLUGS), 'ARTICLE_PRODUCTS covers every published article'
+    for url, (text, _, _, _) in results.items():
+        navs = PRIMARY_NAV.findall(text)
+        assert len(navs) == 1, f'{url}: one primary nav'
+        nav = navs[0]
+        labels = re.findall(r'>([^<]+)</a>', nav)
+        assert labels[0] == 'Products', f'{url}: Products is the first header link'
+        assert 'Articles' in labels, f'{url}: Articles in header'
+        assert labels[-1] == 'Contact', f'{url}: Contact is the last header link'
+        assert 'Projects' not in labels, f'{url}: header says Products, not Projects'
+        if notes_section_published:
+            assert 'Notes' in labels, f'{url}: Notes stays in the header while published'
+        else:
+            assert 'Notes' not in labels, f'{url}: no Notes link while Notes is empty'
+        products = re.search(r'<a href="/#projects"([^>]*)>Products</a>', nav)
+        articles = re.search(r'<a href="/articles/"([^>]*)>Articles</a>', nav)
+        assert products, f'{url}: Products → /#projects'
+        assert articles, f'{url}: Articles → /articles/'
+        path = urlsplit(url).path
+        products_current = 'aria-current="page"' in (products.group(1) or '')
+        articles_current = 'aria-current="page"' in (articles.group(1) or '')
+        expect_articles = path == '/articles/' or path.startswith('/articles/')
+        expect_products = (
+            path == '/'
+            or path.startswith('/clipstay/')
+            or path.startswith('/pagestay/')
+            or path.startswith('/workspace-mcp/')
+            or path.startswith('/companies-house/')
+        ) and not expect_articles
+        assert products_current == expect_products, f'{url}: Products aria-current'
+        assert articles_current == expect_articles, f'{url}: Articles aria-current'
+        contact = re.search(r'<a href="/#contact"([^>]*)>Contact</a>', nav)
+        assert contact and 'aria-current' not in (contact.group(1) or ''), (
+            f'{url}: Contact has no persistent current state')
+
+
+def check_latest_articles_home(home_text, articles):
+    """Homepage Latest articles shows at most 3 article links plus All articles."""
+    if not articles:
+        assert 'id="latest-articles"' not in home_text, 'hide Latest articles when empty'
+        return
+    section = re.search(
+        r'<section class="section" id="latest-articles"[^>]*>(.*?)</section>',
+        home_text,
+        re.DOTALL,
+    )
+    assert section, 'homepage Latest articles section'
+    html = section.group(1)
+    assert '<h2 id="latest-articles-title">Latest articles</h2>' in html, 'Latest articles heading'
+    article_links = re.findall(r'href="(/articles/[^"]+/)"', html)
+    assert len(article_links) <= 3, f'homepage shows at most 3 articles: {article_links}'
+    assert len(article_links) == min(3, len(articles)), 'homepage shows the newest articles'
+    assert re.search(r'href="/articles/"[^>]*>All articles</a>', html), 'All articles link'
+    assert 'id="articles"' not in home_text, 'homepage uses #latest-articles, not #articles'
+
+
+def check_product_guides(results):
+    """Clipstay/Pagestay (and other products) link every article tagged with them."""
+    by_product = {}
+    for slug, products in ARTICLE_PRODUCTS.items():
+        for product in products:
+            by_product.setdefault(product, []).append(slug)
+    for product in ('clipstay', 'pagestay', 'workspace-mcp', 'companies-house'):
+        url = f'{SITE}{product}/'
+        assert url in results, f'{url}: product page'
+        text = results[url][0]
+        expected = by_product.get(product, [])
+        if not expected:
+            assert 'id="guides"' not in text, f'{url}: Guides hidden when empty'
+            continue
+        section = re.search(
+            r'<section class="section" id="guides"[^>]*>(.*?)</section>',
+            text,
+            re.DOTALL,
+        )
+        assert section, f'{url}: Guides section'
+        html = section.group(1)
+        assert '<h2 id="guides-title">Guides</h2>' in html, f'{url}: Guides heading'
+        linked = re.findall(r'href="(/articles/[^"]+/)"', html)
+        assert len(linked) == len(expected), f'{url}: Guides lists every tagged article'
+        for slug in expected:
+            assert f'/articles/{slug}/' in linked, f'{url}: Guides links /articles/{slug}/'
+        # Newest first: dates on the built article pages decline through the list.
+        dates = []
+        for href in linked:
+            article_url = urljoin(SITE, href)
+            article_text = results[article_url][0]
+            match = re.search(r'<time datetime="(\d{4}-\d{2}-\d{2})"', article_text)
+            assert match, f'{article_url}: article date'
+            dates.append(match.group(1))
+        assert dates == sorted(dates, reverse=True), f'{url}: Guides newest first'
 RESPONSIVE_SHOT_WIDTHS = (400, 800, 1200)
 RESPONSIVE_PRODUCTS = ('clipstay', 'pagestay')
 
@@ -1535,8 +1631,8 @@ def check(root):
     articles = [url for url in results if url.startswith(ARTICLES_SECTION) and url != ARTICLES_SECTION]
     notes = [url for url in results if url.startswith(NOTES_SECTION) and url != NOTES_SECTION]
     home_ids = results[SITE][1].ids
-    assert ('articles' in home_ids) == bool(articles), (
-        'Homepage articles section appears exactly when articles exist')
+    assert ('latest-articles' in home_ids) == bool(articles), (
+        'Homepage Latest articles section appears exactly when articles exist')
     assert ('notes' in home_ids) == bool(notes), 'Homepage notes section appears exactly when notes exist'
     assert sorted(url.removeprefix(ARTICLES_SECTION).rstrip('/') for url in articles) == sorted(ARTICLE_SLUGS), (
         f'Published articles must be exactly the moved set: {sorted(articles)}')
@@ -1561,7 +1657,11 @@ def check(root):
     assert nodes['WebPage'].get('inLanguage') == nodes['WebSite'].get('inLanguage') == 'en-US', 'Explicit structured data language'
     for section in ('projects', 'contact'):
         assert section in page.ids, f'Homepage section #{section}'
+    assert '<h2 id="projects-title">Products</h2>' in text, 'Homepage Products heading keeps #projects'
     assert 'mailto:viktor@ermolov.dev' in text, 'Email contact'
+    check_primary_nav(results, notes_section_published)
+    check_latest_articles_home(text, articles)
+    check_product_guides(results)
 
     project_urls = sorted(url for url, (_, _, _, page_nodes) in results.items() if 'SoftwareApplication' in page_nodes)
     assert project_urls, 'At least one project page'

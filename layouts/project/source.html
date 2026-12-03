@@ -32,4 +32,5 @@
       {{ with .Content }}{{ . }}{{ else }}{{ errorf "%s: page text is required" $.File.Path }}{{ end }}
     </div>
   </section>
+  {{ partial "project-guides.html" . }}
 {{ end }}

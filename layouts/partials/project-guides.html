@@ -1,0 +1,30 @@
+{{- /*
+  Guides: every article whose product front matter includes this product page.
+  Hidden when empty. Newest first. No cap.
+*/ -}}
+{{- $slug := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 -}}
+{{- $guides := slice -}}
+{{- range (where site.RegularPages "Section" "articles").ByDate.Reverse -}}
+  {{- $article := . -}}
+  {{- with $article.Params.product -}}
+    {{- $tags := . -}}
+    {{- if not (reflect.IsSlice $tags) -}}{{- $tags = slice $tags -}}{{- end -}}
+    {{- if in $tags $slug -}}
+      {{- $guides = $guides | append $article -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- with $guides }}
+  <section class="section" id="guides" aria-labelledby="guides-title">
+    <div class="wrap split">
+      <div><h2 id="guides-title">Guides</h2></div>
+      <div class="split__body">
+        <ul class="guides-list">
+          {{- range . }}
+          <li><a href="{{ .RelPermalink }}"><span class="guides-list__title">{{ .Title }}</span><span class="guides-list__desc">{{ .Description }}</span></a></li>
+          {{- end }}
+        </ul>
+      </div>
+    </div>
+  </section>
+{{- end -}}
