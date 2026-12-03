@@ -349,9 +349,9 @@ def hrefs(page):
 
 
 X_PROFILE = 'https://x.com/vikermolov'
-FOOTER_NAV = re.compile(r'<nav class="footer-links"[^>]*>(.*?)</nav>', re.DOTALL)
+FOOTER_GROUPS = re.compile(r'<div class="footer-groups">(.*?)</div>\s*<p class="footer-copyright">', re.DOTALL)
 FOOTER_X = re.compile(r'<a href="' + re.escape(X_PROFILE) + r'" rel="me">X</a>')
-FOOTER_PRIVACY = re.compile(r'<a href="/privacy/">Privacy</a>')
+FOOTER_PRIVACY = re.compile(r'<a href="/privacy/">Site privacy</a>')
 FOOTER_TERMS = re.compile(r'<a href="/terms/">Terms of Sale</a>')
 SITE_LEGAL_PAGES = ('privacy/index.html', 'terms/index.html')
 
@@ -363,14 +363,25 @@ def check_footer_x_and_homepage_alternatives(root, results, alias_paths):
     for path in html_pages:
         label = path.relative_to(root).as_posix()
         if path.resolve() in alias_paths:
-            assert 'footer-links' not in path.read_text(), f'{label}: alias redirect has no site footer'
+            assert 'footer-groups' not in path.read_text(), f'{label}: alias redirect has no site footer'
             continue
-        navs = FOOTER_NAV.findall(path.read_text())
-        assert len(navs) == 1, f'{label}: one footer link list'
-        nav = navs[0]
-        assert FOOTER_X.search(nav), f'{label}: footer links to {X_PROFILE} as X'
-        assert 'https://ermolov.dev' not in nav and 'http://ermolov.dev' not in nav, (
+        text = path.read_text()
+        groups = FOOTER_GROUPS.findall(text)
+        assert len(groups) == 1, f'{label}: one footer group row'
+        footer = groups[0]
+        assert FOOTER_X.search(footer), f'{label}: footer links to {X_PROFILE} as X'
+        assert 'https://ermolov.dev' not in footer and 'http://ermolov.dev' not in footer, (
             f'{label}: footer does not repeat the site URL')
+        assert 'id="footer-products-title"' in footer and '>Products</h2>' in footer, (
+            f'{label}: Products footer group')
+        assert 'id="footer-legal-title"' in footer and '>Legal</h2>' in footer, (
+            f'{label}: Legal footer group')
+        assert 'id="footer-contact-title"' in footer and '>Contact</h2>' in footer, (
+            f'{label}: Contact footer group')
+        for slug in ('clipstay', 'pagestay', 'workspace-mcp'):
+            assert f'href="/{slug}/"' in footer, f'{label}: footer Products link to /{slug}/'
+        assert 'href="/clipstay/refunds/"' in footer and 'href="/pagestay/refunds/"' in footer, (
+            f'{label}: footer Legal links to refund policies')
 
     home_text = results[SITE][0]
     rows = re.findall(r'<article class="project">(.*?)</article>', home_text, re.DOTALL)
@@ -402,11 +413,13 @@ def check_site_legal_links(root, alias_paths):
         label = path.relative_to(root).as_posix()
         if path.resolve() in alias_paths:
             continue
-        navs = FOOTER_NAV.findall(path.read_text())
-        assert len(navs) == 1, f'{label}: one footer link list'
-        nav = navs[0]
-        assert FOOTER_PRIVACY.search(nav), f'{label}: footer links to /privacy/ as Privacy'
-        assert FOOTER_TERMS.search(nav), f'{label}: footer links to /terms/ as Terms of Sale'
+        groups = FOOTER_GROUPS.findall(path.read_text())
+        assert len(groups) == 1, f'{label}: one footer group row'
+        footer = groups[0]
+        assert FOOTER_PRIVACY.search(footer), f'{label}: footer links to /privacy/ as Site privacy'
+        assert FOOTER_TERMS.search(footer), f'{label}: footer links to /terms/ as Terms of Sale'
+        assert '<a href="/privacy/">Privacy</a>' not in footer, (
+            f'{label}: site privacy label must not be ambiguous Privacy')
     for slug in ('clipstay', 'pagestay'):
         page = (root / slug / 'index.html').read_text()
         plan = re.search(r'<section class="section" id="plan".*?</section>', page, re.DOTALL)
@@ -1952,7 +1965,7 @@ def prove_workspace_copy_pinned(root):
     original_home = home.read_text(encoding='utf-8')
     original_page = page.read_text(encoding='utf-8')
     tagline_p = f'<p class="project__tagline">{WORKSPACE_TAGLINE}</p>'
-    name_a = f'<a href="/workspace-mcp/">{WORKSPACE_NAME}</a>'
+    name_a = f'<h3 class="project__name"><a href="/workspace-mcp/">{WORKSPACE_NAME}</a></h3>'
     heading = f'<h1 id="product-title" class="hero__title">{WORKSPACE_TAGLINE}</h1>'
     brand = (
         f'<p class="product-hero__brand"><img src="{versioned_static_img("/img/workspace-mcp/icon-128.png")}" '
@@ -1975,7 +1988,7 @@ def prove_workspace_copy_pinned(root):
             home,
             original_home,
             name_a,
-            '<a href="/workspace-mcp/">Workspace</a>',
+            f'<h3 class="project__name"><a href="/workspace-mcp/">Workspace</a></h3>',
             'homepage Workspace MCP card: name',
         ),
         (
