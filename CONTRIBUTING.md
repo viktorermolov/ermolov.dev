@@ -24,3 +24,27 @@ Every pull request must include `Fixes #N` in its description. A pull request wi
 ### Security issues
 
 This repository is public. Do not disclose details of a security issue until a fix exists. A public issue, if any, should have only a general title and a note that the details were sent separately. Send the details privately to Арина or Viktor, outside the public issue.
+
+## Paid-flow release branch
+
+Paid-flow changes (Stripe links, checkout, pricing, licensing) go only into `release/<version>`; the branch merges to master and is released only after Viktor's decision; other site changes follow the normal gate.
+
+Paid-flow paths (also listed in `.github/paid-flow-paths.txt`):
+
+- `content/terms.md`
+- `content/clipstay.md`
+- `content/pagestay.md`
+- `content/clipstay-refunds.md`
+- `content/pagestay-refunds.md`
+- `content/clipstay-privacy.md`
+- `content/pagestay-privacy.md`
+- `content/pagestay-alternatives.md`
+- `layouts/project/single.html`
+- `content/articles/why-no-account-no-analytics.md`
+- `content/articles/clipboard-history-chrome.md`
+- `content/articles/copied-text-and-page-notes-chrome.md`
+- `content/articles/browser-notes-backup.md`
+- `content/articles/clipboard-managers-manifest-v2.md`
+- `content/articles/chrome-side-panel-notes.md`
+- `content/articles/notes-on-a-website-chrome.md`
+- `content/articles/pins-shortcuts-chrome.md`

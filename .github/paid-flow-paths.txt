@@ -1,0 +1,20 @@
+# Paid-flow paths: purchases, checkout, Stripe/pricing, licensing, Pro/upgrade pages.
+# One path per line (file or directory). Lines starting with # are ignored.
+# The release-branch workflow itself is not a paid-flow path.
+content/terms.md
+content/clipstay.md
+content/pagestay.md
+content/clipstay-refunds.md
+content/pagestay-refunds.md
+content/clipstay-privacy.md
+content/pagestay-privacy.md
+content/pagestay-alternatives.md
+layouts/project/single.html
+content/articles/why-no-account-no-analytics.md
+content/articles/clipboard-history-chrome.md
+content/articles/copied-text-and-page-notes-chrome.md
+content/articles/browser-notes-backup.md
+content/articles/clipboard-managers-manifest-v2.md
+content/articles/chrome-side-panel-notes.md
+content/articles/notes-on-a-website-chrome.md
+content/articles/pins-shortcuts-chrome.md

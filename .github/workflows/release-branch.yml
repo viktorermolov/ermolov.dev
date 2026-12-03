@@ -1,0 +1,27 @@
+name: release-branch
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  release-branch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Require release/* for paid-flow path changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x .github/scripts/check-release-branch.sh
+          .github/scripts/check-release-branch.sh \
+            "${{ github.event.pull_request.base.sha }}" \
+            "${{ github.event.pull_request.head.sha }}" \
+            "${{ github.head_ref }}"
