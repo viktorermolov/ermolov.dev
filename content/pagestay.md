@@ -15,6 +15,8 @@ type: "project"
 schemaType: "SoftwareApplication"
 appLanguages: ["en", "ja", "zh-CN"]
 status: "live"
+# CWS listing has no public ratings yet (facts 03.12.2026). Restore when at least one rating exists.
+showReviewLink: false
 version: "1.1.0"
 whatsNew:
   - "After three days and three visits in which you saved a note, the side panel asks once for a Chrome Web Store rating. Rate Pagestay opens the store reviews; Not now dismisses it. It is not shown the first time you open the panel, and it does not come back."
