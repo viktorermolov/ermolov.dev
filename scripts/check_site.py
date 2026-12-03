@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Check generated public artifacts; no network or production submissions.
 
-`--notes-fixture` builds a throwaway copy of the site with temporary notes and
-checks that `/notes/index.xml` is generated, linked and valid. Those notes are
-not part of the published site. The published long-form section is Articles
-(`/articles/`, feed `/articles/index.xml`); old `/notes/<slug>/` paths stay as
-aliases while Notes is empty.
+The published long-form section is Articles (`/articles/`, feed
+`/articles/index.xml`). Old `/notes/<slug>/` paths stay as aliases that refresh
+to the matching article; `/notes/` refreshes to `/articles/`.
 """
 import hashlib
 import json
@@ -58,8 +56,6 @@ SITE = 'https://ermolov.dev/'
 BRAND = 'Viktor E.'
 ARTICLES_SECTION = SITE + 'articles/'
 ARTICLES_FEED = SITE + 'articles/index.xml'
-NOTES_SECTION = SITE + 'notes/'
-NOTES_FEED = SITE + 'notes/index.xml'
 ATOM_LINK = '{http://www.w3.org/2005/Atom}link'
 ARTICLE_SLUGS = (
     'clipboard-history-chrome',
@@ -179,7 +175,7 @@ def front_matter_list(front, key):
 
 
 def check_article_alias_source():
-    """Each published article keeps a /notes/<slug>/ alias while Notes is empty."""
+    """Each published article keeps a /notes/<slug>/ alias that refreshes to Articles."""
     articles = Path(__file__).resolve().parents[1] / 'content' / 'articles'
     listed = []
     for path in sorted(articles.glob('*.md')):
@@ -195,7 +191,7 @@ def check_article_alias_source():
     section_front = section.split('---\n', 2)[1]
     section_aliases = front_matter_list(section_front, 'aliases')
     assert section_aliases == ['/notes/'], (
-        f'Articles section aliases /notes/ while Notes is empty: {section_aliases}')
+        f'Articles section must alias /notes/ to preserve inbound links: {section_aliases}')
 
 
 def removed_note_alias_paths(root):
@@ -213,7 +209,7 @@ def removed_note_alias_paths(root):
     return found
 
 
-def article_alias_paths(root, notes_section_published):
+def article_alias_paths(root):
     """Origin redirect files for moved articles under /notes/. Exclude from content-page checks."""
     found = set()
     for slug in ARTICLE_SLUGS:
@@ -227,29 +223,20 @@ def article_alias_paths(root, notes_section_published):
             f'{label}: must refresh to {target} and stay out of the index')
         found.add(path.resolve())
     notes_index = root / 'notes' / 'index.html'
-    if notes_section_published:
-        assert notes_index.is_file(), 'Notes section list page missing'
-        text = notes_index.read_text()
-        assert not alias_redirect(text, ARTICLES_SECTION), (
-            'notes/index.html: published Notes section must not be an Articles alias')
-    else:
-        label = 'notes/index.html'
-        assert notes_index.is_file(), f'{label}: Articles section alias for /notes/ missing'
-        text = notes_index.read_text()
-        assert_alias_has_no_email(label, text)
-        assert alias_redirect(text, ARTICLES_SECTION), (
-            f'{label}: must refresh to {ARTICLES_SECTION} while Notes is empty')
-        found.add(notes_index.resolve())
+    label = 'notes/index.html'
+    assert notes_index.is_file(), f'{label}: Articles section alias for /notes/ missing'
+    text = notes_index.read_text()
+    assert_alias_has_no_email(label, text)
+    assert alias_redirect(text, ARTICLES_SECTION), (
+        f'{label}: must refresh to {ARTICLES_SECTION}')
+    found.add(notes_index.resolve())
     return found
 
 
-def check_notes_and_article_urls_in_sitemap(sitemap_urls, notes_section_published):
-    """Retired note paths and article aliases stay out of the sitemap; /notes/ only when Notes exists."""
-    if notes_section_published:
-        assert f'{SITE}notes/' in sitemap_urls, '/notes/ must be in the sitemap when Notes exists'
-    else:
-        assert f'{SITE}notes/' not in sitemap_urls, (
-            '/notes/ is an Articles alias and must stay out of the sitemap')
+def check_notes_and_article_urls_in_sitemap(sitemap_urls):
+    """Retired note paths and article aliases stay out of the sitemap."""
+    assert f'{SITE}notes/' not in sitemap_urls, (
+        '/notes/ is an Articles alias and must stay out of the sitemap')
     for slug in REMOVED_NOTE_SLUGS:
         for path in (f'notes/{slug}', f'notes/{slug}/'):
             url = SITE + path
@@ -737,17 +724,15 @@ def check_section_feed(root, section_url, feed_url, relative_xml, items, label):
         f'{label} feed lists exactly the published items: {sorted(item_links)}')
 
 
-def check_section_feeds(root, results, articles, notes):
-    """Section feeds exist only for published sections, and only those list pages link to them."""
+def check_section_feeds(root, results, articles):
+    """The Articles feed exists when articles are published; only that list page links to it."""
     xml_files = sorted(path.relative_to(root).as_posix() for path in root.rglob('*.xml'))
     expected_xml = ['sitemap.xml']
     if articles:
         expected_xml.append('articles/index.xml')
-    if notes:
-        expected_xml.append('notes/index.xml')
     expected_xml = sorted(expected_xml)
     assert xml_files == expected_xml, (
-        f'Unexpected XML files {xml_files}; section feeds are /articles/index.xml and /notes/index.xml')
+        f'Unexpected XML files {xml_files}; the section feed is /articles/index.xml')
     pages = list(results.items())
     not_found = Page()
     not_found.feed((root / '404.html').read_text())
@@ -757,10 +742,6 @@ def check_section_feeds(root, results, articles, notes):
         check_section_feed(
             root, ARTICLES_SECTION, ARTICLES_FEED, 'articles/index.xml', articles, 'Articles')
         expected_links[ARTICLES_SECTION] = [ARTICLES_FEED]
-    if notes:
-        check_section_feed(
-            root, NOTES_SECTION, NOTES_FEED, 'notes/index.xml', notes, 'Notes')
-        expected_links[NOTES_SECTION] = [NOTES_FEED]
     for url, (_, page, _, _) in pages:
         found = rss_links(page)
         if url in expected_links:
@@ -774,7 +755,7 @@ SOURCE_PROJECTS = ('/workspace-mcp/',)
 ACTOR_PROJECTS = ('/companies-house/',)
 WORKSPACE_URL = SITE + 'workspace-mcp/'
 WORKSPACE_GITHUB = 'https://github.com/viktorermolov/workspace-mcp'
-WORKSPACE_NOTE = '/articles/workspace-mcp/'
+WORKSPACE_ARTICLE = '/articles/workspace-mcp/'
 WORKSPACE_NAME = 'Workspace MCP'
 WORKSPACE_TAGLINE = 'A shared task board for your AI agents, open source.'
 WORKSPACE_DESCRIPTION = (
@@ -892,14 +873,15 @@ def check_workspace_mcp(root, results, home_text):
     assert all(link.startswith(WORKSPACE_GITHUB + '?') for link in repo_links), f'{WORKSPACE_URL}: GitHub destination'
     for link in repo_links:
         assert urlsplit(link).query == WORKSPACE_PAGE_QUERY, f'{WORKSPACE_URL}: project-page UTM {link}'
-    note_links = [
+    article_links = [
         link for link in hrefs(page_obj)
-        if urlsplit(urljoin(WORKSPACE_URL, link)).path == WORKSPACE_NOTE
+        if urlsplit(urljoin(WORKSPACE_URL, link)).path == WORKSPACE_ARTICLE
     ]
-    assert len(note_links) == 3, (
-        f'{WORKSPACE_URL}: note link in the prose, the button row, and Guides')
-    for link in note_links:
-        assert not urlsplit(link).query and not urlsplit(link).fragment, f'{WORKSPACE_URL}: note link has no UTM'
+    assert len(article_links) == 3, (
+        f'{WORKSPACE_URL}: article link in the prose, the button row, and Guides')
+    for link in article_links:
+        assert not urlsplit(link).query and not urlsplit(link).fragment, (
+            f'{WORKSPACE_URL}: article link has no UTM')
 
     rows = re.findall(r'<article class="project">(.*?)</article>', home_text, re.DOTALL)
     assert len(rows) == len(SOURCE_PROJECTS) + len(ACTOR_PROJECTS) + 2, 'homepage project cards'
@@ -918,7 +900,7 @@ def check_workspace_mcp(root, results, home_text):
     assert 'Live on Chrome Web Store' not in row, 'homepage Workspace MCP card has no store status'
     assert 'chip--live' not in row, 'homepage Workspace MCP card has no filled status pill'
     assert row.count('>GitHub</a>') == 1, 'homepage Workspace MCP card: one GitHub action'
-    assert '>Learn more</a>' in row and '>Note</a>' in row
+    assert '>Learn more</a>' in row and '>Read the article</a>' in row
     assert 'src="/img/workspace-mcp/icon-128.png"' in row
     assert 'alt=""' in row
     assert f'src="/img/workspace-mcp/dashboard.webp"' in row
@@ -937,16 +919,17 @@ def check_workspace_mcp(root, results, home_text):
             continue
         href = attrs.get('href') or ''
         path = urlsplit(urljoin(SITE, href)).path.rstrip('/')
-        if path not in ('/viktorermolov/workspace-mcp', WORKSPACE_NOTE.rstrip('/')):
+        if path not in ('/viktorermolov/workspace-mcp', WORKSPACE_ARTICLE.rstrip('/')):
             continue
         classes = attrs.get('class', '').split()
         assert 'project__link' in classes, (
             f'homepage Workspace MCP card: project__link missing on {href}')
         meta_links.append(href)
-    assert len(meta_links) == 2, 'homepage Workspace MCP card: GitHub and Note links'
-    home_notes = [link for link in row_links if urlsplit(urljoin(SITE, link)).path == WORKSPACE_NOTE]
-    assert len(home_notes) == 1, 'homepage note link'
-    assert not urlsplit(home_notes[0]).query, 'homepage note link has no UTM'
+    assert len(meta_links) == 2, 'homepage Workspace MCP card: GitHub and article links'
+    home_articles = [
+        link for link in row_links if urlsplit(urljoin(SITE, link)).path == WORKSPACE_ARTICLE]
+    assert len(home_articles) == 1, 'homepage article link'
+    assert not urlsplit(home_articles[0]).query, 'homepage article link has no UTM'
     cws_rows = [item for item in rows if 'Live on Chrome Web Store' in item]
     assert len(cws_rows) == 2, 'Clipstay and Pagestay show a Chrome Web Store status'
     for item in cws_rows:
@@ -1375,8 +1358,8 @@ def check_hero_products(home_text):
         assert captions == [expected['caption']], f"{expected['href']}: caption"
 
 
-def check_primary_nav(results, notes_section_published):
-    """Header is Products · Articles · Contact; Notes only while Notes is published."""
+def check_primary_nav(results):
+    """Header is Products · Articles · Contact; no Notes link."""
     assert set(ARTICLE_PRODUCTS) == set(ARTICLE_SLUGS), 'ARTICLE_PRODUCTS covers every published article'
     for url, (text, _, _, _) in results.items():
         navs = PRIMARY_NAV.findall(text)
@@ -1387,10 +1370,7 @@ def check_primary_nav(results, notes_section_published):
         assert 'Articles' in labels, f'{url}: Articles in header'
         assert labels[-1] == 'Contact', f'{url}: Contact is the last header link'
         assert 'Projects' not in labels, f'{url}: header says Products, not Projects'
-        if notes_section_published:
-            assert 'Notes' in labels, f'{url}: Notes stays in the header while published'
-        else:
-            assert 'Notes' not in labels, f'{url}: no Notes link while Notes is empty'
+        assert 'Notes' not in labels, f'{url}: no Notes link'
         products = re.search(r'<a href="/#projects"([^>]*)>Products</a>', nav)
         articles = re.search(r'<a href="/articles/"([^>]*)>Articles</a>', nav)
         assert products, f'{url}: Products → /#projects'
@@ -1608,13 +1588,8 @@ def check(root):
     check_removed_note_alias_source()
     check_article_alias_source()
     check_article_product_source()
-    # Detect a published Notes section before excluding aliases: /notes/index.html is
-    # an Articles alias only while Notes is empty. Do not key off index.xml alone —
-    # feed-negative fixtures delete that file while the list page still exists.
-    notes_index = root / 'notes' / 'index.html'
-    notes_section_published = (
-        notes_index.is_file() and not alias_redirect(notes_index.read_text(), ARTICLES_SECTION))
-    alias_paths = removed_note_alias_paths(root) | article_alias_paths(root, notes_section_published)
+    # /notes/index.html and /notes/<slug>/ are Articles aliases only; exclude them from content checks.
+    alias_paths = removed_note_alias_paths(root) | article_alias_paths(root)
     check_refund_assurances(root)
     check_not_found(root)
     check_google_analytics(root, alias_paths)
@@ -1629,11 +1604,10 @@ def check(root):
         assert '/api/' not in text, f'{url}: no references to the retired inquiry API'
         assert not any(phrase in text for phrase in ('US-based', 'Based in the US', 'in the US.')), f'{url}: no location line'
     articles = [url for url in results if url.startswith(ARTICLES_SECTION) and url != ARTICLES_SECTION]
-    notes = [url for url in results if url.startswith(NOTES_SECTION) and url != NOTES_SECTION]
     home_ids = results[SITE][1].ids
     assert ('latest-articles' in home_ids) == bool(articles), (
         'Homepage Latest articles section appears exactly when articles exist')
-    assert ('notes' in home_ids) == bool(notes), 'Homepage notes section appears exactly when notes exist'
+    assert 'notes' not in home_ids, 'Homepage must not render id="notes"'
     assert sorted(url.removeprefix(ARTICLES_SECTION).rstrip('/') for url in articles) == sorted(ARTICLE_SLUGS), (
         f'Published articles must be exactly the moved set: {sorted(articles)}')
     for url in results:
@@ -1642,7 +1616,7 @@ def check(root):
             raise AssertionError(f'{url}: content pages must not keep the old /notes/<slug>/ address')
         if '/notes/' in path and any(f'/notes/{slug}/' in path for slug in ARTICLE_SLUGS):
             raise AssertionError(f'{url}: unexpected /notes/<slug>/ content page')
-    check_section_feeds(root, results, articles, notes)
+    check_section_feeds(root, results, articles)
     check_no_internal_utm(results)
     check_article_product_blocks(root, results, articles)
 
@@ -1659,7 +1633,7 @@ def check(root):
         assert section in page.ids, f'Homepage section #{section}'
     assert '<h2 id="projects-title">Products</h2>' in text, 'Homepage Products heading keeps #projects'
     assert 'mailto:viktor@ermolov.dev' in text, 'Email contact'
-    check_primary_nav(results, notes_section_published)
+    check_primary_nav(results)
     check_latest_articles_home(text, articles)
     check_product_guides(results)
 
@@ -1704,7 +1678,7 @@ def check(root):
 
     sitemap = ET.parse(root / 'sitemap.xml')
     sitemap_urls = [element.text for element in sitemap.iter() if element.tag == '{http://www.sitemaps.org/schemas/sitemap/0.9}loc']
-    check_notes_and_article_urls_in_sitemap(sitemap_urls, bool(notes))
+    check_notes_and_article_urls_in_sitemap(sitemap_urls)
     assert sorted(sitemap_urls) == sorted(results), 'Sitemap lists exactly the content pages'
     for url, (_, page_obj, _, _) in results.items():
         for link in hrefs(page_obj):
@@ -1789,18 +1763,17 @@ def check(root):
                         f'{url}: Leave a review opens the listing reviews page')
                     assert query_map(href) == review_utm, f'{url}: review link UTM parameters'
             continue
-        if url in (ARTICLES_SECTION, NOTES_SECTION):
+        if url == ARTICLES_SECTION:
             assert set(page_nodes) == {'Person', 'WebSite', 'CollectionPage'}, f'{url}: collection structured data'
-            if url == ARTICLES_SECTION:
-                list_text = page_text
-                for article_url in articles:
-                    assert article_url in {urljoin(url, link) for link in links} or urlsplit(article_url).path in {
-                        urlsplit(urljoin(url, link)).path for link in links}, (
-                        f'{url}: lists {article_url}')
-                    slug = urlsplit(article_url).path.strip('/').split('/')[-1]
-                    assert f'datetime="' in list_text and slug, f'{url}: article dates are shown'
-                times = [attrs.get('datetime') for tag, attrs in page_obj.elements if tag == 'time']
-                assert len(times) == len(articles), f'{url}: date on every article list item'
+            list_text = page_text
+            for article_url in articles:
+                assert article_url in {urljoin(url, link) for link in links} or urlsplit(article_url).path in {
+                    urlsplit(urljoin(url, link)).path for link in links}, (
+                    f'{url}: lists {article_url}')
+                slug = urlsplit(article_url).path.strip('/').split('/')[-1]
+                assert f'datetime="' in list_text and slug, f'{url}: article dates are shown'
+            times = [attrs.get('datetime') for tag, attrs in page_obj.elements if tag == 'time']
+            assert len(times) == len(articles), f'{url}: date on every article list item'
         elif 'WebPage' in page_nodes:
             assert set(page_nodes) == {'Person', 'WebSite', 'WebPage'}, f'{url}: standalone page structured data'
             assert page_nodes['WebPage'].get('url') == url, f'{url}: standalone page URL'
@@ -1828,116 +1801,6 @@ def check(root):
         f'{len(SOURCE_PROJECTS)} source project page(s), '
         f'{len(ACTOR_PROJECTS)} actor project page(s), anchors, local assets, SEO and structured data'
     )
-
-
-FIXTURE_SECTION = """---
-title: Engineering notes
-description: Temporary section used to verify the engineering notes feed.
----
-"""
-
-FIXTURE_NOTES = {
-    'check-site-feed-fixture.md': """---
-title: Feed fixture
-description: Temporary note used to verify the engineering notes feed.
-date: 2026-01-15
----
-
-Temporary body for the feed check.
-""",
-    'check-site-feed-fixture-two.md': """---
-title: Second feed fixture
-description: Second temporary note used to verify every published note is in the feed.
-date: 2026-02-02
----
-
-Second temporary body for the feed check.
-""",
-}
-
-FIXTURE_DRAFT = """---
-title: Draft feed fixture
-description: Unpublished fixture that must stay out of the feed.
-date: 2026-01-15
-draft: true
----
-
-This draft must not be published or included in the feed.
-"""
-
-
-def expect_feed_failure(root, label):
-    try:
-        check(root)
-    except AssertionError as error:
-        message = str(error)
-        assert (
-            'feed' in message.lower()
-            or 'rss' in message.lower()
-            or 'notes/index.xml' in message
-            or 'articles/index.xml' in message
-        ), f'{label}: unexpected failure: {message}'
-        return
-    raise AssertionError(f'{label}: checker accepted an invalid notes feed')
-
-
-def check_notes_fixture():
-    """Published notes come from a temporary content directory and are not committed."""
-    hugo = shutil.which('hugo')
-    if not hugo:
-        raise SystemExit('hugo is required for the notes feed fixture')
-    repo = Path(__file__).resolve().parents[1]
-    with tempfile.TemporaryDirectory() as tmp_name:
-        tmp = Path(tmp_name)
-        content = tmp / 'content'
-        shutil.copytree(repo / 'content', content)
-        # While Notes is published, /notes/ belongs to that section, not an Articles alias.
-        articles_index = content / 'articles' / '_index.md'
-        articles_text = articles_index.read_text(encoding='utf-8')
-        articles_index.write_text(
-            re.sub(r'(?m)^aliases:\n(?:  - .*\n)+', '', articles_text),
-            encoding='utf-8')
-        notes = content / 'notes'
-        notes.mkdir(exist_ok=True)
-        section = notes / '_index.md'
-        if not section.exists():
-            section.write_text(FIXTURE_SECTION, encoding='utf-8')
-        for name, body in FIXTURE_NOTES.items():
-            (notes / name).write_text(body, encoding='utf-8')
-        (notes / 'check-site-draft-fixture.md').write_text(FIXTURE_DRAFT, encoding='utf-8')
-        dest = tmp / 'site'
-        built = subprocess.run(
-            [hugo, '--environment', 'production', '--destination', str(dest), '--contentDir', str(content)],
-            cwd=repo, capture_output=True, text=True)
-        if built.returncode != 0:
-            sys.stderr.write(built.stdout)
-            sys.stderr.write(built.stderr)
-            raise SystemExit(f'hugo fixture build failed ({built.returncode})')
-        assert not (dest / 'notes' / 'check-site-draft-fixture' / 'index.html').exists(), 'Draft notes stay unpublished'
-        check(dest)
-        feed = dest / 'notes' / 'index.xml'
-        notes_html = dest / 'notes' / 'index.html'
-        original_feed = feed.read_text(encoding='utf-8')
-        original_html = notes_html.read_text(encoding='utf-8')
-        assert 'Draft feed fixture' not in original_feed, 'Draft notes stay out of the feed'
-        for name in FIXTURE_NOTES:
-            slug = name.removesuffix('.md')
-            assert f'{NOTES_SECTION}{slug}/' in original_feed, f'{slug}: fixture note missing from the feed'
-        assert (dest / 'articles' / 'index.xml').is_file(), 'Articles feed stays when Notes is added'
-        feed.write_text('<rss', encoding='utf-8')
-        expect_feed_failure(dest, 'invalid XML')
-        feed.write_text(original_feed.replace(
-            f'{NOTES_SECTION}check-site-feed-fixture/', f'{SITE}clipstay/'), encoding='utf-8')
-        expect_feed_failure(dest, 'feed item that is not a note')
-        feed.write_text(original_feed, encoding='utf-8')
-        notes_html.write_text(
-            ''.join(line for line in original_html.splitlines(keepends=True) if 'application/rss' not in line),
-            encoding='utf-8')
-        expect_feed_failure(dest, 'notes list without a feed link')
-        notes_html.write_text(original_html, encoding='utf-8')
-        feed.unlink()
-        expect_feed_failure(dest, 'missing feed file')
-    print('PASS: notes RSS fixture (/notes/index.xml)')
 
 
 def check_store_query_join():
@@ -2010,7 +1873,7 @@ def prove_workspace_copy_pinned(root):
         f'alt="" width="44" height="44"><span>{WORKSPACE_NAME}</span></p>'
     )
     github_class = 'class="btn btn--primary project__link" href="https://github.com/viktorermolov/workspace-mcp?'
-    note_class = 'class="project__link" href="/articles/workspace-mcp/"'
+    article_class = 'class="project__link" href="/articles/workspace-mcp/"'
     cases = (
         ('tagline removed', home, original_home, tagline_p, '', 'homepage Workspace MCP card: tagline'),
         (
@@ -2054,11 +1917,11 @@ def prove_workspace_copy_pinned(root):
             'homepage Workspace MCP card: project__link',
         ),
         (
-            'note link class removed',
+            'article link class removed',
             home,
             original_home,
-            note_class,
-            note_class.replace('class="project__link"', 'class="text-link"', 1),
+            article_class,
+            article_class.replace('class="project__link"', 'class="text-link"', 1),
             'homepage Workspace MCP card: project__link',
         ),
     )
@@ -2077,14 +1940,10 @@ def prove_workspace_copy_pinned(root):
 
 
 def main():
-    if len(sys.argv) > 1 and sys.argv[1] == '--notes-fixture':
-        assert len(sys.argv) == 2, 'usage: check_site.py [--notes-fixture | DESTINATION]'
-        check_notes_fixture()
-        check_store_query_join()
-        return
     root = sys.argv[1] if len(sys.argv) > 1 else 'public'
     check(root)
     prove_workspace_copy_pinned(root)
+    check_store_query_join()
 
 
 if __name__ == '__main__':

@@ -104,7 +104,7 @@ def check_built_pages(root):
         if label == notes_index and notes_is_articles_alias:
             assert_alias_has_no_email(label, html)
             assert alias_redirect(html, ARTICLES_SECTION), (
-                f'{relative}: /notes/ alias must refresh to {ARTICLES_SECTION} with no email address')
+                f'{relative}: old /notes/ path alias must refresh to {ARTICLES_SECTION} with no email address')
             alias_pages += 1
             continue
         check_page(relative, html)

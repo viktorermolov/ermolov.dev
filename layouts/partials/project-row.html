@@ -17,7 +17,7 @@
     </div>
     <p class="project__meta">
       {{- if .Params.github -}}
-      {{- with .Params.noteURL }}<a class="project__link" href="{{ . }}">Note</a>{{ else }}{{ errorf "%s: noteURL is required" $.File.Path }}{{ end }}
+      {{- with .Params.articleURL }}<a class="project__link" href="{{ . }}">Read the article</a>{{ else }}{{ errorf "%s: articleURL is required" $.File.Path }}{{ end }}
       {{- else -}}
       {{ partial "project-status.html" . }}{{ with .Params.privacyURL }}<a class="project__link" href="{{ . }}">Privacy policy</a>{{ end }}{{ with where site.RegularPages "RelPermalink" (printf "%salternatives/" .RelPermalink) }}<a class="project__link" href="{{ (index . 0).RelPermalink }}">{{ $.Params.alternativesLabel | default "See how it compares" }}</a>{{ end }}
       {{- end -}}
