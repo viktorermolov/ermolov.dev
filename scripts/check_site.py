@@ -1299,8 +1299,126 @@ def check_companies_house(root, results, home_text):
 
 
 def _anchor_attr(raw, name):
-    match = re.search(rf'\b{name}="([^"]*)"', raw)
+    """Read a real attribute; data-href / data-class must not match href / class."""
+    match = re.search(rf'(?<![\w-]){name}="([^"]*)"', raw)
     return match.group(1) if match else ''
+
+
+VOID_HTML_TAGS = frozenset({
+    'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta',
+    'param', 'source', 'track', 'wbr',
+})
+
+
+def element_is_hidden(attrs):
+    if 'hidden' in attrs:
+        return True
+    if (attrs.get('aria-hidden') or '').strip().lower() == 'true':
+        return True
+    if (attrs.get('tabindex') or '').strip() == '-1':
+        return True
+    style = re.sub(r'\s+', '', (attrs.get('style') or '')).lower()
+    return 'display:none' in style or 'visibility:hidden' in style
+
+
+class HeroProductsParser(HTMLParser):
+    """Parse the hero products nav; HTML comments are ignored."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.stack = []
+        self.nav_at = None
+        self.nav_count = 0
+        self.items = []
+        self.links = []
+        self.current_item = None
+        self.current_link = None
+        self.current_span = None
+        self.span_text = []
+
+    def in_nav(self):
+        return self.nav_at is not None
+
+    def hidden_in_nav(self):
+        return any(element_is_hidden(attrs) for _tag, attrs in self.stack[self.nav_at:])
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if tag == 'nav' and 'hero-products' in attrs.get('class', '').split():
+            self.nav_count += 1
+            if self.nav_at is None:
+                self.nav_at = len(self.stack)
+        self.stack.append((tag, attrs))
+        if not self.in_nav():
+            if tag in VOID_HTML_TAGS:
+                self.close_tag(tag)
+            return
+        if tag == 'li':
+            self.current_item = {
+                'hidden': self.hidden_in_nav(),
+                'links': [],
+                'name': '',
+                'caption': '',
+                'icon': '',
+                'icon_alt': None,
+            }
+        if tag == 'a':
+            self.current_link = {
+                'href': attrs.get('href') or '',
+                'hidden': self.hidden_in_nav(),
+                'text': [],
+            }
+        if tag == 'img' and self.current_item is not None:
+            self.current_item['icon'] = attrs.get('src') or ''
+            self.current_item['icon_alt'] = attrs.get('alt')
+        if tag == 'span':
+            classes = attrs.get('class', '').split()
+            if 'hero-products__name' in classes or 'hero-products__caption' in classes:
+                self.current_span = classes
+                self.span_text = []
+            else:
+                self.current_span = None
+        if tag in VOID_HTML_TAGS:
+            self.close_tag(tag)
+
+    def close_tag(self, tag):
+        if self.in_nav() and tag == 'span' and getattr(self, 'current_span', None) and self.current_item is not None:
+            text = ' '.join(unescape(''.join(self.span_text)).split())
+            if 'hero-products__name' in self.current_span:
+                self.current_item['name'] = text
+            if 'hero-products__caption' in self.current_span:
+                self.current_item['caption'] = text
+            self.current_span = None
+        if self.in_nav() and tag == 'a' and self.current_link is not None:
+            text = ' '.join(unescape(''.join(self.current_link['text'])).split())
+            link = {
+                'href': self.current_link['href'],
+                'hidden': self.current_link['hidden'],
+                'text': text,
+            }
+            self.links.append(link)
+            if self.current_item is not None:
+                self.current_item['links'].append(link)
+            self.current_link = None
+        if self.in_nav() and tag == 'li' and self.current_item is not None:
+            self.items.append(self.current_item)
+            self.current_item = None
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] != tag:
+                continue
+            del self.stack[index:]
+            if self.nav_at is not None and len(self.stack) <= self.nav_at:
+                self.nav_at = None
+            break
+
+    def handle_endtag(self, tag):
+        self.close_tag(tag)
+
+    def handle_data(self, data):
+        if self.current_link is not None:
+            self.current_link['text'].append(data)
+        if getattr(self, 'current_span', None) is not None:
+            self.span_text.append(data)
 
 
 HERO_PRODUCTS = (
@@ -1334,7 +1452,7 @@ HERO_PRODUCTS = (
 def check_hero_products(home_text):
     """The hero lists every product, in weight order, and keeps the headline and lede.
 
-    Each tile is one link: a decorative icon, the product name and the short caption.
+    Each tile is one visible link: a decorative icon, the product name and the short caption.
     """
     hero = re.search(
         r'<section class="hero" id="top" aria-labelledby="hero-title">(.*?)</section>',
@@ -1348,34 +1466,27 @@ def check_hero_products(home_text):
     assert f'<p class="hero__lede">{COMPANIES_HOME_LEDE}</p>' in hero_html, 'homepage hero lede'
     assert '<a class="btn btn--primary" href="#projects">See products</a>' in hero_html, (
         'homepage hero keeps See products')
-    navs = re.findall(
-        r'<nav class="hero-products" aria-label="Products">(.*?)</nav>',
-        hero_html,
-        re.DOTALL,
-    )
-    assert len(navs) == 1, 'one hero products row'
-    nav = navs[0]
-    visible = ' '.join(re.sub(r'<[^>]+>', ' ', nav).split())
-    assert visible.startswith('Clipstay'), 'hero products row has no visible label'
-    assert 'Products' not in visible, 'hero products row has no visible label'
-    items = re.findall(r'<li\b[^>]*>(.*?)</li>', nav, re.DOTALL)
-    assert len(items) == len(HERO_PRODUCTS), 'hero products follow project weight'
-    for item, expected in zip(items, HERO_PRODUCTS, strict=True):
-        anchors = re.findall(r'<a\b([^>]*)>(.*?)</a>', item, re.DOTALL)
-        assert len(anchors) == 1, f"{expected['href']}: the whole tile is one link"
-        attrs, inner = anchors[0]
-        href = _anchor_attr(f'<a{attrs}>', 'href')
-        assert href == expected['href'], f'hero product link {href}'
-        assert not urlsplit(href).query and not urlsplit(href).fragment, f'{href}: hero link has no query'
-        imgs = re.findall(r'<img\b([^>]*)>', inner)
-        assert len(imgs) == 1, f"{expected['href']}: one icon"
-        img = imgs[0]
-        assert re.search(r'\balt=""', img), f"{expected['href']}: decorative icon"
-        assert _anchor_attr(f'<img{img}>', 'src') == expected['icon'], f"{expected['href']}: icon"
-        names = re.findall(r'<span class="hero-products__name">([^<]*)</span>', inner)
-        captions = re.findall(r'<span class="hero-products__caption">([^<]*)</span>', inner)
-        assert names == [expected['name']], f"{expected['href']}: name"
-        assert captions == [expected['caption']], f"{expected['href']}: caption"
+    parser = HeroProductsParser()
+    parser.feed(hero_html)
+    parser.close()
+    assert parser.nav_count == 1, 'one hero products row'
+    assert len(parser.items) == len(HERO_PRODUCTS), 'hero products follow project weight'
+    assert len(parser.links) == len(HERO_PRODUCTS), 'hero products row has exactly one link per tile'
+    for item, expected in zip(parser.items, HERO_PRODUCTS, strict=True):
+        assert not item['hidden'], f"{expected['href']}: hero tile must be visible"
+        assert len(item['links']) == 1, f"{expected['href']}: the whole tile is one link"
+        link = item['links'][0]
+        assert not link['hidden'], f"{expected['href']}: hero product link must be visible"
+        assert link['href'] == expected['href'], f"hero product link {link['href']}"
+        assert not urlsplit(link['href']).query and not urlsplit(link['href']).fragment, (
+            f"{link['href']}: hero link has no query")
+        assert item['icon'] == expected['icon'], f"{expected['href']}: icon"
+        assert item['icon_alt'] == '', f"{expected['href']}: decorative icon"
+        assert item['name'] == expected['name'], f"{expected['href']}: name"
+        assert item['caption'] == expected['caption'], f"{expected['href']}: caption"
+    visible_names = [item['name'] for item in parser.items if not item['hidden']]
+    assert visible_names and visible_names[0] == 'Clipstay', 'hero products row has no visible label'
+    assert 'Products' not in visible_names, 'hero products row has no visible label'
 
 
 def check_primary_nav(results):
@@ -1933,15 +2044,103 @@ def check_store_query_join():
     print('PASS: store URL query joining')
 
 
-def expect_workspace_failure(root, label, needle):
-    """A broken Workspace MCP card or page must fail, and the message must name that break."""
+def expect_check_failure(root, label, needle):
+    """A mutated build must fail, and the message must name that break."""
     try:
         check(root)
     except AssertionError as error:
         message = str(error)
         assert needle in message, f'{label}: unexpected failure: {message}'
         return
-    raise AssertionError(f'{label}: checker accepted a broken Workspace MCP card or page')
+    raise AssertionError(f'{label}: checker accepted a broken build')
+
+
+def expect_workspace_failure(root, label, needle):
+    """A broken Workspace MCP card or page must fail, and the message must name that break."""
+    expect_check_failure(root, label, needle)
+
+
+def prove_hero_products_visible(root):
+    """Hidden, commented or data-href hero tiles must fail the hero products check."""
+    root = Path(root).resolve()
+    home = root / 'index.html'
+    original = home.read_text(encoding='utf-8')
+    clipstay_li = (
+        '<li>\n'
+        '            <a href="/clipstay/">\n'
+        '              <img src="' + versioned_static_img('/img/clipstay/icon-128.png') + '" alt="" width="44" height="44">\n'
+        '              <span class="hero-products__text">\n'
+        '                <span class="hero-products__name">Clipstay</span>\n'
+        '                <span class="hero-products__caption">Clipboard history for Chrome</span>\n'
+        '              </span>\n'
+        '            </a>\n'
+        '          </li>'
+    )
+    cases = (
+        (
+            'hero tile hidden',
+            clipstay_li,
+            clipstay_li.replace('<li>', '<li hidden>', 1),
+            '/clipstay/: hero tile must be visible',
+        ),
+        (
+            'hero list hidden',
+            '<ul class="hero-products__list">',
+            '<ul class="hero-products__list" hidden>',
+            '/clipstay/: hero tile must be visible',
+        ),
+        (
+            'hero link aria-hidden',
+            '            <a href="/clipstay/">',
+            '            <a href="/clipstay/" aria-hidden="true" tabindex="-1">',
+            '/clipstay/: hero product link must be visible',
+        ),
+        (
+            'hero tile display none',
+            clipstay_li,
+            clipstay_li.replace('<li>', '<li style="display:none">', 1),
+            '/clipstay/: hero tile must be visible',
+        ),
+        (
+            'hero list commented out',
+            None,
+            None,
+            'hero products follow project weight',
+        ),
+        (
+            'extra hero link',
+            '</ul>\n      </nav>',
+            '</ul><a href="https://example.com/">x</a>\n      </nav>',
+            'hero products row has exactly one link per tile',
+        ),
+        (
+            'data-href disguise',
+            '            <a href="/clipstay/">',
+            '            <a data-href="/clipstay/" href="https://example.com/">',
+            'hero product link https://example.com/',
+        ),
+    )
+    try:
+        for label, old, new, needle in cases:
+            if label == 'hero list commented out':
+                match = re.search(
+                    r'<ul class="hero-products__list">.*?</ul>',
+                    original,
+                    re.DOTALL,
+                )
+                assert match, f'{label}: hero list'
+                mutated = original[:match.start()] + f'<!-- {match.group(0)} -->' + original[match.end():]
+                home.write_text(mutated, encoding='utf-8')
+            else:
+                assert original.count(old) == 1, f'{label}: expected one occurrence of {old!r}'
+                home.write_text(original.replace(old, new, 1), encoding='utf-8')
+            expect_check_failure(root, label, needle)
+            home.write_text(original, encoding='utf-8')
+            print(f'FAIL check_site: {label}')
+    finally:
+        home.write_text(original, encoding='utf-8')
+    check(root)
+    print('PASS: hero products row visibility and href attributes are pinned')
 
 
 def prove_workspace_copy_pinned(root):
@@ -2028,6 +2227,7 @@ def prove_workspace_copy_pinned(root):
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else 'public'
     check(root)
+    prove_hero_products_visible(root)
     prove_workspace_copy_pinned(root)
     check_store_query_join()
 
