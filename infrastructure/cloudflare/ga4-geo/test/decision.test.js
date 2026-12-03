@@ -465,5 +465,7 @@ test("the page script still sends cws_click only when gtag exists", () => {
   assert.match(app, /typeof window\.gtag !== "function"/);
   assert.match(app, /window\.gtag\("event", "cws_click"/);
   assert.match(app, /transport_type: "beacon"/);
+  assert.match(app, /cta:\s*ctaFromUrl\(url\)/);
+  assert.match(app, /searchParams\.get\("utm_content"\)/);
   assert.equal(app.includes(GA_MEASUREMENT_ID), false);
 });

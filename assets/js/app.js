@@ -78,6 +78,12 @@
     return (path || "home") + "/" + section;
   }
 
+  // Dedicated cta param: GA truncates link_url before utm_content is always readable.
+  // Values match utm_content on the clicked URL (e.g. hero-add, hero-review).
+  function ctaFromUrl(url) {
+    return url.searchParams.get("utm_content") || "";
+  }
+
   document.addEventListener("click", function (event) {
     var target = event.target;
     var link = target && target.closest ? target.closest("a[href]") : null;
@@ -91,6 +97,7 @@
       product: product,
       link_location: linkLocation(link),
       link_url: link.href,
+      cta: ctaFromUrl(url),
       transport_type: "beacon"
     });
   });
