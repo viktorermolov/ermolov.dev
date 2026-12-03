@@ -664,8 +664,31 @@ def check_ga4_worker_source():
     assert 'workers/routes' not in workflow, 'CI must not create Worker routes'
 
 
+GA_DOMAIN_MARKERS = (
+    'googletagmanager.com',
+    'google-analytics.com',
+)
+
+
+def decoded_asset_text(text):
+    """Normalize built assets so case and HTML entities cannot hide a GA marker."""
+    return unescape(text).lower()
+
+
+def assert_no_ga_domains(label, text):
+    decoded = decoded_asset_text(text)
+    for marker in GA_DOMAIN_MARKERS:
+        assert marker not in decoded, f'{label}: built output must not reference {marker}'
+
+
+def assert_no_html_ga(label, text):
+    """HTML must not load or call GA, including cased or entity-encoded variants."""
+    assert_no_ga_domains(label, text)
+    assert 'gtag(' not in decoded_asset_text(text), f'{label}: built HTML must not call gtag'
+
+
 def check_google_analytics(root, alias_paths):
-    """Built HTML does not load GA4. The Worker source keeps the official snippet."""
+    """Built HTML and JS do not load GA4. The Worker source keeps the official snippet."""
     check_ga4_worker_source()
     pages = sorted(root.rglob('*.html'))
     assert pages, 'generated HTML'
@@ -683,13 +706,17 @@ def check_google_analytics(root, alias_paths):
     for path in pages:
         label = path.relative_to(root).as_posix()
         text = path.read_text()
-        assert 'googletagmanager.com' not in text, f'{label}: built HTML must not load gtag.js'
-        assert 'gtag(' not in text, f'{label}: built HTML must not call gtag'
+        assert_no_html_ga(label, text)
         if path.resolve() in alias_paths:
-            assert GA_MEASUREMENT_ID not in text and 'gtag(' not in text, (
+            decoded = decoded_asset_text(text)
+            assert GA_MEASUREMENT_ID.lower() not in decoded and 'gtag(' not in decoded, (
                 f'{label}: removed note alias is not a tracked page')
             continue
         assert CF_BEACON_SRC in text, f'{label}: Cloudflare Web Analytics beacon stays on the page'
+    scripts = sorted(root.rglob('*.js'))
+    for path in scripts:
+        label = path.relative_to(root).as_posix()
+        assert_no_ga_domains(label, path.read_text())
 
 
 def rss_links(page):
@@ -1933,15 +1960,83 @@ def check_store_query_join():
     print('PASS: store URL query joining')
 
 
-def expect_workspace_failure(root, label, needle):
-    """A broken Workspace MCP card or page must fail, and the message must name that break."""
+def expect_check_failure(root, label, needle):
+    """A mutated build must fail, and the message must name that break."""
     try:
         check(root)
     except AssertionError as error:
         message = str(error)
         assert needle in message, f'{label}: unexpected failure: {message}'
         return
-    raise AssertionError(f'{label}: checker accepted a broken Workspace MCP card or page')
+    raise AssertionError(f'{label}: checker accepted a broken build')
+
+
+def expect_workspace_failure(root, label, needle):
+    """A broken Workspace MCP card or page must fail, and the message must name that break."""
+    expect_check_failure(root, label, needle)
+
+
+def prove_ga_ban_variants(root):
+    """Case, entities, JS loaders and collect pixels must fail the GA ban."""
+    root = Path(root).resolve()
+    home = root / 'index.html'
+    original_home = home.read_text(encoding='utf-8')
+    scripts = sorted(root.rglob('*.js'))
+    assert scripts, 'built JS'
+    script = scripts[0]
+    original_script = script.read_text(encoding='utf-8')
+    head_close = '</head>'
+    assert head_close in original_home, 'index.html has a head'
+    cases = (
+        (
+            'cased googletagmanager host',
+            home,
+            original_home,
+            head_close,
+            '<script async src="https://www.GoogleTagManager.com/gtag/js?id=G-CV3FSD2MY4"></script></head>',
+            'index.html: built output must not reference googletagmanager.com',
+        ),
+        (
+            'entity-encoded googletagmanager host',
+            home,
+            original_home,
+            head_close,
+            '<script async src="https://www.googletagmanager&#46;com/gtag/js?id=G-CV3FSD2MY4"></script></head>',
+            'index.html: built output must not reference googletagmanager.com',
+        ),
+        (
+            'google-analytics collect pixel',
+            home,
+            original_home,
+            head_close,
+            ('<img src="https://www.google-analytics.com/g/collect?v=2&amp;tid=G-CV3FSD2MY4'
+             '&amp;en=page_view"></head>'),
+            'index.html: built output must not reference google-analytics.com',
+        ),
+        (
+            'js loader referencing googletagmanager',
+            script,
+            original_script,
+            '',
+            original_script + '\n"https://www.googletagmanager.com/gtag/js?id=G-CV3FSD2MY4";\n',
+            f'{script.relative_to(root).as_posix()}: built output must not reference googletagmanager.com',
+        ),
+    )
+    try:
+        for label, path, original, old, new, needle in cases:
+            if old:
+                assert original.count(old) == 1, f'{label}: expected one {old!r}'
+                path.write_text(original.replace(old, new, 1), encoding='utf-8')
+            else:
+                path.write_text(new, encoding='utf-8')
+            expect_check_failure(root, label, needle)
+            path.write_text(original, encoding='utf-8')
+            print(f'FAIL check_site: {label}')
+    finally:
+        home.write_text(original_home, encoding='utf-8')
+        script.write_text(original_script, encoding='utf-8')
+    check(root)
+    print('PASS: GA ban catches case, entities, JS loaders and collect pixels')
 
 
 def prove_workspace_copy_pinned(root):
@@ -2028,6 +2123,7 @@ def prove_workspace_copy_pinned(root):
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else 'public'
     check(root)
+    prove_ga_ban_variants(root)
     prove_workspace_copy_pinned(root)
     check_store_query_join()
 
