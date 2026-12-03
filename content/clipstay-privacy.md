@@ -143,6 +143,6 @@ This policy covers the Clipstay extension. Clipstay has no analytics, has no con
 
 ## Changes and contact
 
-Last updated: December 2, 2026. Changes to this policy will be posted on this page with a new "last updated" date.
+Changes to this policy will be posted on this page with a new "last updated" date.
 
 Questions: [viktor@ermolov.dev](mailto:viktor@ermolov.dev).

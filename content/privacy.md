@@ -9,8 +9,6 @@ schemaType: "WebPage"
 
 This policy covers the ermolov.dev website. The Clipstay and Pagestay extensions have their own policies: [Clipstay privacy policy](/clipstay/privacy/) and [Pagestay privacy policy](/pagestay/privacy/).
 
-Last updated: November 29, 2026.
-
 ## Who is responsible
 
 The controller is Viktor Ermolov, an individual based in the United States. Contact: [viktor@ermolov.dev](mailto:viktor@ermolov.dev).

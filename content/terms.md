@@ -9,8 +9,6 @@ schemaType: "WebPage"
 
 These terms apply when you buy Clipstay Pro, Pagestay Pro, the Clipstay + Pagestay bundle, or a $2 upgrade between them. Clipstay and Pagestay are Chrome extensions, and both work without Pro. Pro is an optional purchase that unlocks extra features.
 
-Last updated: November 30, 2026.
-
 ## Who sells Pro
 
 Pro is sold by Viktor Ermolov, an individual based in the United States. Contact: [viktor@ermolov.dev](mailto:viktor@ermolov.dev).
