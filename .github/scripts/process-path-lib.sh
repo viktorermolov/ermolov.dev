@@ -46,13 +46,27 @@ is_paid_flow_path() {
   return 1
 }
 
+# Workflows and gate/checker scripts never qualify as process-only, even if a
+# future allowlist accidentally includes .github/**.
+is_gate_or_workflow_path() {
+  local file="$1"
+  case "$file" in
+    .github/workflows/*|.github/scripts/*|.github/process-allowlist.txt|.github/paid-flow-paths.txt)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
 matches_process_allowlist() {
   local file="$1"
   local pat prefix
   for pat in "${PROCESS_PATTERNS[@]}"; do
     case "$pat" in
       *\*\*)
-        # e.g. docs/** or .github/**
+        # e.g. docs/** or .github/ISSUE_TEMPLATE/**
         prefix="${pat%/}"
         prefix="${prefix%\*\*}"
         prefix="${prefix%/}"
@@ -77,9 +91,8 @@ matches_process_allowlist() {
 }
 
 # True when every changed path is docs/process (allowlist). Product paid-flow
-# paths (content/layouts/…) never qualify, even when they match *.md. Gate files
-# under .github/ may also appear on the paid-flow list; they still count as
-# process paths because they match .github/**.
+# paths never qualify (including gate files listed as paid-flow). Workflows and
+# checker scripts never qualify.
 is_process_only_change() {
   local -n _changed=$1
   local file
@@ -87,10 +100,13 @@ is_process_only_change() {
     return 0
   fi
   for file in "${_changed[@]}"; do
-    if ! matches_process_allowlist "$file"; then
+    if is_gate_or_workflow_path "$file"; then
       return 1
     fi
-    if is_paid_flow_path "$file" && [[ "$file" != .github/* ]]; then
+    if is_paid_flow_path "$file"; then
+      return 1
+    fi
+    if ! matches_process_allowlist "$file"; then
       return 1
     fi
   done

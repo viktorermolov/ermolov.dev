@@ -30,4 +30,5 @@ materialize ".github/paid-flow-paths.txt" "$DEST_DIR/paid-flow-paths.txt"
 materialize ".github/scripts/process-path-lib.sh" "$DEST_DIR/scripts/process-path-lib.sh"
 materialize ".github/scripts/check-process-only.sh" "$DEST_DIR/scripts/check-process-only.sh"
 materialize ".github/scripts/check-release-branch.sh" "$DEST_DIR/scripts/check-release-branch.sh"
+materialize ".github/scripts/test-process-only.sh" "$DEST_DIR/scripts/test-process-only.sh"
 chmod +x "$DEST_DIR/scripts/"*.sh

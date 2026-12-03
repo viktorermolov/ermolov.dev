@@ -30,5 +30,6 @@ content/articles/pins-shortcuts-chrome.md
 .github/scripts/check-process-only.sh
 .github/scripts/process-path-lib.sh
 .github/scripts/materialize-gate.sh
+.github/scripts/test-process-only.sh
 .github/paid-flow-paths.txt
 .github/process-allowlist.txt

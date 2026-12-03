@@ -38,4 +38,8 @@ jobs:
           PROCESS_ALLOWLIST_FILE="$TMP/process-allowlist.txt" \
           PAID_FLOW_PATHS_FILE="$TMP/paid-flow-paths.txt" \
           PROCESS_PATH_LIB="$TMP/scripts/process-path-lib.sh" \
+            "$TMP/scripts/test-process-only.sh"
+          PROCESS_ALLOWLIST_FILE="$TMP/process-allowlist.txt" \
+          PAID_FLOW_PATHS_FILE="$TMP/paid-flow-paths.txt" \
+          PROCESS_PATH_LIB="$TMP/scripts/process-path-lib.sh" \
             "$TMP/scripts/check-release-branch.sh" "$BASE_SHA" "$HEAD_SHA" "$HEAD_REF"

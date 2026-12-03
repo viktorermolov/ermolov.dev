@@ -65,6 +65,7 @@ is_new_gate_introduction() {
     .github/scripts/check-process-only.sh|\
     .github/scripts/process-path-lib.sh|\
     .github/scripts/materialize-gate.sh|\
+    .github/scripts/test-process-only.sh|\
     .github/paid-flow-paths.txt|\
     .github/process-allowlist.txt)
       if git cat-file -e "${BASE_SHA}:${file}" 2>/dev/null; then
