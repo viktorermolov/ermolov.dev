@@ -523,6 +523,8 @@ def check_cws_links(root):
         'beacon',
         'link_location',
         'link_url',
+        'cta',
+        'utm_content',
         'article-cta',
         'article-product',
         'biellalamlbfmgljmpfppaebblmmhokn',
