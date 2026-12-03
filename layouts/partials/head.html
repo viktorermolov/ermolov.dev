@@ -115,6 +115,10 @@
       {{- end -}}
     {{- end -}}
   {{- end -}}
+  {{- $appLanguage := "en-US" -}}
+  {{- with .Params.appLanguages -}}
+    {{- $appLanguage = . -}}
+  {{- end -}}
   {{- $app := dict
     "@type" "SoftwareApplication"
     "@id" $appID
@@ -127,7 +131,7 @@
     "image" (absURL .Params.icon)
     "screenshot" $shots
     "featureList" .Params.features
-    "inLanguage" "en-US"
+    "inLanguage" $appLanguage
     "author" (dict "@id" $personID)
     "publisher" (dict "@id" $personID)
   -}}

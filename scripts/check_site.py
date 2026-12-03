@@ -1725,7 +1725,21 @@ def check(root):
             assert app.get('screenshot') and app.get('featureList') and app.get('image'), f'{url}: screenshots, features and icon'
             assert app.get('author', {}).get('@id') == nodes['Person'].get('@id'), f'{url}: author is the site owner'
             assert page_nodes['WebPage'].get('mainEntity', {}).get('@id') == app.get('@id'), f'{url}: page describes the application'
+            assert page_nodes['WebPage'].get('inLanguage') == 'en-US', f'{url}: product WebPage language stays en-US'
             assert page_metadata.get('og:type') == 'website', f'{url}: Open Graph website type'
+            path = urlsplit(url).path
+            if path in ('/clipstay/', '/pagestay/'):
+                assert app.get('inLanguage') == ['en', 'ja', 'zh-CN'], f'{url}: SoftwareApplication lists extension UI languages'
+                languages_line = "Interface in English, Japanese and Simplified Chinese (follows Chrome's language)"
+                assert languages_line in app.get('featureList', []), f'{url}: featureList includes languages'
+                assert languages_line in page_text, f'{url}: feature list shows languages'
+            if path == '/clipstay/':
+                named_pins = (
+                    'Name your pins (up to 60 characters); names are searchable and included in JSON and CSV exports'
+                )
+                assert named_pins in app.get('featureList', []), f'{url}: featureList includes named pins'
+                assert named_pins in page_text, f'{url}: feature list shows named pins'
+                assert '30-day refund, no questions asked' in page_text, f'{url}: Pro block includes refund terms'
             assert urlsplit(url).path + 'privacy/' in {urlsplit(urljoin(url, link)).path for link in links}, f'{url}: links to its privacy policy'
             assert 'mailto:viktor@ermolov.dev' in page_text, f'{url}: support email'
             assert PROJECT_SECTIONS <= page_obj.ids, f'{url}: product page sections {PROJECT_SECTIONS - page_obj.ids}'
