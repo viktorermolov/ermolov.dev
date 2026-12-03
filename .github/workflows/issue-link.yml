@@ -13,18 +13,47 @@ jobs:
   issue-link:
     runs-on: ubuntu-latest
     steps:
-      - name: Require an existing issue link in the PR body
-        uses: actions/github-script@v7
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Skip issue link for scoped process PRs
+        id: process
+        shell: bash
         env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          if git cat-file -e "${BASE_SHA}:.github/scripts/materialize-gate.sh" 2>/dev/null; then
+            git show "${BASE_SHA}:.github/scripts/materialize-gate.sh" >"$TMP/materialize-gate.sh"
+            echo "Using .github/scripts/materialize-gate.sh from base ${BASE_SHA}"
+          else
+            cp .github/scripts/materialize-gate.sh "$TMP/materialize-gate.sh"
+            echo "Base lacks .github/scripts/materialize-gate.sh; bootstrapping from the pull request copy"
+          fi
+          chmod +x "$TMP/materialize-gate.sh"
+          DEST_DIR="$TMP" bash "$TMP/materialize-gate.sh"
+          set +e
+          PROCESS_ALLOWLIST_FILE="$TMP/process-allowlist.txt" \
+          PAID_FLOW_PATHS_FILE="$TMP/paid-flow-paths.txt" \
+          PROCESS_PATH_LIB="$TMP/scripts/process-path-lib.sh" \
+            "$TMP/scripts/check-process-only.sh"
+          status=$?
+          set -e
+          if [[ "$status" -eq 0 ]]; then
+            echo "skip=true" >>"$GITHUB_OUTPUT"
+          elif [[ "$status" -eq 1 ]]; then
+            echo "skip=false" >>"$GITHUB_OUTPUT"
+          else
+            exit "$status"
+          fi
+      - name: Require an existing issue link in the PR body
+        if: steps.process.outputs.skip != 'true'
+        uses: actions/github-script@v7
         with:
           script: |
-            const title = process.env.PR_TITLE || "";
-            if (title.startsWith("process: ")) {
-              core.info("PR title starts with process:; skipping the issue-link check.");
-              return;
-            }
-
             const pr = context.payload.pull_request;
             const author = pr.user && pr.user.login;
             const labels = (pr.labels || []).map((label) => label.name);
@@ -94,7 +123,7 @@ jobs:
               "",
               "Add a line such as `Closes #123`, `Fixes #123`, or `Resolves #123`, using an issue number that already exists in this repository (not a pull request). Forms such as Closed, Fixed, and Resolved are also accepted, and you may write `Closes owner/repo#123` when owner/repo is this repository.",
               "",
-              "Process and rule pull requests whose title starts with `process: ` skip this check and must not close an issue.",
+              "Process and rule pull requests whose title starts with `process: ` may skip this check only when every changed file is a docs/process path (see `.github/process-allowlist.txt`) and none is a product/paid-flow path.",
               "Dependabot pull requests may skip this check by adding the `no-issue` label (only when the author is dependabot[bot]).",
             ];
             if (!body.trim()) {

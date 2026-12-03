@@ -25,5 +25,10 @@ content/articles/chrome-side-panel-notes.md
 content/articles/notes-on-a-website-chrome.md
 content/articles/pins-shortcuts-chrome.md
 .github/workflows/release-branch.yml
+.github/workflows/issue-link.yml
 .github/scripts/check-release-branch.sh
+.github/scripts/check-process-only.sh
+.github/scripts/process-path-lib.sh
+.github/scripts/materialize-gate.sh
 .github/paid-flow-paths.txt
+.github/process-allowlist.txt

@@ -22,22 +22,20 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.head_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
           set -euo pipefail
           TMP="$(mktemp -d)"
-          # Run the checker and path list from the base tree so the PR cannot
-          # rewrite them to bypass the gate. Bootstrap from the workspace only
-          # when those files are not on the base yet (first introduction).
-          if git cat-file -e "${BASE_SHA}:.github/scripts/check-release-branch.sh" 2>/dev/null \
-            && git cat-file -e "${BASE_SHA}:.github/paid-flow-paths.txt" 2>/dev/null; then
-            git show "${BASE_SHA}:.github/scripts/check-release-branch.sh" >"$TMP/check-release-branch.sh"
-            git show "${BASE_SHA}:.github/paid-flow-paths.txt" >"$TMP/paid-flow-paths.txt"
-            echo "Using checker and path list from base ${BASE_SHA}"
+          if git cat-file -e "${BASE_SHA}:.github/scripts/materialize-gate.sh" 2>/dev/null; then
+            git show "${BASE_SHA}:.github/scripts/materialize-gate.sh" >"$TMP/materialize-gate.sh"
+            echo "Using .github/scripts/materialize-gate.sh from base ${BASE_SHA}"
           else
-            cp .github/scripts/check-release-branch.sh "$TMP/check-release-branch.sh"
-            cp .github/paid-flow-paths.txt "$TMP/paid-flow-paths.txt"
-            echo "Base lacks gate files; bootstrapping checker and path list from the workspace"
+            cp .github/scripts/materialize-gate.sh "$TMP/materialize-gate.sh"
+            echo "Base lacks .github/scripts/materialize-gate.sh; bootstrapping from the pull request copy"
           fi
-          chmod +x "$TMP/check-release-branch.sh"
+          chmod +x "$TMP/materialize-gate.sh"
+          DEST_DIR="$TMP" bash "$TMP/materialize-gate.sh"
+          PROCESS_ALLOWLIST_FILE="$TMP/process-allowlist.txt" \
           PAID_FLOW_PATHS_FILE="$TMP/paid-flow-paths.txt" \
-            "$TMP/check-release-branch.sh" "$BASE_SHA" "$HEAD_SHA" "$HEAD_REF"
+          PROCESS_PATH_LIB="$TMP/scripts/process-path-lib.sh" \
+            "$TMP/scripts/check-release-branch.sh" "$BASE_SHA" "$HEAD_SHA" "$HEAD_REF"

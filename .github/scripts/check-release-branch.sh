@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
 # Fail when a PR into master changes paid-flow paths from a non-release/* head.
-# Intended inputs (env or argv): BASE_SHA, HEAD_SHA, HEAD_REF.
-# PAID_FLOW_PATHS_FILE may point at a path list materialized from the base tree.
+# Intended inputs (env or argv): BASE_SHA, HEAD_SHA, HEAD_REF, PR_TITLE.
+# PAID_FLOW_PATHS_FILE / PROCESS_ALLOWLIST_FILE may point at files from the base tree.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PATHS_FILE="${PAID_FLOW_PATHS_FILE:-$ROOT/.github/paid-flow-paths.txt}"
+PROCESS_ALLOWLIST_FILE="${PROCESS_ALLOWLIST_FILE:-$ROOT/.github/process-allowlist.txt}"
+# shellcheck source=/dev/null
+source "${PROCESS_PATH_LIB:-$SCRIPT_DIR/process-path-lib.sh}"
 
 if [[ $# -ge 3 ]]; then
   BASE_SHA="$1"
@@ -16,26 +20,16 @@ else
   HEAD_SHA="${HEAD_SHA:-}"
   HEAD_REF="${HEAD_REF:-}"
 fi
+PR_TITLE="${PR_TITLE:-}"
 
 if [[ -z "$BASE_SHA" || -z "$HEAD_SHA" || -z "$HEAD_REF" ]]; then
   echo "usage: BASE_SHA HEAD_SHA HEAD_REF required (argv or env)" >&2
   exit 2
 fi
 
-if [[ ! -f "$PATHS_FILE" ]]; then
-  echo "Paid-flow path list not found: $PATHS_FILE" >&2
-  exit 2
-fi
-
-mapfile -t PAID_PATHS < <(
-  sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e 's/^[[:space:]]*//' "$PATHS_FILE" \
-    | grep -v '^$' || true
-)
-
-if [[ ${#PAID_PATHS[@]} -eq 0 ]]; then
-  echo "Paid-flow path list is empty: $PATHS_FILE" >&2
-  exit 2
-fi
+PAID_FLOW_PATHS_FILE="$PATHS_FILE"
+load_paid_flow_paths
+load_process_allowlist
 
 # release/<version> heads are allowed to change paid-flow paths.
 if [[ "$HEAD_REF" == release/* ]]; then
@@ -52,24 +46,27 @@ if [[ ${#CHANGED[@]} -eq 0 ]]; then
   exit 0
 fi
 
-is_paid_flow_path() {
-  local file="$1"
-  local paid
-  for paid in "${PAID_PATHS[@]}"; do
-    if [[ "$file" == "$paid" || "$file" == "$paid"/* ]]; then
-      return 0
-    fi
-  done
-  return 1
-}
+# Scoped process: exemption — only when every changed file is docs/process and
+# none is a paid-flow/product path.
+if [[ "$PR_TITLE" == process:\ * ]] && is_process_only_change CHANGED; then
+  echo "process: title with docs/process-only changes; release-branch gate skipped."
+  exit 0
+fi
 
 # Gate files did not exist on master before this check landed; allow their first
 # addition so the introducing PR can merge. After that, base has them and edits
-# require release/*.
+# require release/* (unless a scoped process: exemption applies above).
 is_new_gate_introduction() {
   local file="$1"
   case "$file" in
-    .github/workflows/release-branch.yml|.github/scripts/check-release-branch.sh|.github/paid-flow-paths.txt)
+    .github/workflows/release-branch.yml|\
+    .github/workflows/issue-link.yml|\
+    .github/scripts/check-release-branch.sh|\
+    .github/scripts/check-process-only.sh|\
+    .github/scripts/process-path-lib.sh|\
+    .github/scripts/materialize-gate.sh|\
+    .github/paid-flow-paths.txt|\
+    .github/process-allowlist.txt)
       if git cat-file -e "${BASE_SHA}:${file}" 2>/dev/null; then
         return 1
       fi

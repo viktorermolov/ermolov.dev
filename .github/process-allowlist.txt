@@ -1,0 +1,6 @@
+# Docs/process paths. One pattern per line.
+# A process: title exemption applies only when every changed file matches
+# one of these patterns and none is a paid-flow/product path.
+*.md
+docs/**
+.github/**

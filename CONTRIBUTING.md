@@ -8,7 +8,7 @@ Every issue gets exactly two labels: one type (`bug`, `enhancement`, `documentat
 
 Use the issue forms when they apply. A documentation issue must include a `file:line` reference (for example `README.md:12`).
 
-Every pull request must include `Closes #N` (or `Fixes #N` / `Resolves #N`) in its description, except process and rule PRs whose title starts with `process: `. Those carry no issue. A pull request without an issue is not accepted unless it is a `process: ` PR. Open the issue first when one is required, then the pull request.
+Every pull request must include `Closes #N` (or `Fixes #N` / `Resolves #N`) in its description, except process and rule PRs whose title starts with `process: ` and whose diff is only docs/process paths (see `.github/process-allowlist.txt`: `*.md`, `docs/**`, `.github/**`) with no product/paid-flow paths. Those carry no issue. A pull request that changes a product/paid-flow path still needs `Closes #N` and the release-branch rule, even with a `process: ` title. Open the issue first when one is required, then the pull request.
 
 ### When work is taken
 
@@ -55,5 +55,10 @@ Paid-flow paths (also listed in `.github/paid-flow-paths.txt`) are product chang
 - `content/articles/notes-on-a-website-chrome.md`
 - `content/articles/pins-shortcuts-chrome.md`
 - `.github/workflows/release-branch.yml`
+- `.github/workflows/issue-link.yml`
 - `.github/scripts/check-release-branch.sh`
+- `.github/scripts/check-process-only.sh`
+- `.github/scripts/process-path-lib.sh`
+- `.github/scripts/materialize-gate.sh`
 - `.github/paid-flow-paths.txt`
+- `.github/process-allowlist.txt`
