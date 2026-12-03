@@ -8,7 +8,7 @@
   <section class="product-hero" aria-labelledby="product-title">
     <div class="wrap product-hero__grid">
       <div class="product-hero__copy">
-        <p class="product-hero__brand"><img src="{{ .Params.icon }}" alt="" width="44" height="44"><span>{{ .Params.name }}</span></p>
+        <p class="product-hero__brand"><img src="{{ partial "img-url.html" .Params.icon }}" alt="" width="44" height="44"><span>{{ .Params.name }}</span></p>
         <h1 id="product-title" class="hero__title">{{ .Params.headline }}</h1>
         <p class="hero__lede">{{ .Params.lede }}</p>
         <div class="button-row">

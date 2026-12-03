@@ -1,0 +1,38 @@
+{{- /* Based on Hugo 0.166.0 embedded render-image.html; versions static/img paths. */ -}}
+{{- $u := urls.Parse .Destination -}}
+{{- $src := $u.String -}}
+{{- if not $u.IsAbs -}}
+	{{- $path := strings.TrimPrefix "./" $u.Path -}}
+	{{- $resource := or (.PageInner.Resources.Get $path) (resources.Get $path) -}}
+	{{- if $resource -}}
+		{{- $src = $resource.RelPermalink -}}
+		{{- with $u.RawQuery -}}
+			{{- $src = printf "%s?%s" $src . -}}
+		{{- end -}}
+		{{- with $u.Fragment -}}
+			{{- $src = printf "%s#%s" $src . -}}
+		{{- end -}}
+	{{- else -}}
+		{{- if or (strings.HasPrefix $path "img/") (strings.HasPrefix $path "/img/") -}}
+			{{- $src = partial "img-url.html" $path -}}
+			{{- with $u.Fragment -}}
+				{{- $src = printf "%s#%s" $src . -}}
+			{{- end -}}
+		{{- end -}}
+	{{- end -}}
+{{- else -}}
+	{{- if strings.HasPrefix $u.Path "/img/" -}}
+		{{- $src = partial "img-url.html" $u.Path -}}
+		{{- with $u.Fragment -}}
+			{{- $src = printf "%s#%s" $src . -}}
+		{{- end -}}
+	{{- end -}}
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}"
+	{{- with .Title }} title="{{ . }}" {{- end -}}
+	{{- range $k, $v := .Attributes -}}
+		{{- if $v -}}
+		{{- printf " %s=%q" $k ($v | transform.HTMLEscape) | safeHTMLAttr -}}
+		{{- end -}}
+	{{- end -}}>
+{{- /**/ -}}

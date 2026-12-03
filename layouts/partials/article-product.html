@@ -14,7 +14,7 @@
   {{- if not $product -}}
     {{- errorf "%s: unknown product %q" $article.File.Path $slug -}}
   {{- end -}}
-  {{- $icon := $product.Params.icon | default (printf "/img/%s/icon-128.png" $slug) -}}
+  {{- $icon := partial "img-url.html" ($product.Params.icon | default (printf "/img/%s/icon-128.png" $slug)) -}}
   <div class="article-product__item">
     <p class="article-product__brand"><img src="{{ $icon }}" alt="" width="40" height="40"><span>{{ with $product.Params.name }}{{ . }}{{ else }}{{ errorf "%s: name is required" $product.File.Path }}{{ end }}</span></p>
     <p class="article-product__tagline">{{ with $product.Params.tagline }}{{ . }}{{ else }}{{ errorf "%s: tagline is required" $product.File.Path }}{{ end }}</p>

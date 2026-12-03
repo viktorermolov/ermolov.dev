@@ -4,7 +4,7 @@
   <section class="product-hero product-hero--source" aria-labelledby="product-title">
     <div class="wrap product-hero__grid">
       <div class="product-hero__copy">
-        <p class="product-hero__brand"><img src="{{ .Params.icon }}" alt="" width="44" height="44"><span>{{ .Params.name }}</span></p>
+        <p class="product-hero__brand"><img src="{{ partial "img-url.html" .Params.icon }}" alt="" width="44" height="44"><span>{{ .Params.name }}</span></p>
         <h1 id="product-title" class="hero__title">{{ with .Params.tagline }}{{ . }}{{ else }}{{ errorf "%s: tagline is required" $.File.Path }}{{ end }}</h1>
         <p class="hero__lede">{{ with .Params.lede }}{{ . }}{{ else }}{{ errorf "%s: lede is required" $.File.Path }}{{ end }}</p>
         <div class="button-row">
@@ -22,7 +22,7 @@
         "sizes" "(max-width: 960px) calc(100vw - 40px), min(560px, 48vw)"
       ) }}
       {{- else -}}
-      <img class="product-hero__shot" src="{{ . }}" alt="{{ $.Params.cardImageAlt }}" width="1280" height="800">
+      <img class="product-hero__shot" src="{{ partial "img-url.html" . }}" alt="{{ $.Params.cardImageAlt }}" width="1280" height="800">
       {{- end -}}
       {{- end }}
     </div>
