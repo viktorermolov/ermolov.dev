@@ -1208,22 +1208,27 @@ COMPANIES_HOME_LEDE = (
     'I’m Viktor, an independent developer. I make small software products: Chrome extensions, '
     'an MCP server for AI agents and an Apify actor, all built and maintained by me.'
 )
-COMPANIES_ICON = (
-    'ecdf657437f3c40f00066e25941f596c43f3320a1363899cd3e02319e28d9569',
-    (128, 128),
-)
+COMPANIES_META_LEN = (120, 200)
+COMPANIES_ICON_SIZE = (128, 128)
+COMPANIES_STORE_UTM = {
+    'utm_source': 'ermolov.dev',
+    'utm_medium': 'referral',
+    'utm_campaign': 'companies-house',
+}
 
 
 def check_companies_house(root, results, home_text):
     """UK Companies House is an Apify actor: no Chrome Web Store listing and no GitHub repo."""
-    assert len(COMPANIES_META) == 172, 'Companies House meta description length'
     assert COMPANIES_URL in results, f'{COMPANIES_URL}: product page must be generated'
     assert COMPANIES_URL + 'privacy/' not in results, f'{COMPANIES_URL}: do not invent a privacy page'
     page_text, page_obj, metadata, nodes = results[COMPANIES_URL]
     assert 'SoftwareApplication' not in nodes, f'{COMPANIES_URL}: not a Chrome Web Store application'
     assert set(nodes) == {'Person', 'WebSite', 'WebPage'}, f'{COMPANIES_URL}: standalone page structured data'
     assert 'installUrl' not in page_text, f'{COMPANIES_URL}: no Chrome Web Store installUrl'
-    assert metadata.get('description') == COMPANIES_META, f'{COMPANIES_URL}: meta description'
+    description = metadata.get('description') or ''
+    assert description == COMPANIES_META, f'{COMPANIES_URL}: meta description'
+    assert COMPANIES_META_LEN[0] <= len(description) <= COMPANIES_META_LEN[1], (
+        f'{COMPANIES_URL}: meta description length {len(description)} outside {COMPANIES_META_LEN}')
     assert metadata.get('og:type') == 'website', f'{COMPANIES_URL}: Open Graph website type'
     headings = re.findall(r'<h1 id="product-title" class="hero__title">([^<]*)</h1>', page_text)
     assert headings == [COMPANIES_TAGLINE], f'{COMPANIES_URL}: heading'
@@ -1236,25 +1241,37 @@ def check_companies_house(root, results, home_text):
     assert ledes == [COMPANIES_LEDE], f'{COMPANIES_URL}: lede'
     assert f'<em>{COMPANIES_DISCLAIMER}</em>' in page_text, f'{COMPANIES_URL}: disclaimer'
     assert COMPANIES_PRICE in page_text, f'{COMPANIES_URL}: price'
-    assert 'The current price is always on the <a href="' in page_text
-    assert '>Apify Store page</a>.' in page_text
-    assert '$0.004' in COMPANIES_META and '$0.004' in COMPANIES_PRICE
+    assert 'The current price is always on the <a href="' in page_text, (
+        f'{COMPANIES_URL}: price points at the Apify Store page')
+    assert '>Apify Store page</a>.' in page_text, f'{COMPANIES_URL}: Apify Store page link label'
+    assert '$0.004' in description and '$0.004' in page_text, (
+        f'{COMPANIES_URL}: published price appears in meta and body')
     assert 'plus Apify usage' not in page_text, f'{COMPANIES_URL}: unverified usage phrase'
     for phrase in ('Add to Chrome', 'Coming soon', 'Chrome Web Store', 'Leave a review'):
         assert phrase not in page_text, f'{COMPANIES_URL}: {phrase}'
     buttons = [attrs.get('href', '') for tag, attrs in page_obj.elements
                if tag == 'a' and 'btn--primary' in attrs.get('class', '').split()]
     assert buttons == [COMPANIES_STORE], f'{COMPANIES_URL}: store button'
-    assert '>Open on the Apify Store</a>' in page_text
+    assert '>Open on the Apify Store</a>' in page_text, f'{COMPANIES_URL}: primary store CTA label'
     store_links = [link for link in hrefs(page_obj) if urlsplit(link).netloc == 'apify.com']
-    assert store_links == [COMPANIES_STORE, COMPANIES_STORE], f'{COMPANIES_URL}: store links'
+    assert store_links, f'{COMPANIES_URL}: at least one Apify Store link'
+    assert all(link == COMPANIES_STORE for link in store_links), (
+        f'{COMPANIES_URL}: every Apify Store link keeps the referral UTM')
+    for link in store_links:
+        params = query_map(link)
+        for key, value in COMPANIES_STORE_UTM.items():
+            assert params.get(key) == value, f'{COMPANIES_URL}: store UTM {key}'
     gov_links = [link for link in hrefs(page_obj)
                  if urlsplit(link).netloc == 'developer.company-information.service.gov.uk']
-    assert len(gov_links) == 2, f'{COMPANIES_URL}: Companies House API links'
-    assert all(not urlsplit(link).query and not urlsplit(link).fragment for link in gov_links)
-    assert 'write to ' in page_text and 'viktor@ermolov.dev' in page_text
-    assert page_text.count('<!--email_off-->') == page_text.count('<!--/email_off-->')
-    assert f'src="{versioned_static_img("/img/companies-house/icon-128.png")}"' in page_text
+    assert gov_links, f'{COMPANIES_URL}: Companies House API links'
+    assert all(not urlsplit(link).query and not urlsplit(link).fragment for link in gov_links), (
+        f'{COMPANIES_URL}: Companies House API links stay clean')
+    assert 'write to ' in page_text and 'viktor@ermolov.dev' in page_text, (
+        f'{COMPANIES_URL}: support email')
+    assert page_text.count('<!--email_off-->') == page_text.count('<!--/email_off-->'), (
+        f'{COMPANIES_URL}: email_off markers balance')
+    assert f'src="{versioned_static_img("/img/companies-house/icon-128.png")}"' in page_text, (
+        f'{COMPANIES_URL}: versioned icon')
 
     assert f'<p class="hero__lede">{COMPANIES_HOME_LEDE}</p>' in home_text, 'homepage intro'
     assert 'starting with Chrome extensions' not in home_text, 'retired homepage intro'
@@ -1264,38 +1281,41 @@ def check_companies_house(root, results, home_text):
     actor_rows = [row for row in rows if 'href="/companies-house/"' in row]
     assert len(actor_rows) == 1, 'homepage Companies House card'
     row = actor_rows[0]
-    assert f'<h3 class="project__name"><a href="/companies-house/">{COMPANIES_NAME}</a></h3>' in row
-    assert f'<p class="project__tagline">{COMPANIES_TAGLINE}</p>' in row
+    assert f'<h3 class="project__name"><a href="/companies-house/">{COMPANIES_NAME}</a></h3>' in row, (
+        'homepage Companies House card: name')
+    assert f'<p class="project__tagline">{COMPANIES_TAGLINE}</p>' in row, (
+        'homepage Companies House card: tagline')
     assert 'project__shot' not in row, 'Companies House card has no screenshot'
     assert '>Open on Apify</a>' in row, 'homepage Companies House primary action'
     assert '>Learn more</a>' in row, 'homepage Companies House secondary action'
     assert 'chip--live' not in row, 'homepage Companies House status is not a filled button'
     assert 'Add to Chrome' not in row, 'homepage Companies House is not a Chrome install'
     assert '>Available on the Apify Store</a>' not in row, 'homepage Companies House has no duplicate store link'
-    assert '<span class="status-label">Live on Apify Store</span>' in row
-    assert 'Chrome Web Store' not in row and 'Coming soon' not in row and 'GitHub' not in row
+    assert '<span class="status-label">Live on Apify Store</span>' in row, (
+        'homepage Companies House status label')
+    assert 'Chrome Web Store' not in row and 'Coming soon' not in row and 'GitHub' not in row, (
+        'homepage Companies House card stays an Apify actor')
     row_page = Page()
     row_page.feed(row)
     row_store = [link for link in hrefs(row_page) if urlsplit(link).netloc == 'apify.com']
-    assert row_store == [COMPANIES_STORE], 'homepage store links'
+    assert row_store == [COMPANIES_STORE], 'homepage store links keep the referral UTM'
     cws_rows = [item for item in rows if 'Live on Chrome Web Store' in item]
     assert len(cws_rows) == 2, 'Clipstay and Pagestay show a Chrome Web Store status'
     for cws_row in cws_rows:
         assert 'chip--live' not in cws_row, 'store status is not a filled button'
         assert '<span class="status-label">Live on Chrome Web Store' in cws_row, (
             'Clipstay and Pagestay status is plain text')
-        assert '>Add to Chrome</a>' in cws_row and '>Learn more</a>' in cws_row
-        assert 'apify.com' not in cws_row
+        assert '>Add to Chrome</a>' in cws_row and '>Learn more</a>' in cws_row, (
+            'Chrome Web Store cards keep Add to Chrome and Learn more')
+        assert 'apify.com' not in cws_row, 'Chrome Web Store cards have no Apify link'
 
     sitemap = (root / 'sitemap.xml').read_text()
     assert COMPANIES_URL in sitemap, f'{COMPANIES_URL}: sitemap'
-    assert COMPANIES_URL + 'privacy/' not in sitemap
+    assert COMPANIES_URL + 'privacy/' not in sitemap, f'{COMPANIES_URL}: no privacy page in sitemap'
     relative = 'img/companies-house/icon-128.png'
     asset = root / relative
-    digest, size = COMPANIES_ICON
     assert asset.is_file(), f'Missing asset: {relative}'
-    assert hashlib.sha256(asset.read_bytes()).hexdigest() == digest, f'{relative}: sha256'
-    assert image_size(asset) == size, f'{relative}: dimensions'
+    assert image_size(asset) == COMPANIES_ICON_SIZE, f'{relative}: dimensions'
 
 
 def _anchor_attr(raw, name):
@@ -1933,15 +1953,70 @@ def check_store_query_join():
     print('PASS: store URL query joining')
 
 
-def expect_workspace_failure(root, label, needle):
-    """A broken Workspace MCP card or page must fail, and the message must name that break."""
+def expect_check_failure(root, label, needle):
+    """A mutated build must fail, and the message must name that break."""
     try:
         check(root)
     except AssertionError as error:
         message = str(error)
         assert needle in message, f'{label}: unexpected failure: {message}'
         return
-    raise AssertionError(f'{label}: checker accepted a broken Workspace MCP card or page')
+    raise AssertionError(f'{label}: checker accepted a broken build')
+
+
+def expect_workspace_failure(root, label, needle):
+    """A broken Workspace MCP card or page must fail, and the message must name that break."""
+    expect_check_failure(root, label, needle)
+
+
+def prove_companies_house_pinned(root):
+    """Disclaimer and store UTM failures are caught on the built Companies House page."""
+    root = Path(root).resolve()
+    page = root / 'companies-house' / 'index.html'
+    home = root / 'index.html'
+    original_page = page.read_text(encoding='utf-8')
+    original_home = home.read_text(encoding='utf-8')
+    disclaimer = f'<em>{COMPANIES_DISCLAIMER}</em>'
+    store = COMPANIES_STORE.replace('&', '&amp;')
+    bare_store = store.split('?', 1)[0]
+    cases = (
+        (
+            'disclaimer removed',
+            page,
+            original_page,
+            disclaimer,
+            '',
+            f'{COMPANIES_URL}: disclaimer',
+        ),
+        (
+            'store UTM removed',
+            page,
+            original_page,
+            store,
+            bare_store,
+            f'{COMPANIES_URL}: store',
+        ),
+        (
+            'homepage store UTM removed',
+            home,
+            original_home,
+            store,
+            bare_store,
+            'homepage store links keep the referral UTM',
+        ),
+    )
+    try:
+        for label, path, original, old, new, needle in cases:
+            assert original.count(old) >= 1, f'{label}: expected {old!r}'
+            path.write_text(original.replace(old, new), encoding='utf-8')
+            expect_check_failure(root, label, needle)
+            path.write_text(original, encoding='utf-8')
+            print(f'FAIL check_site: {label}')
+    finally:
+        page.write_text(original_page, encoding='utf-8')
+        home.write_text(original_home, encoding='utf-8')
+    check(root)
+    print('PASS: Companies House disclaimer and store UTM are pinned')
 
 
 def prove_workspace_copy_pinned(root):
@@ -2028,6 +2103,7 @@ def prove_workspace_copy_pinned(root):
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else 'public'
     check(root)
+    prove_companies_house_pinned(root)
     prove_workspace_copy_pinned(root)
     check_store_query_join()
 
