@@ -52,6 +52,7 @@ matches_process_allowlist() {
   for pat in "${PROCESS_PATTERNS[@]}"; do
     case "$pat" in
       *\*\*)
+        # e.g. docs/** or .github/**
         prefix="${pat%/}"
         prefix="${prefix%\*\*}"
         prefix="${prefix%/}"
@@ -59,7 +60,7 @@ matches_process_allowlist() {
           return 0
         fi
         ;;
-      \*)
+      \**)
         # e.g. *.md — any path whose final component matches the glob
         if [[ "${file##*/}" == $pat ]]; then
           return 0

@@ -6,7 +6,10 @@ set -euo pipefail
 
 BASE_SHA="${BASE_SHA:?BASE_SHA is required}"
 DEST_DIR="${DEST_DIR:?DEST_DIR is required}"
-ROOT="${WORKSPACE_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+# Prefer an explicit workspace, then the Actions workspace, then the git root.
+# Do not derive the root from this script's location: the script may have been
+# copied into a temp dir after materializing from base.
+ROOT="${WORKSPACE_ROOT:-${GITHUB_WORKSPACE:-$(git rev-parse --show-toplevel)}}"
 
 mkdir -p "$DEST_DIR/scripts"
 
