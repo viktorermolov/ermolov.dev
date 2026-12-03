@@ -15,7 +15,7 @@ import {
   signalsFromRequest,
   stripOfficialGa,
 } from "../src/decision.js";
-import { appendGaSnippet, handleRequest } from "../src/index.js";
+import { appendGaSnippet, handleRequest, headersForRewritten } from "../src/index.js";
 
 const NAMED_BLOCKED = (
   "AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE " +
@@ -27,15 +27,18 @@ const TERRITORY_BLOCKED = ["GF", "GP", "MQ", "RE", "YT", "MF", "AX", "GI", "JE",
 
 const PAGE = "<!doctype html><html><head><title>Home</title><meta charset=\"utf-8\"></head><body><p>Clipstay</p></body></html>";
 
-function htmlResponse(body, contentType = "text/html; charset=utf-8") {
+function htmlResponse(body, contentType = "text/html; charset=utf-8", extraHeaders = {}) {
   const headers = new Headers();
   if (contentType != null) headers.set("content-type", contentType);
+  for (const [name, value] of Object.entries(extraHeaders)) {
+    headers.set(name, value);
+  }
   return {
     status: 200,
     headers,
     body,
     clone() {
-      return htmlResponse(body, contentType);
+      return htmlResponse(body, contentType, extraHeaders);
     },
   };
 }
@@ -267,17 +270,60 @@ test("HTML injection appends the official snippet once inside head", () => {
   assert.equal(insertBeforeHeadClose("", GA_SNIPPET), "");
 });
 
+async function responseBody(result) {
+  return typeof result.text === "function" ? result.text() : result.body;
+}
+
 test("a US HTML response receives the snippet inside head and keeps the body", async () => {
   const log = freshLog();
   const origin = htmlResponse(PAGE);
   const result = await run(makeRequest({ country: "US" }), origin, recordingRewriter(log));
   assert.notEqual(result, origin);
-  assert.equal(result.body.includes(GA_SNIPPET), true);
-  assert.ok(result.body.indexOf(GA_SNIPPET) < result.body.toLowerCase().indexOf("</head>"));
-  assert.ok(result.body.endsWith("<body><p>Clipstay</p></body></html>"));
+  const body = await responseBody(result);
+  assert.equal(body.includes(GA_SNIPPET), true);
+  assert.ok(body.indexOf(GA_SNIPPET) < body.toLowerCase().indexOf("</head>"));
+  assert.ok(body.endsWith("<body><p>Clipstay</p></body></html>"));
   assert.deepEqual(log.selectors, ["head"]);
   assert.deepEqual(log.appends, [{ value: GA_SNIPPET, options: { html: true } }]);
-  assert.equal((result.body.match(/gtag\(\s*'config'/g) || []).length, 1);
+  assert.equal((body.match(/gtag\(\s*'config'/g) || []).length, 1);
+});
+
+test("rewritten HTML drops the origin ETag and is not shared-cacheable", async () => {
+  const published = productionGaBlock();
+  const shell = "<!doctype html><html><head><script>var keep = 1;</script></head><body><p>Clipstay</p></body></html>";
+  const cached = {
+    "etag": "\"strong-etag\"",
+    "cache-control": "public, s-maxage=86400",
+    "vary": "Accept-Encoding",
+  };
+  const withSnippet = htmlResponse(insertBeforeHeadClose(shell, published), "text/html; charset=utf-8", cached);
+  const withoutSnippet = htmlResponse(shell, "text/html; charset=utf-8", cached);
+
+  const stripped = await run(makeRequest({ country: "DE" }), withSnippet);
+  assert.notEqual(stripped, withSnippet);
+  assert.equal(stripped.headers.get("etag"), null);
+  assert.equal(stripped.headers.get("cache-control"), "private");
+  assert.match(stripped.headers.get("vary") || "", /Sec-GPC/i);
+  assert.match(stripped.headers.get("vary") || "", /Accept-Encoding/i);
+  assert.equal(stripped.status, 200);
+  assert.equal((await responseBody(stripped)).includes("googletagmanager.com"), false);
+
+  const injected = await run(makeRequest({ country: "US" }), withoutSnippet, recordingRewriter(freshLog()));
+  assert.notEqual(injected, withoutSnippet);
+  assert.equal(injected.headers.get("etag"), null);
+  assert.equal(injected.headers.get("cache-control"), "private");
+  assert.match(injected.headers.get("vary") || "", /Sec-GPC/i);
+  assert.equal((await responseBody(injected)).includes(GA_SNIPPET), true);
+
+  const kept = await run(makeRequest({ country: "US" }), withSnippet);
+  assert.equal(kept, withSnippet);
+  assert.equal(kept.headers.get("etag"), "\"strong-etag\"");
+  assert.equal(kept.headers.get("cache-control"), "public, s-maxage=86400");
+
+  const helper = headersForRewritten(withSnippet.headers);
+  assert.equal(helper.get("etag"), null);
+  assert.equal(helper.get("cache-control"), "private");
+  assert.match(helper.get("vary") || "", /Sec-GPC/i);
 });
 
 test("blocked countries, GPC, missing country, and non-HTML stay untouched", async () => {

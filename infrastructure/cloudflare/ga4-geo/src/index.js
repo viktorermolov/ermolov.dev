@@ -12,11 +12,45 @@ export function appendGaSnippet(element) {
   element.append(GA_SNIPPET, { html: true });
 }
 
-function responseWithBody(origin, html) {
-  const headers = new Headers(origin.headers);
+// Rewritten HTML differs by country and Sec-GPC. Drop the origin ETag and
+// mark the response private so a shared cache cannot reuse one visitor's body.
+export function headersForRewritten(sourceHeaders) {
+  const headers = new Headers(sourceHeaders || undefined);
   headers.delete("content-length");
-  return new Response(html, {
+  headers.delete("etag");
+  headers.set("cache-control", "private");
+  const vary = new Set(
+    String(headers.get("vary") || "")
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean),
+  );
+  vary.add("Sec-GPC");
+  headers.set("vary", [...vary].join(", "));
+  return headers;
+}
+
+function responseFromRewritten(origin, body) {
+  return new Response(body, {
     status: origin.status || 200,
+    headers: headersForRewritten(origin.headers),
+  });
+}
+
+function responseWithBody(origin, html) {
+  return responseFromRewritten(origin, html);
+}
+
+function rewrittenResponse(origin, rewritten) {
+  if (!rewritten || typeof rewritten !== "object") {
+    return responseFromRewritten(origin, "");
+  }
+  if (typeof rewritten.body === "string") {
+    return responseFromRewritten(origin, rewritten.body);
+  }
+  const headers = headersForRewritten(rewritten.headers || origin.headers);
+  return new Response(rewritten.body, {
+    status: origin.status || rewritten.status || 200,
     headers,
   });
 }
@@ -69,7 +103,7 @@ export async function injectGa(request, origin, Rewriter) {
     }
     const rewritten = new Rewriter().on("head", { element: appendGaSnippet }).transform(origin.clone());
     logGaDecision(request, "inject", false);
-    return rewritten;
+    return rewrittenResponse(origin, rewritten);
   }
 
   if (!had) {
