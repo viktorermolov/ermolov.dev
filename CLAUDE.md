@@ -8,7 +8,6 @@ Local technical and product context for agents working in this repository. Read 
 hugo server                                   # local dev server with live reload (http://localhost:1313)
 hugo --environment production --destination /tmp/ermolov-site
 python3 scripts/check_site.py /tmp/ermolov-site   # generated HTML, links, structured data, project pages, SEO
-python3 scripts/check_site.py --notes-fixture     # notes RSS at /notes/index.xml; the note exists only in a temp build (articles stay published)
 node --check assets/js/app.js
 ```
 
@@ -54,7 +53,7 @@ A merge to `master` (only through a pull request, with the required check `site`
 
 ## What the site is
 
-ermolov.dev is the home of Viktor Ermolov's own software products (currently Chrome extensions) and a Notes section. The site shows the products and hosts each product's pages: description, support and privacy policy. Notes are short English articles that answer user tasks the products solve (for example, clipboard history in Chrome, or notes on a website without an account), plus occasional notes about how a product is built. Keep the tone positive and plain. Do not add blocks about the developer's availability, and do not mention client work or services, even to rule them out.
+ermolov.dev is the home of Viktor Ermolov's own software products (currently Chrome extensions) and an Articles section. The site shows the products and hosts each product's pages: description, support and privacy policy. Articles are short English pieces that answer user tasks the products solve (for example, clipboard history in Chrome, or notes on a website without an account), plus occasional articles about how a product is built. Keep the tone positive and plain. Do not add blocks about the developer's availability, and do not mention client work or services, even to rule them out.
 
 ## Architecture
 
@@ -64,10 +63,10 @@ Hugo site. Active templates in `layouts/`:
 - `partials/head.html`: SEO/meta, favicons, font preload, JSON-LD for every page type, fingerprinted CSS, pre-paint theme init, Cloudflare Web Analytics beacon. The template does not emit GA4. `infrastructure/cloudflare/ga4-geo` injects the official snippet only outside the blocked set (EEA, UK, Switzerland, EU outermost regions `GF` `GP` `MQ` `RE` `YT` `MF`, Åland `AX`, and `GI` `JE` `GG` `IM`) and removes it for `Sec-GPC: 1` or an unknown country
 - `partials/header.html`, `footer.html`, `brand-mark.html`
 - `partials/project-row.html`, `project-status.html`: homepage project row and the visitor-facing status chip
-- `index.html`: homepage (hero → projects → engineering notes, only when notes exist → contact). It shows the products; no principles, services or about blocks. The hero is text only and product-neutral (no product visuals or links to one product): the Projects list is the showcase and should start on the first screen.
+- `index.html`: homepage (hero → projects → latest articles, only when articles exist → contact). It shows the products; no principles, services or about blocks. The hero is text only and product-neutral (no product visuals or links to one product): the Projects list is the showcase and should start on the first screen.
 - `404.html`: not-found page (noindex)
 - `project/single.html`: product page (hero, what it does, privacy, free plan, good to know, support with FAQ)
-- `articles/single.html`, `articles/list.html`: long-form articles (BlogPosting / CollectionPage schema) under `content/articles/`. The homepage Articles section and the Articles links in the header and footer appear when a published article exists; the section feed is `/articles/index.xml`. Old `/notes/<slug>/` paths stay as aliases. `notes/single.html` and `notes/list.html` remain so a Notes section can reappear when a short note is published under `content/notes/`; then both sections and feeds show. The three service-era notes were removed in October 2026 (homepage aliases + Cloudflare rule). The homepage does not publish a feed. Taxonomies stay disabled.
+- `articles/single.html`, `articles/list.html`: long-form articles (BlogPosting / CollectionPage schema) under `content/articles/`. The homepage Articles section and the Articles links in the header and footer appear when a published article exists; the section feed is `/articles/index.xml`. Old `/notes/<slug>/` paths stay as aliases that refresh to `/articles/...`. The three service-era notes were removed in October 2026 (homepage aliases + Cloudflare rule). The homepage does not publish a feed. Taxonomies stay disabled.
 - `robots.txt`
 
 Header and footer anchors use `/#section` off the homepage. `scripts/check_site.py` checks every generated page (self-canonical, one h1, schema, local links and cross-page anchors, sitemap equals the generated pages) plus the rules below.
@@ -84,7 +83,7 @@ Each product is **one markdown file** in `content/` with `type: project` (see `c
 - Do not add placeholder projects. Only show products Viktor has approved.
 - Publish a price only for a paid plan that exists and has been confirmed by Viktor (Clipstay Pro: $4.99 one-time).
 
-Notes may be practical articles on tasks the products solve, or notes about how a product is built. They are not advice for client work or services. Engineering notes and any first-person text are published under Viktor's name: get his approval on new or rewritten text before merging to `master`. The exception is a direct fact swap that keeps the product consistent (see Modes above).
+Articles may be practical pieces on tasks the products solve, or writing about how a product is built. They are not advice for client work or services. Articles and any first-person text are published under Viktor's name: get his approval on new or rewritten text before merging to `master`. The exception is a direct fact swap that keeps the product consistent (see Modes above).
 
 **Name and location:** the visible brand is `brand` in `config.toml` ("Viktor E."). The full name stays in `author` for structured data, meta author and the copyright line. Do not add a location line (US-based and similar); `check_site.py` fails on it.
 

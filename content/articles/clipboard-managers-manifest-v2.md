@@ -30,7 +30,7 @@ On July 24, 2025, with Chrome 138, the timeline says Manifest V2 extensions are 
 
 On August 31, 2026 the remaining Manifest V2 extensions were removed from the Chrome Web Store. The timeline says existing installs on Chrome 138 or earlier continue to run, and that they can no longer receive updates or be reinstalled if removed.
 
-This note does not suggest staying on an old version of Chrome. The timeline is the source for which Chrome version can still run a Manifest V2 extension, and for the store removal. An install that has taken the Chrome updates described there, through Chrome 139 or later, does not run Manifest V2 extensions.
+This article does not suggest staying on an old version of Chrome. The timeline is the source for which Chrome version can still run a Manifest V2 extension, and for the store removal. An install that has taken the Chrome updates described there, through Chrome 139 or later, does not run Manifest V2 extensions.
 
 ## What Manifest V3 changed for a clipboard extension
 
@@ -50,4 +50,4 @@ The suggested shortcut is Control+Shift+V on a Mac and Alt+Shift+V on other syst
 
 Installing Clipstay does not restore another extension’s saved history. If the old extension exported a file, keep that file. Do not assume the new extension can read it. Clipstay imports a JSON or CSV file exported from Clipstay, in Settings, and that import is free. Export from Clipstay the same way when you want a copy outside the extension. The file stays on your machine. Uninstalling Clipstay removes what it stored in Chrome.
 
-[What Clipstay covers, and what is different](/clipstay/alternatives/), is the page for that comparison. This note does not restate it.
+[What Clipstay covers, and what is different](/clipstay/alternatives/), is the page for that comparison. This article does not restate it.

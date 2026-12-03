@@ -10,16 +10,15 @@ Use Hugo **0.166.0** (`.hugo-version`), Node.js 22+ and Python 3.11+.
 hugo server
 hugo --environment production --destination /tmp/ermolov-site
 python3 scripts/check_site.py /tmp/ermolov-site
-python3 scripts/check_site.py --notes-fixture
 node --check assets/js/app.js
 ```
 
 ## Structure
 
-- `content/`: product pages (one markdown file per product, `type: project`) and the Clipstay and Pagestay privacy policies. Articles go in `content/articles/` and are published; the homepage Articles section appears when at least one published article exists. That section's RSS feed is `/articles/index.xml`. Short notes can go in `content/notes/`; when any are published, Notes and `/notes/index.xml` appear alongside Articles.
+- `content/`: product pages (one markdown file per product, `type: project`) and the Clipstay and Pagestay privacy policies. Articles go in `content/articles/` and are published; the homepage Articles section appears when at least one published article exists. That section's RSS feed is `/articles/index.xml`. Old `/notes/<slug>/` paths stay as aliases that refresh to the matching article.
 - `layouts/`, `assets/`, `static/`: Hugo templates, CSS, browser JS, fonts, images.
 - `config.toml`: public site information, Cloudflare analytics token and GA4 measurement ID (not credentials).
-- `scripts/check_site.py`: checks the generated site (links, SEO, structured data, project pages) and, with `--notes-fixture`, the notes RSS feed.
+- `scripts/check_site.py`: checks the generated site (links, SEO, structured data, project pages), including that old `/notes/` aliases still redirect.
 - `docs/`: operations notes (Cloudflare edge rules).
 
 ## Add a product
@@ -29,6 +28,6 @@ node --check assets/js/app.js
 3. Keep `status: pending-review` until the product is published; the site shows "Coming soon" until it is `live`.
 4. Build and run `scripts/check_site.py`.
 
-A product with no Chrome Web Store listing and no GitHub repository sets `store`, `storeURL` and `ctaLabel` instead of `github` and `noteURL`. `storeURL` is the public listing, including its UTM parameters; the templates use that URL as written.
+A product with no Chrome Web Store listing and no GitHub repository sets `store`, `storeURL` and `ctaLabel` instead of `github` and `articleURL`. `storeURL` is the public listing, including its UTM parameters; the templates use that URL as written.
 
 Fonts: Bricolage Grotesque and Newsreader (SIL Open Font License; licenses in `static/fonts/`).
