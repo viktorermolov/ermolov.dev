@@ -351,9 +351,101 @@ def hrefs(page):
 X_PROFILE = 'https://x.com/vikermolov'
 FOOTER_NAV = re.compile(r'<nav class="footer-links"[^>]*>(.*?)</nav>', re.DOTALL)
 FOOTER_X = re.compile(r'<a href="' + re.escape(X_PROFILE) + r'" rel="me">X</a>')
-FOOTER_PRIVACY = re.compile(r'<a href="/privacy/">Privacy</a>')
-FOOTER_TERMS = re.compile(r'<a href="/terms/">Terms of Sale</a>')
 SITE_LEGAL_PAGES = ('privacy/index.html', 'terms/index.html')
+VOID_HTML_TAGS = frozenset({
+    'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta',
+    'param', 'source', 'track', 'wbr',
+})
+
+
+def element_is_hidden(attrs):
+    """True when the element itself is hidden from visitors."""
+    if 'hidden' in attrs:
+        return True
+    if (attrs.get('aria-hidden') or '').strip().lower() == 'true':
+        return True
+    style = re.sub(r'\s+', '', (attrs.get('style') or '')).lower()
+    return 'display:none' in style or 'visibility:hidden' in style
+
+
+class RegionAnchors(HTMLParser):
+    """Collect anchors inside one region; comments are ignored by the parser."""
+
+    def __init__(self, enter):
+        super().__init__(convert_charrefs=True)
+        self.enter = enter
+        self.stack = []
+        self.region_at = None
+        self.current = None
+        self.anchors = []
+
+    def in_region(self):
+        return self.region_at is not None
+
+    def region_is_hidden(self):
+        return any(element_is_hidden(attrs) for _tag, attrs in self.stack[self.region_at:])
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if not self.in_region() and self.enter(tag, attrs):
+            self.region_at = len(self.stack)
+        self.stack.append((tag, attrs))
+        if self.in_region() and tag == 'a':
+            self.current = {
+                'href': attrs.get('href') or '',
+                'text': [],
+                'hidden': self.region_is_hidden(),
+            }
+        if tag in VOID_HTML_TAGS:
+            self.close_tag(tag)
+
+    def close_tag(self, tag):
+        if self.in_region() and tag == 'a' and self.current is not None:
+            text = ' '.join(unescape(''.join(self.current['text'])).split())
+            self.anchors.append((self.current['href'], text, not self.current['hidden']))
+            self.current = None
+        for index in range(len(self.stack) - 1, -1, -1):
+            if self.stack[index][0] != tag:
+                continue
+            del self.stack[index:]
+            if self.region_at is not None and len(self.stack) <= self.region_at:
+                self.region_at = None
+            break
+
+    def handle_endtag(self, tag):
+        self.close_tag(tag)
+
+    def handle_data(self, data):
+        if self.current is not None:
+            self.current['text'].append(data)
+
+
+def region_anchors(html, enter):
+    parser = RegionAnchors(enter)
+    parser.feed(html)
+    parser.close()
+    return parser.anchors
+
+
+def footer_nav_anchors(html):
+    return region_anchors(
+        html,
+        lambda tag, attrs: tag == 'nav' and 'footer-links' in attrs.get('class', '').split(),
+    )
+
+
+def plan_section_anchors(html):
+    return region_anchors(
+        html,
+        lambda tag, attrs: tag == 'section' and attrs.get('id') == 'plan',
+    )
+
+
+def require_visible_link(anchors, href, text, label):
+    matches = [item for item in anchors if item[0] == href and item[1] == text]
+    assert matches, f'{label}: missing <a href="{href}">{text}</a>'
+    assert any(visible for _href, _text, visible in matches), (
+        f'{label}: <a href="{href}">{text}</a> must be visible')
 
 
 def check_footer_x_and_homepage_alternatives(root, results, alias_paths):
@@ -392,7 +484,7 @@ def check_site_legal_links(root, alias_paths):
     """Every content page footer links the site privacy policy and Terms of Sale.
 
     /privacy/ and /terms/ must be in the build. Clipstay and Pagestay show
-    Terms of Sale beside the refund link.
+    Terms of Sale beside the refund link. Hidden or commented-out links fail.
     """
     for relative in SITE_LEGAL_PAGES:
         assert (root / relative).is_file(), f'/{relative.split("/", 1)[0]}/ missing from the build'
@@ -402,20 +494,25 @@ def check_site_legal_links(root, alias_paths):
         label = path.relative_to(root).as_posix()
         if path.resolve() in alias_paths:
             continue
-        navs = FOOTER_NAV.findall(path.read_text())
+        text = path.read_text()
+        navs = FOOTER_NAV.findall(text)
         assert len(navs) == 1, f'{label}: one footer link list'
-        nav = navs[0]
-        assert FOOTER_PRIVACY.search(nav), f'{label}: footer links to /privacy/ as Privacy'
-        assert FOOTER_TERMS.search(nav), f'{label}: footer links to /terms/ as Terms of Sale'
+        anchors = footer_nav_anchors(text)
+        require_visible_link(anchors, '/privacy/', 'Privacy', f'{label}: footer')
+        require_visible_link(anchors, '/terms/', 'Terms of Sale', f'{label}: footer')
     for slug in ('clipstay', 'pagestay'):
         page = (root / slug / 'index.html').read_text()
-        plan = re.search(r'<section class="section" id="plan".*?</section>', page, re.DOTALL)
-        assert plan, f'/{slug}/: Free and Pro section'
-        expected = (
-            f'<a href="/{slug}/refunds/">Refund policy</a>. '
-            f'<a href="/terms/">Terms of Sale</a>.'
-        )
-        assert expected in plan.group(0), f'/{slug}/: Terms of Sale next to the refund link'
+        plan_html_match = re.search(r'<section class="section" id="plan".*?</section>', page, re.DOTALL)
+        assert plan_html_match, f'/{slug}/: Free and Pro section'
+        anchors = plan_section_anchors(page)
+        require_visible_link(anchors, f'/{slug}/refunds/', 'Refund policy', f'/{slug}/')
+        require_visible_link(anchors, '/terms/', 'Terms of Sale', f'/{slug}/')
+        # Keep the refund + Terms pair adjacent in the Free and Pro copy.
+        visible = [(href, text) for href, text, shown in anchors if shown]
+        pair = (f'/{slug}/refunds/', 'Refund policy'), ('/terms/', 'Terms of Sale')
+        assert pair[0] in visible and pair[1] in visible, f'/{slug}/: refund and Terms links'
+        assert visible.index(pair[1]) == visible.index(pair[0]) + 1, (
+            f'/{slug}/: Terms of Sale next to the refund link')
 
 
 def store_listing(link):
@@ -1933,15 +2030,108 @@ def check_store_query_join():
     print('PASS: store URL query joining')
 
 
-def expect_workspace_failure(root, label, needle):
-    """A broken Workspace MCP card or page must fail, and the message must name that break."""
+def expect_check_failure(root, label, needle):
+    """A mutated build must fail, and the message must name that break."""
     try:
         check(root)
     except AssertionError as error:
         message = str(error)
         assert needle in message, f'{label}: unexpected failure: {message}'
         return
-    raise AssertionError(f'{label}: checker accepted a broken Workspace MCP card or page')
+    raise AssertionError(f'{label}: checker accepted a broken build')
+
+
+def expect_workspace_failure(root, label, needle):
+    """A broken Workspace MCP card or page must fail, and the message must name that break."""
+    expect_check_failure(root, label, needle)
+
+
+def prove_legal_links_visible(root):
+    """Hidden or commented legal links must fail; href and label stay strict."""
+    root = Path(root).resolve()
+    home = root / 'index.html'
+    clipstay = root / 'clipstay' / 'index.html'
+    original_home = home.read_text(encoding='utf-8')
+    original_clipstay = clipstay.read_text(encoding='utf-8')
+    privacy = '<a href="/privacy/">Privacy</a>'
+    terms = '<a href="/terms/">Terms of Sale</a>'
+    refund_pair = (
+        '<a href="/clipstay/refunds/">Refund policy</a>. '
+        '<a href="/terms/">Terms of Sale</a>.'
+    )
+    cases = (
+        (
+            'footer terms hidden',
+            home,
+            original_home,
+            terms,
+            f'<span hidden>{terms}</span>',
+            'index.html: footer: <a href="/terms/">Terms of Sale</a> must be visible',
+        ),
+        (
+            'footer privacy aria-hidden',
+            home,
+            original_home,
+            privacy,
+            f'<span aria-hidden="true">{privacy}</span>',
+            'index.html: footer: <a href="/privacy/">Privacy</a> must be visible',
+        ),
+        (
+            'footer terms display none',
+            home,
+            original_home,
+            terms,
+            f'<span style="display:none">{terms}</span>',
+            'index.html: footer: <a href="/terms/">Terms of Sale</a> must be visible',
+        ),
+        (
+            'footer terms commented out',
+            home,
+            original_home,
+            terms,
+            f'<!-- {terms} -->',
+            'index.html: footer: missing <a href="/terms/">Terms of Sale</a>',
+        ),
+        (
+            'footer wrong privacy label',
+            home,
+            original_home,
+            privacy,
+            '<a href="/privacy/">Site privacy</a>',
+            'index.html: footer: missing <a href="/privacy/">Privacy</a>',
+        ),
+        (
+            'plan terms hidden',
+            clipstay,
+            original_clipstay,
+            refund_pair,
+            (
+                '<a href="/clipstay/refunds/">Refund policy</a>. '
+                '<span hidden><a href="/terms/">Terms of Sale</a>.</span>'
+            ),
+            '/clipstay/: <a href="/terms/">Terms of Sale</a> must be visible',
+        ),
+        (
+            'plan terms commented out',
+            clipstay,
+            original_clipstay,
+            refund_pair,
+            '<a href="/clipstay/refunds/">Refund policy</a>. <!-- <a href="/terms/">Terms of Sale</a>. -->',
+            '/clipstay/: missing <a href="/terms/">Terms of Sale</a>',
+        ),
+    )
+    try:
+        for label, path, original, old, new, needle in cases:
+            assert original.count(old) == 1, f'{label}: expected one occurrence'
+            path.write_text(original.replace(old, new, 1), encoding='utf-8')
+            expect_check_failure(root, label, needle)
+            path.write_text(original, encoding='utf-8')
+            print(f'FAIL check_site: {label}')
+    finally:
+        home.write_text(original_home, encoding='utf-8')
+        clipstay.write_text(original_clipstay, encoding='utf-8')
+    check(root)
+    print('PASS: legal links must be visible HTML anchors')
 
 
 def prove_workspace_copy_pinned(root):
@@ -2028,6 +2218,7 @@ def prove_workspace_copy_pinned(root):
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else 'public'
     check(root)
+    prove_legal_links_visible(root)
     prove_workspace_copy_pinned(root)
     check_store_query_join()
 
