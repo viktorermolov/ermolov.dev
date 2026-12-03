@@ -1740,6 +1740,11 @@ def check(root):
                 assert named_pins in app.get('featureList', []), f'{url}: featureList includes named pins'
                 assert named_pins in page_text, f'{url}: feature list shows named pins'
                 assert '30-day refund, no questions asked' in page_text, f'{url}: Pro block includes refund terms'
+                assert 'Clipstay Pro owners can add Pagestay Pro for $2 inside Clipstay.' in page_text, (
+                    f'{url}: Pro block includes in-extension $2 Pagestay upgrade')
+            if path == '/pagestay/':
+                assert 'Pagestay Pro owners can add Clipstay Pro for $2 in Options → Plan.' in page_text, (
+                    f'{url}: Pro block includes in-extension $2 Clipstay upgrade')
             assert urlsplit(url).path + 'privacy/' in {urlsplit(urljoin(url, link)).path for link in links}, f'{url}: links to its privacy policy'
             assert 'mailto:viktor@ermolov.dev' in page_text, f'{url}: support email'
             assert PROJECT_SECTIONS <= page_obj.ids, f'{url}: product page sections {PROJECT_SECTIONS - page_obj.ids}'
