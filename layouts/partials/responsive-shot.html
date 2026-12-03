@@ -3,6 +3,8 @@
   Expects: src (site path like /img/clipstay/history.webp), alt, class.
   Optional: sizes (default mobile-first product column), lazy (bool).
   Builds WebP srcset at ~400/800/1200 with explicit width/height for CLS.
+  When a sibling *-dark.webp exists, emits light and dark imgs so the site
+  theme toggle (data-theme) can swap them without layout shift.
 */ -}}
 {{- $src := .src -}}
 {{- $alt := .alt | default "" -}}
@@ -10,6 +12,7 @@
 {{- $sizes := .sizes | default "(max-width: 960px) calc(100vw - 40px), 560px" -}}
 {{- $lazy := .lazy | default false -}}
 {{- $path := strings.TrimPrefix "/" $src -}}
+{{- $darkPath := replace $path ".webp" "-dark.webp" -}}
 {{- with resources.Get $path -}}
   {{- $img := . -}}
   {{- $srcset := slice -}}
@@ -28,7 +31,30 @@
   {{- end -}}
   {{- /* Publish the master asset so schema and absolute front-matter URLs keep working. */ -}}
   {{- $published := $img.RelPermalink -}}
+  {{- $dark := resources.Get $darkPath -}}
+  {{- if $dark -}}
+    {{- $darkSrcset := slice -}}
+    {{- $darkFallback := false -}}
+    {{- range slice 400 800 1200 -}}
+      {{- if ge $dark.Width . -}}
+        {{- $resized := $dark.Resize (printf "%dx webp q90 text" .) -}}
+        {{- $darkSrcset = $darkSrcset | append (printf "%s %dw" $resized.RelPermalink $resized.Width) -}}
+        {{- if or (not $darkFallback) (eq . 800) -}}
+          {{- $darkFallback = $resized -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if not $darkFallback -}}
+      {{- $darkFallback = $dark -}}
+    {{- end -}}
+    {{- $publishedDark := $dark.RelPermalink -}}
+  <span class="shot {{ $class }}">
+    <img class="shot__light" src="{{ $fallback.RelPermalink }}"{{ if $srcset }} srcset="{{ delimit $srcset ", " }}" sizes="{{ $sizes }}"{{ end }} width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $alt }}"{{ if $lazy }} loading="lazy"{{ end }}>
+    <img class="shot__dark" src="{{ $darkFallback.RelPermalink }}"{{ if $darkSrcset }} srcset="{{ delimit $darkSrcset ", " }}" sizes="{{ $sizes }}"{{ end }} width="{{ $dark.Width }}" height="{{ $dark.Height }}" alt="" aria-hidden="true"{{ if $lazy }} loading="lazy"{{ end }}>
+  </span>
+  {{- else -}}
   <img class="{{ $class }}" src="{{ $fallback.RelPermalink }}"{{ if $srcset }} srcset="{{ delimit $srcset ", " }}" sizes="{{ $sizes }}"{{ end }} width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $alt }}"{{ if $lazy }} loading="lazy"{{ end }}>
+  {{- end -}}
 {{- else -}}
   {{ errorf "responsive-shot: missing asset %s (expected under assets/)" $path }}
 {{- end -}}

@@ -923,7 +923,13 @@ def check_workspace_mcp(root, results, home_text):
     assert '>Learn more</a>' in row and '>Read the article</a>' in row
     assert f'src="{versioned_static_img("/img/workspace-mcp/icon-128.png")}"' in row
     assert 'alt=""' in row
-    assert f'src="{versioned_static_img("/img/workspace-mcp/dashboard.webp")}"' in row
+    assert 'shot__light' in row and 'shot__dark' in row, 'homepage Workspace MCP card: theme shots'
+    assert re.search(r'src="/img/workspace-mcp/dashboard[^"]+\.webp"', row), (
+        'homepage Workspace MCP card: dashboard shot')
+    assert re.search(r'src="/img/workspace-mcp/dashboard-dark[^"]+\.webp"', row), (
+        'homepage Workspace MCP card: dark dashboard shot')
+    assert 'width="1280"' in row and 'height="800"' in row, (
+        'homepage Workspace MCP card: dashboard dimensions')
     assert f'alt="{WORKSPACE_ALT}"' in row
     row_page = Page()
     row_page.feed(row)
@@ -1472,49 +1478,77 @@ RESPONSIVE_SHOT_WIDTHS = (400, 800, 1200)
 RESPONSIVE_PRODUCTS = ('clipstay', 'pagestay')
 
 
+def _assert_responsive_img(root, url, attrs, *, require_lazy=None):
+    srcset = attrs.get('srcset') or ''
+    sizes = attrs.get('sizes') or ''
+    assert srcset and sizes, f'{url}: screenshot has srcset and sizes'
+    assert attrs.get('width') == '1280' and attrs.get('height') == '800', (
+        f'{url}: screenshot keeps intrinsic 1280×800 dimensions')
+    if require_lazy is True:
+        assert attrs.get('loading') == 'lazy', f'{url}: feature screenshots are lazy-loaded'
+    if require_lazy is False:
+        assert attrs.get('loading') != 'lazy', f'{url}: hero screenshot is not lazy-loaded'
+    entries = [part.strip() for part in srcset.split(',') if part.strip()]
+    widths = []
+    for entry in entries:
+        parts = entry.split()
+        assert len(parts) == 2 and parts[1].endswith('w'), f'{url}: srcset entry {entry!r}'
+        asset_url = parts[0]
+        width = int(parts[1][:-1])
+        widths.append(width)
+        resolved = urlsplit(urljoin(url, asset_url))
+        asset = root / unquote(resolved.path).lstrip('/')
+        assert asset.is_file(), f'{url}: missing srcset target {asset_url}'
+        assert image_size(asset)[0] == width, f'{url}: srcset width mismatch for {asset_url}'
+    assert tuple(widths) == RESPONSIVE_SHOT_WIDTHS, f'{url}: expected widths {RESPONSIVE_SHOT_WIDTHS}'
+    src = attrs.get('src') or ''
+    assert src, f'{url}: screenshot src'
+    src_asset = root / unquote(urlsplit(urljoin(url, src)).path).lstrip('/')
+    assert src_asset.is_file(), f'{url}: missing screenshot src {src}'
+    assert '800w' in src or src_asset.name.endswith('.webp'), f'{url}: src is a processed WebP'
+
+
 def check_product_responsive_shots(root, results):
-    """Clipstay and Pagestay screenshots ship with srcset/sizes from assets/ processing."""
+    """Product screenshots ship with srcset/sizes and light/dark theme variants."""
+    root = Path(root)
     for slug in RESPONSIVE_PRODUCTS:
         url = SITE + f'{slug}/'
-        page_text, page_obj, _, nodes = results[url]
-        shots = [
-            attrs for tag, attrs in page_obj.elements
-            if tag == 'img' and any(
-                token.endswith('__shot') for token in (attrs.get('class') or '').split()
-            )
-        ]
-        assert shots, f'{url}: product screenshots'
-        hero = [attrs for attrs in shots if 'product-hero__shot' in (attrs.get('class') or '').split()]
-        highlights = [attrs for attrs in shots if 'highlight__shot' in (attrs.get('class') or '').split()]
-        assert len(hero) == 1, f'{url}: one hero screenshot'
-        assert hero[0].get('loading') != 'lazy', f'{url}: hero screenshot is not lazy-loaded'
-        assert highlights, f'{url}: feature screenshots'
-        for attrs in highlights:
-            assert attrs.get('loading') == 'lazy', f'{url}: feature screenshots are lazy-loaded'
-        for attrs in shots:
-            srcset = attrs.get('srcset') or ''
-            sizes = attrs.get('sizes') or ''
-            assert srcset and sizes, f'{url}: screenshot has srcset and sizes'
-            assert attrs.get('width') == '1280' and attrs.get('height') == '800', (
-                f'{url}: screenshot keeps intrinsic 1280×800 dimensions')
-            entries = [part.strip() for part in srcset.split(',') if part.strip()]
-            widths = []
-            for entry in entries:
-                parts = entry.split()
-                assert len(parts) == 2 and parts[1].endswith('w'), f'{url}: srcset entry {entry!r}'
-                asset_url = parts[0]
-                width = int(parts[1][:-1])
-                widths.append(width)
-                resolved = urlsplit(urljoin(url, asset_url))
-                asset = root / unquote(resolved.path).lstrip('/')
-                assert asset.is_file(), f'{url}: missing srcset target {asset_url}'
-                assert image_size(asset)[0] == width, f'{url}: srcset width mismatch for {asset_url}'
-            assert tuple(widths) == RESPONSIVE_SHOT_WIDTHS, f'{url}: expected widths {RESPONSIVE_SHOT_WIDTHS}'
-            src = attrs.get('src') or ''
-            assert src, f'{url}: screenshot src'
-            src_asset = root / unquote(urlsplit(urljoin(url, src)).path).lstrip('/')
-            assert src_asset.is_file(), f'{url}: missing screenshot src {src}'
-            assert '800w' in src or src_asset.name.endswith('.webp'), f'{url}: src is a processed WebP'
+        page_text, _page_obj, _, nodes = results[url]
+        hero_blocks = re.findall(
+            r'<span class="shot product-hero__shot">(.*?)</span>',
+            page_text,
+            re.DOTALL,
+        )
+        highlight_blocks = re.findall(
+            r'<span class="shot highlight__shot">(.*?)</span>',
+            page_text,
+            re.DOTALL,
+        )
+        assert len(hero_blocks) == 1, f'{url}: one hero screenshot'
+        assert highlight_blocks, f'{url}: feature screenshots'
+
+        def imgs(block):
+            parser = Page()
+            parser.feed(block)
+            return [attrs for tag, attrs in parser.elements if tag == 'img']
+
+        hero_imgs = imgs(hero_blocks[0])
+        assert {attrs.get('class') for attrs in hero_imgs} == {'shot__light', 'shot__dark'}, (
+            f'{url}: hero light and dark shots')
+        light = next(attrs for attrs in hero_imgs if attrs.get('class') == 'shot__light')
+        dark = next(attrs for attrs in hero_imgs if attrs.get('class') == 'shot__dark')
+        _assert_responsive_img(root, url, light, require_lazy=False)
+        _assert_responsive_img(root, url, dark, require_lazy=False)
+        assert '-dark' in (dark.get('src') or ''), f'{url}: dark hero uses the dark asset'
+
+        for block in highlight_blocks:
+            block_imgs = imgs(block)
+            assert {attrs.get('class') for attrs in block_imgs} == {'shot__light', 'shot__dark'}, (
+                f'{url}: highlight light and dark shots')
+            light = next(attrs for attrs in block_imgs if attrs.get('class') == 'shot__light')
+            dark = next(attrs for attrs in block_imgs if attrs.get('class') == 'shot__dark')
+            _assert_responsive_img(root, url, light, require_lazy=True)
+            _assert_responsive_img(root, url, dark, require_lazy=True)
 
         app = nodes['SoftwareApplication']
         screenshots = app.get('screenshot') or []
@@ -1529,8 +1563,8 @@ def check_product_responsive_shots(root, results):
             row for row in re.findall(r'<article class="project">(.*?)</article>', results[SITE][0], re.DOTALL)
             if f'href="/{slug}/"' in row
         )
-        assert 'srcset=' in home_row and 'project__shot' in home_row, (
-            f'homepage {slug} card uses a responsive screenshot')
+        assert 'shot__light' in home_row and 'shot__dark' in home_row and 'project__shot' in home_row, (
+            f'homepage {slug} card uses responsive light/dark screenshots')
 
 
 def check_static_img_versions(root):
@@ -1582,7 +1616,6 @@ def check_static_img_versions(root):
         '/img/clipstay/icon-128.png',
         '/img/pagestay/icon-128.png',
         '/img/workspace-mcp/icon-128.png',
-        '/img/workspace-mcp/dashboard.webp',
         '/img/companies-house/icon-128.png',
     }
     missing = required - seen
