@@ -85,6 +85,10 @@ ARTICLE_PRODUCTS = {
     'clipboard-permissions-chrome': ('clipstay',),
 }
 PRIMARY_NAV = re.compile(r'<nav class="site-nav"[^>]*>(.*?)</nav>', re.DOTALL)
+VALID_ARTICLE_PRODUCTS = frozenset({
+    'clipstay', 'pagestay', 'workspace-mcp', 'companies-house',
+})
+CWS_ARTICLE_PRODUCTS = frozenset({'clipstay', 'pagestay'})
 GA_MEASUREMENT_ID = 'G-CV3FSD2MY4'
 GA_TAG_SRC = f'https://www.googletagmanager.com/gtag/js?id={GA_MEASUREMENT_ID}'
 GA_CONFIG = re.compile(r"gtag\(\s*'config'\s*,\s*'([^']*)'\s*(,\s*\{.*?\})?\s*\)", re.DOTALL)
@@ -162,9 +166,13 @@ def check_removed_note_alias_source():
         f'{listed}')
 
 
-def _front_matter_list(front, key):
-    """Return the YAML list under `key:` in a front-matter block, or []."""
-    match = re.search(rf'(?m)^{re.escape(key)}:\n((?:  - .+\n)+)', front)
+def front_matter_list(front, key):
+    """Values under a YAML list key such as aliases: or product:."""
+    # Front matter extracted without a trailing newline still has a final list item.
+    match = re.search(
+        rf'(?m)^{re.escape(key)}:\n((?:  - .+(?:\n|$))+)',
+        front if front.endswith('\n') else front + '\n',
+    )
     if not match:
         return []
     return re.findall(r'(?m)^  - (\S+)\s*$', match.group(1))
@@ -179,19 +187,13 @@ def check_article_alias_source():
             continue
         text = path.read_text()
         front = text.split('---\n', 2)[1]
-        aliases = _front_matter_list(front, 'aliases')
+        aliases = front_matter_list(front, 'aliases')
         listed.append((path.stem, aliases))
-        products = _front_matter_list(front, 'product')
-        if not products:
-            single = re.search(r'(?m)^product:\s+(\S+)\s*$', front)
-            assert single, f'{path.name}: product front matter is required'
-            products = [single.group(1)]
-        assert tuple(products) == ARTICLE_PRODUCTS[path.stem], (
-            f'{path.name}: product front matter must match ARTICLE_PRODUCTS')
     expected = [(slug, [f'/notes/{slug}/']) for slug in sorted(ARTICLE_SLUGS)]
     assert listed == expected, f'Article aliases must map each slug to /notes/<slug>/: {listed}'
     section = (articles / '_index.md').read_text()
-    section_aliases = _front_matter_list(section, 'aliases')
+    section_front = section.split('---\n', 2)[1]
+    section_aliases = front_matter_list(section_front, 'aliases')
     assert section_aliases == ['/notes/'], (
         f'Articles section aliases /notes/ while Notes is empty: {section_aliases}')
 
@@ -516,6 +518,8 @@ def check_cws_links(root):
         'beacon',
         'link_location',
         'link_url',
+        'article-cta',
+        'article-product',
         'biellalamlbfmgljmpfppaebblmmhokn',
         'lehddjgolnpdbmmijbefdffhblbgiejj',
         'chromewebstore.google.com',
@@ -1017,6 +1021,124 @@ def contrast_ratio(foreground, background):
     return (lighter + 0.05) / (darker + 0.05)
 
 
+def article_front_matter_products(text):
+    """Return the product slug tuple from an article markdown file."""
+    match = re.match(r'(?s)\A---\n(.*?)\n---', text)
+    assert match, 'article front matter'
+    fm = match.group(1)
+    listed = front_matter_list(fm, 'product')
+    if listed:
+        return tuple(listed)
+    single = re.search(r'(?m)^product:\s*"?([^"\n]+)"?\s*$', fm)
+    assert single, 'product field'
+    return (single.group(1).strip(),)
+
+
+def check_article_product_source():
+    """Every published article declares a valid product in front matter."""
+    articles = Path(__file__).resolve().parents[1] / 'content' / 'articles'
+    found = {}
+    for path in sorted(articles.glob('*.md')):
+        if path.name == '_index.md':
+            continue
+        slug = path.stem
+        products = article_front_matter_products(path.read_text(encoding='utf-8'))
+        assert products, f'{path.name}: product is required'
+        assert set(products) <= VALID_ARTICLE_PRODUCTS, (
+            f'{path.name}: unknown product {products}')
+        found[slug] = products
+    assert set(found) == set(ARTICLE_SLUGS), f'article product map: {sorted(found)}'
+    for slug, expected in ARTICLE_PRODUCTS.items():
+        assert found[slug] == expected, f'{slug}: product {found[slug]} != {expected}'
+
+
+def internal_href(href):
+    """True for same-site paths that must not carry UTM parameters."""
+    if not href or href.startswith('#') or href.startswith('mailto:') or href.startswith('tel:'):
+        return False
+    if href.startswith('//'):
+        return False
+    if href.startswith('/'):
+        return True
+    parts = urlsplit(href)
+    return parts.scheme in ('http', 'https') and parts.netloc in {
+        'ermolov.dev', 'www.ermolov.dev',
+    }
+
+
+def check_no_internal_utm(results):
+    """Internal hrefs must not carry utm_ parameters (mid-session UTMs steal source)."""
+    for url, (text, page, _, _) in results.items():
+        for href in hrefs(page):
+            if not internal_href(href):
+                continue
+            assert 'utm_' not in href.lower(), f'{url}: internal UTM on {href}'
+
+
+def check_article_product_blocks(root, results, articles):
+    """Each article shows its product block twice and links the product page / CWS as required."""
+    for url in articles:
+        slug = urlsplit(url).path.strip('/').split('/')[-1]
+        products = ARTICLE_PRODUCTS[slug]
+        text, page, _, _ = results[url]
+        blocks = re.findall(
+            r'<aside class="article-product"[^>]*>(.*?)</aside>', text, re.DOTALL)
+        assert len(blocks) == 2, f'{url}: product block after the lede and at the end'
+        assert 'Related' in text and 'aria-label="Related"' in text, f'{url}: Related section'
+        for product in products:
+            product_path = f'/{product}/'
+            product_links = [
+                href for href in hrefs(page)
+                if urlsplit(urljoin(url, href)).path == product_path
+            ]
+            assert len(product_links) >= 1, f'{url}: links the product page {product_path}'
+            assert f'More about' in text and product_path in text, (
+                f'{url}: More about {product} link')
+        if slug == 'workspace-mcp':
+            assert '/workspace-mcp/' in text, f'{url}: intro product page'
+            for href in hrefs(page):
+                parsed = cws_link(href)
+                if parsed is None:
+                    continue
+                ids, _ = parsed
+                assert ids[0] not in OUR_LISTINGS, (
+                    f'{url}: no Clipstay/Pagestay CWS CTA on the workspace article')
+            assert 'Add to Chrome' not in text, f'{url}: no Clipstay/Pagestay CTA'
+            github = [
+                href for href in hrefs(page)
+                if href.startswith('https://github.com/viktorermolov/workspace-mcp')
+            ]
+            assert github, f'{url}: GitHub primary action'
+            for href in github:
+                params = query_map(href)
+                if params.get('utm_content') in {'article-top', 'article-bottom'}:
+                    assert params.get('utm_campaign') == slug, f'{url}: GitHub campaign {href}'
+            continue
+        cws_products = [p for p in products if p in CWS_ARTICLE_PRODUCTS]
+        if not cws_products:
+            continue
+        store_links = []
+        for href in hrefs(page):
+            parsed = cws_link(href)
+            if parsed is None:
+                continue
+            ids, _ = parsed
+            if ids[0] not in OUR_LISTINGS:
+                continue
+            params = query_map(href)
+            assert params.get('utm_source') == 'ermolov.dev', f'{url}: CWS utm_source'
+            assert params.get('utm_medium') == 'referral', f'{url}: CWS utm_medium'
+            assert params.get('utm_campaign') == slug, f'{url}: CWS utm_campaign {href}'
+            assert params.get('utm_content') in {'article-top', 'article-bottom'}, (
+                f'{url}: CWS utm_content {href}')
+            store_links.append((OUR_LISTINGS[ids[0]], params.get('utm_content')))
+        assert store_links, f'{url}: CWS link from the product block'
+        for product in cws_products:
+            for placement in ('article-top', 'article-bottom'):
+                assert (product, placement) in store_links, (
+                    f'{url}: {product} {placement} CWS link')
+
+
 def check_note_code_block(root, results):
     """A long fenced command stays inside the note column, at 4.5:1 or better.
 
@@ -1346,6 +1468,69 @@ def check_product_guides(results):
             assert match, f'{article_url}: article date'
             dates.append(match.group(1))
         assert dates == sorted(dates, reverse=True), f'{url}: Guides newest first'
+RESPONSIVE_SHOT_WIDTHS = (400, 800, 1200)
+RESPONSIVE_PRODUCTS = ('clipstay', 'pagestay')
+
+
+def check_product_responsive_shots(root, results):
+    """Clipstay and Pagestay screenshots ship with srcset/sizes from assets/ processing."""
+    for slug in RESPONSIVE_PRODUCTS:
+        url = SITE + f'{slug}/'
+        page_text, page_obj, _, nodes = results[url]
+        shots = [
+            attrs for tag, attrs in page_obj.elements
+            if tag == 'img' and any(
+                token.endswith('__shot') for token in (attrs.get('class') or '').split()
+            )
+        ]
+        assert shots, f'{url}: product screenshots'
+        hero = [attrs for attrs in shots if 'product-hero__shot' in (attrs.get('class') or '').split()]
+        highlights = [attrs for attrs in shots if 'highlight__shot' in (attrs.get('class') or '').split()]
+        assert len(hero) == 1, f'{url}: one hero screenshot'
+        assert hero[0].get('loading') != 'lazy', f'{url}: hero screenshot is not lazy-loaded'
+        assert highlights, f'{url}: feature screenshots'
+        for attrs in highlights:
+            assert attrs.get('loading') == 'lazy', f'{url}: feature screenshots are lazy-loaded'
+        for attrs in shots:
+            srcset = attrs.get('srcset') or ''
+            sizes = attrs.get('sizes') or ''
+            assert srcset and sizes, f'{url}: screenshot has srcset and sizes'
+            assert attrs.get('width') == '1280' and attrs.get('height') == '800', (
+                f'{url}: screenshot keeps intrinsic 1280×800 dimensions')
+            entries = [part.strip() for part in srcset.split(',') if part.strip()]
+            widths = []
+            for entry in entries:
+                parts = entry.split()
+                assert len(parts) == 2 and parts[1].endswith('w'), f'{url}: srcset entry {entry!r}'
+                asset_url = parts[0]
+                width = int(parts[1][:-1])
+                widths.append(width)
+                resolved = urlsplit(urljoin(url, asset_url))
+                asset = root / unquote(resolved.path).lstrip('/')
+                assert asset.is_file(), f'{url}: missing srcset target {asset_url}'
+                assert image_size(asset)[0] == width, f'{url}: srcset width mismatch for {asset_url}'
+            assert tuple(widths) == RESPONSIVE_SHOT_WIDTHS, f'{url}: expected widths {RESPONSIVE_SHOT_WIDTHS}'
+            src = attrs.get('src') or ''
+            assert src, f'{url}: screenshot src'
+            src_asset = root / unquote(urlsplit(urljoin(url, src)).path).lstrip('/')
+            assert src_asset.is_file(), f'{url}: missing screenshot src {src}'
+            assert '800w' in src or src_asset.name.endswith('.webp'), f'{url}: src is a processed WebP'
+
+        app = nodes['SoftwareApplication']
+        screenshots = app.get('screenshot') or []
+        assert screenshots, f'{url}: schema screenshots'
+        for shot_url in screenshots:
+            path = unquote(urlsplit(shot_url).path).lstrip('/')
+            assert (root / path).is_file(), f'{url}: schema screenshot missing on disk: {shot_url}'
+            assert path.startswith(f'img/{slug}/') and path.endswith('.webp'), (
+                f'{url}: schema screenshot stays under img/{slug}/')
+
+        home_row = next(
+            row for row in re.findall(r'<article class="project">(.*?)</article>', results[SITE][0], re.DOTALL)
+            if f'href="/{slug}/"' in row
+        )
+        assert 'srcset=' in home_row and 'project__shot' in home_row, (
+            f'homepage {slug} card uses a responsive screenshot')
 
 
 def check_homepage_card_actions(rows):
@@ -1422,6 +1607,7 @@ def check(root):
     root = Path(root).resolve()
     check_removed_note_alias_source()
     check_article_alias_source()
+    check_article_product_source()
     # Detect a published Notes section before excluding aliases: /notes/index.html is
     # an Articles alias only while Notes is empty. Do not key off index.xml alone —
     # feed-negative fixtures delete that file while the list page still exists.
@@ -1457,6 +1643,8 @@ def check(root):
         if '/notes/' in path and any(f'/notes/{slug}/' in path for slug in ARTICLE_SLUGS):
             raise AssertionError(f'{url}: unexpected /notes/<slug>/ content page')
     check_section_feeds(root, results, articles, notes)
+    check_no_internal_utm(results)
+    check_article_product_blocks(root, results, articles)
 
     text, page, metadata, nodes = results[canonical]
     assert set(nodes) == {'Person', 'WebSite', 'WebPage'}, 'Expected structured data entities'
@@ -1604,6 +1792,7 @@ def check(root):
             assert page_metadata.get('og:type') == 'article', f'{url}: Open Graph article type'
     check_alternatives_store_utm(results)
     check_title_suffix(results)
+    check_product_responsive_shots(root, results)
     check_cws_links(root)
     check_note_code_block(root, results)
     robots = RobotFileParser()

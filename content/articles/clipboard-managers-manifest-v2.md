@@ -5,7 +5,7 @@ title: "Clipboard managers after Manifest V2: what changed (Clipstay)"
 description: "See what Chrome did to Manifest V2 extensions, what the operating system still keeps, and how a Manifest V3 extension stores text you copy."
 date: 2026-11-23
 weight: 6
-product: clipstay
+product: "clipstay"
 ---
 
 If a clipboard extension disappeared from Chrome, the clipboard on the computer is still there. What changed is Chrome’s rules for extensions. Manifest V2 extensions were turned off, and on August 31, 2026 the remaining ones were removed from the Chrome Web Store. The operating system’s own history did not move. A Manifest V3 extension can still keep text you copy on web pages.
@@ -42,7 +42,7 @@ A clipboard extension cannot rely on a background page that stays open and reads
 
 ## A Manifest V3 history for text you copy in Chrome
 
-[Clipstay](/clipstay/) is a Manifest V3 extension. It saves text you copy or cut on supported web pages, keeps it on the computer, and lets you search it, pin it and copy it back. There is no account and no analytics. [Add it from the Chrome Web Store](https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=clipboard-managers-manifest-v2&utm_content=cta-top).
+[Clipstay](/clipstay/) is a Manifest V3 extension. It saves text you copy or cut on supported web pages, keeps it on the computer, and lets you search it, pin it and copy it back. There is no account and no analytics.
 
 The save happens when you copy or cut on the page, including in tabs that were already open. Clipstay does not watch other apps in the background. If “Add clipboard when the popup opens” is on, and capture is active, opening the popup can save text that is already on the system clipboard, including text from another app. That read happens because you opened the popup. Turn the option off in Settings when you do not want it. Web-page capture skips password fields and Incognito pages. Chrome-restricted pages, such as the Chrome Web Store and `chrome://` pages, do not allow automatic capture.
 
@@ -51,5 +51,3 @@ The suggested shortcut is Control+Shift+V on a Mac and Alt+Shift+V on other syst
 Installing Clipstay does not restore another extension’s saved history. If the old extension exported a file, keep that file. Do not assume the new extension can read it. Clipstay imports a JSON or CSV file exported from Clipstay, in Settings, and that import is free. Export from Clipstay the same way when you want a copy outside the extension. The file stays on your machine. Uninstalling Clipstay removes what it stored in Chrome.
 
 [What Clipstay covers, and what is different](/clipstay/alternatives/), is the page for that comparison. This note does not restate it.
-
-The [Clipstay page](/clipstay/) has capture, the free plan and Pro. The [privacy policy](/clipstay/privacy/) lists what is stored and which permissions are used. [Add Clipstay from the Chrome Web Store](https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=clipboard-managers-manifest-v2&utm_content=cta-bottom).

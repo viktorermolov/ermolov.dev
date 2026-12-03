@@ -1,0 +1,34 @@
+{{- /*
+  Responsive product screenshot from assets/.
+  Expects: src (site path like /img/clipstay/history.webp), alt, class.
+  Optional: sizes (default mobile-first product column), lazy (bool).
+  Builds WebP srcset at ~400/800/1200 with explicit width/height for CLS.
+*/ -}}
+{{- $src := .src -}}
+{{- $alt := .alt | default "" -}}
+{{- $class := .class | default "" -}}
+{{- $sizes := .sizes | default "(max-width: 960px) calc(100vw - 40px), 560px" -}}
+{{- $lazy := .lazy | default false -}}
+{{- $path := strings.TrimPrefix "/" $src -}}
+{{- with resources.Get $path -}}
+  {{- $img := . -}}
+  {{- $srcset := slice -}}
+  {{- $fallback := false -}}
+  {{- range slice 400 800 1200 -}}
+    {{- if ge $img.Width . -}}
+      {{- $resized := $img.Resize (printf "%dx webp q90 text" .) -}}
+      {{- $srcset = $srcset | append (printf "%s %dw" $resized.RelPermalink $resized.Width) -}}
+      {{- if or (not $fallback) (eq . 800) -}}
+        {{- $fallback = $resized -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $fallback -}}
+    {{- $fallback = $img -}}
+  {{- end -}}
+  {{- /* Publish the master asset so schema and absolute front-matter URLs keep working. */ -}}
+  {{- $published := $img.RelPermalink -}}
+  <img class="{{ $class }}" src="{{ $fallback.RelPermalink }}"{{ if $srcset }} srcset="{{ delimit $srcset ", " }}" sizes="{{ $sizes }}"{{ end }} width="{{ $img.Width }}" height="{{ $img.Height }}" alt="{{ $alt }}"{{ if $lazy }} loading="lazy"{{ end }}>
+{{- else -}}
+  {{ errorf "responsive-shot: missing asset %s (expected under assets/)" $path }}
+{{- end -}}

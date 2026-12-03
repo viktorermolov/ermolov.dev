@@ -46,6 +46,13 @@ enableGitInfo = true  # lastmod (sitemap, dateModified) = last commit touching t
 
 # github-dark comments (#8b949e on #0d1117) are 6.15:1. Monokai comments
 # (#75715e on #272822) are about 3:1, under the 4.5:1 text minimum.
+# Product screenshots are UI captures (text and panels). Prefer a text hint and
+# higher default quality when Hugo resizes them for srcset.
+[imaging]
+  [imaging.webp]
+    hint = "text"
+    quality = 90
+
 [markup]
   [markup.highlight]
     noClasses = true
