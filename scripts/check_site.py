@@ -1255,6 +1255,17 @@ def check_companies_house(root, results, home_text):
     assert 'write to ' in page_text and 'viktor@ermolov.dev' in page_text
     assert page_text.count('<!--email_off-->') == page_text.count('<!--/email_off-->')
     assert f'src="{versioned_static_img("/img/companies-house/icon-128.png")}"' in page_text
+    og_image = metadata.get('og:image')
+    assert og_image == SITE + 'og/og-companies-house.png', f'{COMPANIES_URL}: product share image'
+    assert metadata.get('og:image:alt') == (
+        'UK Companies House: UK company profiles, officers and PSC from the public register, on Apify.'
+    ), f'{COMPANIES_URL}: og:image:alt'
+    assert metadata.get('twitter:image') == og_image, f'{COMPANIES_URL}: twitter:image matches og:image'
+    og_file = root / 'og' / 'og-companies-house.png'
+    assert og_file.is_file(), 'Missing asset: og/og-companies-house.png'
+    og_bytes = og_file.read_bytes()
+    assert og_bytes.startswith(b'\x89PNG\r\n\x1a\n'), 'og/og-companies-house.png: PNG'
+    assert struct.unpack('>II', og_bytes[16:24]) == (1200, 630), 'og/og-companies-house.png: 1200x630'
 
     assert f'<p class="hero__lede">{COMPANIES_HOME_LEDE}</p>' in home_text, 'homepage intro'
     assert 'starting with Chrome extensions' not in home_text, 'retired homepage intro'

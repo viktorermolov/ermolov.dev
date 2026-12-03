@@ -13,6 +13,8 @@ store: "Apify Store"
 status: "live"
 storeURL: "https://apify.com/vermolov/companies-house?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=companies-house"
 ctaLabel: "Open on the Apify Store"
+ogImage: "og/og-companies-house.png"
+ogImageAlt: "UK Companies House: UK company profiles, officers and PSC from the public register, on Apify."
 ---
 
 *This actor is not affiliated with or endorsed by Companies House or the UK Government.*
