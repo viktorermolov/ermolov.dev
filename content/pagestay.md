@@ -1,5 +1,5 @@
 ---
-# Product page for Pagestay 1.0.5. Fields are documented in content/clipstay.md.
+# Product page for Pagestay 1.1.0. Fields are documented in content/clipstay.md.
 # Live in the Chrome Web Store since 1.0.0: the page shows "Add to Chrome" with `storeURL`
 # (the ID-only store address, no slug) and `itemID`.
 title: "Pagestay — Page Notes for Websites in the Side Panel"
@@ -14,9 +14,11 @@ url: "/pagestay/"
 type: "project"
 schemaType: "SoftwareApplication"
 status: "live"
-version: "1.0.5"
+version: "1.1.0"
 whatsNew:
-  - "The Import file picker now has a visible name, \"Choose a Pagestay JSON export\". Nothing is written until you confirm, as before."
+  - "After three days and three visits in which you saved a note, the side panel asks once for a Chrome Web Store rating. Rate Pagestay opens the store reviews; Not now dismisses it. It is not shown the first time you open the panel, and it does not come back."
+  - "Japanese and Simplified Chinese follow Chrome's language. English is unchanged."
+  - "Get Pro ($4.99) and the bundle ($6.99) open the new checkout pages. Adding Clipstay Pro for $2 is unchanged."
 store: "Chrome Web Store"
 itemID: "lehddjgolnpdbmmijbefdffhblbgiejj"
 storeURL: "https://chromewebstore.google.com/detail/lehddjgolnpdbmmijbefdffhblbgiejj"
