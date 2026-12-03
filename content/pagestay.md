@@ -1,5 +1,5 @@
 ---
-# Product page for Pagestay 1.0.5. Fields are documented in content/clipstay.md.
+# Product page for Pagestay. Fields are documented in content/clipstay.md.
 # Live in the Chrome Web Store since 1.0.0: the page shows "Add to Chrome" with `storeURL`
 # (the ID-only store address, no slug) and `itemID`.
 title: "Pagestay — Page Notes for Websites in the Side Panel"
@@ -13,10 +13,13 @@ weight: 2
 url: "/pagestay/"
 type: "project"
 schemaType: "SoftwareApplication"
+appLanguages: ["en", "ja", "zh-CN"]
 status: "live"
-version: "1.0.5"
+version: "1.1.0"
 whatsNew:
-  - "The Import file picker now has a visible name, \"Choose a Pagestay JSON export\". Nothing is written until you confirm, as before."
+  - "After three days and three visits in which you saved a note, the side panel asks once for a Chrome Web Store rating. Rate Pagestay opens the store reviews; Not now dismisses it. It is not shown the first time you open the panel, and it does not come back."
+  - "Japanese and Simplified Chinese follow Chrome's language. English is unchanged."
+  - "Get Pro ($4.99) and the bundle ($6.99) open the new checkout pages. Adding Clipstay Pro for $2 is unchanged."
 store: "Chrome Web Store"
 itemID: "lehddjgolnpdbmmijbefdffhblbgiejj"
 storeURL: "https://chromewebstore.google.com/detail/lehddjgolnpdbmmijbefdffhblbgiejj"
@@ -56,7 +59,8 @@ features:
   - "Pro: folders and tags"
   - "Pro: rule notes that show a matching note when the panel opens"
   - "Pro: scheduled local backups"
-proPlan: "Pro: $4.99 one-time, no subscription. It adds search inside notes and tags, folders and tags, rule notes and scheduled backups. Pagestay and Clipstay together are $6.99 as a bundle, which unlocks Pro in both. You activate Pro by entering your purchase email once. 30-day refund, no questions asked. Prices are in US dollars and include any tax. Pro is sold through Link (Sold through Link, LLC, an affiliate of Stripe), the merchant of record, so your statement shows LINK.COM* ERMOLOV.DEV (your bank or app may shorten it)."
+  - "Interface in English, Japanese and Simplified Chinese (follows Chrome's language)"
+proPlan: "Pro: $4.99 one-time, no subscription. It adds search inside notes and tags, folders and tags, rule notes and scheduled backups. Pagestay and Clipstay together are $6.99 as a bundle, which unlocks Pro in both. Pagestay Pro owners can add Clipstay Pro for $2 in Options → Plan. You activate Pro by entering your purchase email once. 30-day refund, no questions asked. Prices are in US dollars and include any tax. Pro is sold through Link (Sold through Link, LLC, an affiliate of Stripe), the merchant of record, so your statement shows LINK.COM* ERMOLOV.DEV (your bank or app may shorten it)."
 refundsURL: "/pagestay/refunds/"
 freePlan: "The free plan has unlimited notes in the side panel, page and site notes, autosave, version history, a 30-day trash, a title filter and export to JSON or Markdown. Your existing notes are never locked, and restoring them is never gated, with or without Pro."
 goodToKnow:
