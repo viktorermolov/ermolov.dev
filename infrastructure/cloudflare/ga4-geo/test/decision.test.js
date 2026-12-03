@@ -368,33 +368,64 @@ function gaLogs(lines) {
   });
 }
 
-async function logged(request, origin, Rewriter) {
+const CONSOLE_METHODS = ["log", "info", "warn", "error", "debug"];
+
+function captureConsole() {
   const lines = [];
-  const original = console.log;
-  console.log = (...args) => {
-    lines.push(args.map(String).join(" "));
+  const originals = {};
+  for (const method of CONSOLE_METHODS) {
+    originals[method] = console[method];
+    console[method] = (...args) => {
+      lines.push(args.map(String).join(" "));
+    };
+  }
+  return {
+    lines,
+    restore() {
+      for (const method of CONSOLE_METHODS) {
+        console[method] = originals[method];
+      }
+    },
   };
+}
+
+async function logged(request, origin, Rewriter) {
+  const capture = captureConsole();
   try {
     const result = await run(
       request,
       origin,
       Rewriter === undefined ? recordingRewriter(freshLog()) : Rewriter,
     );
-    return { result, lines, decisions: gaLogs(lines) };
+    return { result, lines: capture.lines, decisions: gaLogs(capture.lines) };
   } finally {
-    console.log = original;
+    capture.restore();
   }
+}
+
+function assertNoIdentifyingConsoleOutput(raw) {
+  assert.equal(raw.includes("203.0.113.10"), false);
+  assert.equal(/\b(?:\d{1,3}\.){3}\d{1,3}\b/.test(raw), false);
+  assert.equal(raw.includes("Mozilla"), false);
+  assert.equal(raw.includes("secret-browser"), false);
+  assert.equal(raw.includes("session=secret"), false);
+  assert.equal(raw.includes("utm_source"), false);
+  assert.equal(raw.includes("?"), false);
+  assert.equal(raw.includes("http"), false);
+  assert.equal(raw.includes("cookie"), false);
+  assert.equal(raw.includes("user-agent"), false);
 }
 
 function assertDecisionLog(parsed, expected, raw) {
   assert.deepEqual(Object.keys(parsed).sort(), ["country", "ga", "gpc", "had_snippet"]);
   assert.deepEqual(parsed, expected);
-  assert.equal(/\b(?:\d{1,3}\.){3}\d{1,3}\b/.test(raw), false);
-  assert.equal(raw.includes("Mozilla"), false);
-  assert.equal(raw.includes("?"), false);
-  assert.equal(raw.includes("http"), false);
-  assert.equal(raw.includes("cookie"), false);
-  assert.equal(raw.includes("user-agent"), false);
+  assertNoIdentifyingConsoleOutput(raw);
+}
+
+function assertSingleDecisionLog(got, expected) {
+  assert.equal(got.lines.length, 1, JSON.stringify(got.lines));
+  assert.equal(got.decisions.length, 1);
+  assertDecisionLog(got.decisions[0], expected, got.lines.join("\n"));
 }
 
 test("each HTML response logs one GA decision and nothing identifying", async () => {
@@ -427,35 +458,38 @@ test("each HTML response logs one GA decision and nothing identifying", async ()
 
   for (const item of cases) {
     const got = await logged(item.request, item.origin);
-    assert.equal(got.decisions.length, 1, item.ga + " " + item.country);
-    assertDecisionLog(got.decisions[0], {
+    assertSingleDecisionLog(got, {
       ga: item.ga,
       country: item.country,
       gpc: item.gpc,
       had_snippet: item.had_snippet,
-    }, got.lines[0]);
+    });
   }
 
   const plain = await logged(makeRequest({ country: "US" }), {
     headers: { get: () => "text/plain" },
     body: "hello",
   });
+  assert.deepEqual(plain.lines, []);
   assert.deepEqual(plain.decisions, []);
 
   const usKeep = await logged(makeRequest({ country: "US" }), withSnippet);
-  assert.equal(usKeep.decisions.length, 1);
-  assert.equal(usKeep.decisions[0].ga, "keep");
+  assertSingleDecisionLog(usKeep, {
+    ga: "keep",
+    country: "US",
+    gpc: false,
+    had_snippet: true,
+  });
   assert.equal(usKeep.decisions.filter((line) => line.ga === "inject").length, 0);
   assert.equal((typeof usKeep.result.text === "function" ? await usKeep.result.text() : usKeep.result.body).match(/googletagmanager\.com\/gtag\/js/g).length, 1);
 
   const usNone = await logged(makeRequest({ country: "US" }), withoutSnippet, null);
-  assert.equal(usNone.decisions.length, 1);
-  assertDecisionLog(usNone.decisions[0], {
+  assertSingleDecisionLog(usNone, {
     ga: "none",
     country: "US",
     gpc: false,
     had_snippet: false,
-  }, usNone.lines[0]);
+  });
   assert.equal(usNone.result, withoutSnippet);
 });
 
