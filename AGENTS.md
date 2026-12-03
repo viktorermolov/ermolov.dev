@@ -4,7 +4,7 @@ Read the canonical [development standards](https://github.com/viktorermolov/dev-
 
 Product changes go to release/*; release/* merges to master only after release approval; only documentation edits go straight to master.
 
-A `process: ` title skips the issue-link requirement and the release-branch paid-flow gate only when every changed file matches `.github/process-allowlist.txt` (`*.md`, `docs/**`, and non-executable `.github` templates) and none is a product/paid-flow path, workflow, or gate/checker file. Mixed, product, workflow, or gate diffs still need `Closes #N` and `release/*`.
+A `process: ` title skips the issue-link requirement and the release-branch paid-flow gate only when every changed file matches `.github/process-allowlist.txt` (`*.md`, `docs/**`, and `.github/**`, including workflows and gate/checker scripts). Any product, runtime, source, or paid-flow content path still needs `Closes #N` and `release/*`.
 
 Paid-flow paths (also listed in `.github/paid-flow-paths.txt`) are product changes for this rule:
 

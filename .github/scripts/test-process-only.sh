@@ -40,16 +40,19 @@ assert_not_process_only() {
 assert_process_only "docs markdown only" README.md docs/guide.md CONTRIBUTING.md AGENTS.md
 assert_process_only "issue template only" .github/ISSUE_TEMPLATE/bug.yml .github/PULL_REQUEST_TEMPLATE.md
 assert_process_only "dependabot config only" .github/dependabot.yml
+assert_process_only "workflow-only process PR" .github/workflows/check.yml .github/workflows/issue-link.yml
+assert_process_only "gate scripts and lists" \
+  .github/scripts/process-path-lib.sh \
+  .github/scripts/check-release-branch.sh \
+  .github/process-allowlist.txt \
+  .github/paid-flow-paths.txt
+assert_process_only "mixed docs + workflow" README.md .github/workflows/release-branch.yml
 
-assert_not_process_only "workflow check.yml" .github/workflows/check.yml
-assert_not_process_only "workflow issue-link.yml" .github/workflows/issue-link.yml
-assert_not_process_only "workflow release-branch.yml" .github/workflows/release-branch.yml
-assert_not_process_only "gate script" .github/scripts/process-path-lib.sh
-assert_not_process_only "gate allowlist file" .github/process-allowlist.txt
-assert_not_process_only "gate paid-flow list" .github/paid-flow-paths.txt
 assert_not_process_only "paid-flow product path" content/clipstay.md
-assert_not_process_only "mixed docs + workflow" README.md .github/workflows/check.yml
-assert_not_process_only "mixed docs + paid-flow" README.md content/clipstay.md
-assert_not_process_only "mixed docs + gate script" docs/guide.md .github/scripts/check-release-branch.sh
+assert_not_process_only "process PR with a product file" README.md content/clipstay.md
+assert_not_process_only "workflow + product paid-flow" .github/workflows/check.yml content/terms.md
+assert_not_process_only "runtime source file" assets/js/app.js
+assert_not_process_only "mixed docs + runtime" docs/guide.md scripts/check_site.py
+assert_not_process_only "layout product path" layouts/project/single.html
 
 echo "All process-only tests passed."

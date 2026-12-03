@@ -8,7 +8,7 @@ Every issue gets exactly two labels: one type (`bug`, `enhancement`, `documentat
 
 Use the issue forms when they apply. A documentation issue must include a `file:line` reference (for example `README.md:12`).
 
-Every pull request must include `Closes #N` (or `Fixes #N` / `Resolves #N`) in its description, except process and rule PRs whose title starts with `process: ` and whose diff is only docs/process paths (see `.github/process-allowlist.txt`: `*.md`, `docs/**`, and non-executable `.github` templates such as `ISSUE_TEMPLATE/**`) with no product/paid-flow paths and no workflow or gate/checker files. Those carry no issue. A pull request that changes a product/paid-flow path, a workflow, or a gate script still needs `Closes #N` and the release-branch rule, even with a `process: ` title. Open the issue first when one is required, then the pull request.
+Every pull request must include `Closes #N` (or `Fixes #N` / `Resolves #N`) in its description, except process and rule PRs whose title starts with `process: ` and whose diff is only non-product paths (see `.github/process-allowlist.txt`: `*.md`, `docs/**`, and `.github/**`, including workflows and gate/checker scripts). Those carry no issue. A pull request that changes a product, runtime, source, or paid-flow content path still needs `Closes #N` and the release-branch rule, even with a `process: ` title. Open the issue first when one is required, then the pull request.
 
 ### When work is taken
 

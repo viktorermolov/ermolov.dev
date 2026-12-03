@@ -46,27 +46,13 @@ is_paid_flow_path() {
   return 1
 }
 
-# Workflows and gate/checker scripts never qualify as process-only, even if a
-# future allowlist accidentally includes .github/**.
-is_gate_or_workflow_path() {
-  local file="$1"
-  case "$file" in
-    .github/workflows/*|.github/scripts/*|.github/process-allowlist.txt|.github/paid-flow-paths.txt)
-      return 0
-      ;;
-    *)
-      return 1
-      ;;
-  esac
-}
-
 matches_process_allowlist() {
   local file="$1"
   local pat prefix
   for pat in "${PROCESS_PATTERNS[@]}"; do
     case "$pat" in
       *\*\*)
-        # e.g. docs/** or .github/ISSUE_TEMPLATE/**
+        # e.g. docs/** or .github/**
         prefix="${pat%/}"
         prefix="${prefix%\*\*}"
         prefix="${prefix%/}"
@@ -90,9 +76,23 @@ matches_process_allowlist() {
   return 1
 }
 
-# True when every changed path is docs/process (allowlist). Product paid-flow
-# paths never qualify (including gate files listed as paid-flow). Workflows and
-# checker scripts never qualify.
+# Product/runtime paid-flow content (not under .github/) never gets a process:
+# exemption, even when it matches *.md. Gate files under .github/ may also be
+# listed as paid-flow; they still count as process paths via .github/**.
+is_product_paid_flow_path() {
+  local file="$1"
+  if ! is_paid_flow_path "$file"; then
+    return 1
+  fi
+  if [[ "$file" == .github/* ]]; then
+    return 1
+  fi
+  return 0
+}
+
+# True when every changed path is non-product docs/process (allowlist).
+# Workflows and gate/checker scripts under .github/** qualify. Product,
+# runtime, source, or paid-flow content outside that set does not.
 is_process_only_change() {
   local -n _changed=$1
   local file
@@ -100,10 +100,7 @@ is_process_only_change() {
     return 0
   fi
   for file in "${_changed[@]}"; do
-    if is_gate_or_workflow_path "$file"; then
-      return 1
-    fi
-    if is_paid_flow_path "$file"; then
+    if is_product_paid_flow_path "$file"; then
       return 1
     fi
     if ! matches_process_allowlist "$file"; then

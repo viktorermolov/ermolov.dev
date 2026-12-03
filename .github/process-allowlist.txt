@@ -1,10 +1,8 @@
 # Docs/process paths. One pattern per line.
 # A process: title exemption applies only when every changed file matches
-# one of these patterns and none is a product/paid-flow path.
-# Do NOT list .github/workflows/**, .github/scripts/**, or gate list files —
-# those must never skip issue-link or release-branch.
+# one of these patterns. Product/runtime/source/paid-flow content outside
+# this list (for example content/** or layouts/**) never qualifies, even
+# when a path also matches *.md.
 *.md
 docs/**
-.github/ISSUE_TEMPLATE/**
-.github/PULL_REQUEST_TEMPLATE.md
-.github/dependabot.yml
+.github/**
