@@ -108,6 +108,8 @@ p { margin: 0 0 1em; }
 a.chip { text-decoration: none; }
 a.chip:hover { text-decoration: none; }
 a.chip--live { color: var(--on-accent); }
+/* Keep product chips distinct when a Latest articles card hover uses --tint. */
+.latest-articles a:hover .chip { background: var(--surface); }
 
 /* Hero */
 .hero { padding-block: clamp(48px, 7vw, 96px) clamp(32px, 4vw, 56px); }
@@ -164,7 +166,8 @@ a.chip--live { color: var(--on-accent); }
 
 /* Latest articles (homepage) */
 .latest-articles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
-.latest-articles a { display: flex; flex-direction: column; gap: 12px; min-height: 44px; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; transition: background-color .15s; }
+.latest-articles > li { min-width: 0; display: flex; }
+.latest-articles a { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 44px; padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: inherit; text-decoration: none; transition: background-color .15s; }
 .latest-articles a:hover { background: var(--tint); text-decoration: none; }
 .latest-articles h3 { font-family: var(--font-display); font-size: clamp(1.25rem, 2vw, 1.55rem); font-weight: 700; letter-spacing: -.02em; color: var(--ink); line-height: 1.2; }
 .latest-articles__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: 0; font-family: var(--font-display); font-size: .95rem; color: var(--muted); }
@@ -174,7 +177,15 @@ a.chip--live { color: var(--on-accent); }
 .guides-list a { display: grid; gap: 4px; align-content: center; min-height: 44px; padding: 10px 12px; margin: 0 -12px; border-radius: 10px; color: inherit; text-decoration: none; transition: background-color .15s; }
 .guides-list a:hover { background: var(--tint); text-decoration: none; }
 .guides-list__title { font-family: var(--font-display); font-weight: 600; color: var(--ink); }
-.guides-list__desc { font-size: .95rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.guides-list__desc {
+  font-size: .95rem;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
 
 /* Contact band */
 .contact { background: var(--band); color: var(--on-band); padding-block: clamp(64px, 10vw, 128px); }
