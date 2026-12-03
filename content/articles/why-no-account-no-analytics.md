@@ -3,7 +3,7 @@ aliases:
   - /notes/why-no-account-no-analytics/
 title: "Why Clipstay and Pagestay have no account and no analytics"
 description: "Clipstay and Pagestay keep your clips and notes on this computer. They have no account and no analytics. Pro is unlocked by entering a purchase email once."
-date: 2026-12-09
+date: 2026-12-03
 publishDate: 2026-12-03
 weight: 9
 product:
