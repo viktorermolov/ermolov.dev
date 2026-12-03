@@ -83,6 +83,7 @@ ARTICLE_SLUGS = (
     'copied-text-and-page-notes-chrome',
     'workspace-mcp',
     'clipboard-permissions-chrome',
+    'why-no-account-no-analytics',
 )
 # product front matter per article (#152 step 1 / #153 Guides). Lists are multi-product.
 ARTICLE_PRODUCTS = {
@@ -95,6 +96,7 @@ ARTICLE_PRODUCTS = {
     'copied-text-and-page-notes-chrome': ('clipstay', 'pagestay'),
     'workspace-mcp': ('workspace-mcp',),
     'clipboard-permissions-chrome': ('clipstay',),
+    'why-no-account-no-analytics': ('clipstay', 'pagestay'),
 }
 PRIMARY_NAV = re.compile(r'<nav class="site-nav"[^>]*>(.*?)</nav>', re.DOTALL)
 VALID_ARTICLE_PRODUCTS = frozenset({
