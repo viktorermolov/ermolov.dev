@@ -1,6 +1,10 @@
 {{- $title := cond .IsHome .Site.Title (or .Params.seoTitle (printf "%s · %s" .Title .Site.Params.brand)) -}}
 {{- $desc := or .Params.description .Site.Params.description -}}
-{{- $ogImage := absURL (or .Params.ogImage .Site.Params.ogImage "og/og-default.png") -}}
+{{- $ogPath := or .Params.ogImage .Site.Params.ogImage "og/og-default.png" -}}
+{{- $ogImage := absURL $ogPath -}}
+{{- if or (strings.HasPrefix $ogPath "/img/") (strings.HasPrefix $ogPath "img/") -}}
+  {{- $ogImage = absURL (partial "img-url.html" $ogPath) -}}
+{{- end -}}
 {{- $ogAlt := or .Params.ogImageAlt .Site.Params.ogImageAlt -}}
 {{- $isArticle := and .IsPage (eq .Section "articles") -}}
 {{- $isProject := eq .Params.schemaType "SoftwareApplication" -}}
@@ -50,10 +54,11 @@
 <meta name="twitter:image:alt" content="{{ $ogAlt }}">
 
 <!-- Favicons + PWA -->
-<link rel="icon" href="/img/favicon.ico" sizes="any">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-<link rel="manifest" href="/site.webmanifest">
+<link rel="icon" href="{{ partial "img-url.html" "/img/favicon.ico" }}" sizes="any">
+<link rel="icon" href="{{ partial "img-url.html" "/img/favicon.svg" }}" type="image/svg+xml">
+<link rel="apple-touch-icon" href="{{ partial "img-url.html" "/img/apple-touch-icon.png" }}">
+{{- $manifest := resources.Get "site.webmanifest" | resources.ExecuteAsTemplate "site.webmanifest" . -}}
+<link rel="manifest" href="{{ $manifest.RelPermalink }}">
 
 <!-- Self-hosted variable fonts, Latin subsets, OFL-1.1 (see /fonts/*-OFL.txt): Bricolage Grotesque for headings and interface, Newsreader for reading text. -->
 <link rel="preload" href="/fonts/BricolageGrotesque-Latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -128,7 +133,7 @@
     "description" $desc
     "applicationCategory" "BrowserApplication"
     "operatingSystem" "Chrome"
-    "image" (absURL .Params.icon)
+    "image" (absURL (partial "img-url.html" .Params.icon))
     "screenshot" $shots
     "featureList" .Params.features
     "inLanguage" $appLanguage

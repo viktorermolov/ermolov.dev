@@ -57,6 +57,22 @@ BRAND = 'Viktor E.'
 ARTICLES_SECTION = SITE + 'articles/'
 ARTICLES_FEED = SITE + 'articles/index.xml'
 ATOM_LINK = '{http://www.w3.org/2005/Atom}link'
+REPO_ROOT = Path(__file__).resolve().parents[1]
+# Built HTML must reference static/img files with ?v=<first 12 hex of md5>.
+STATIC_IMG_REF = re.compile(
+    r'(?:https://ermolov\.dev)?(/img/[^\s"\'<>?]+)(?:\?v=([0-9a-f]+))?'
+)
+STATIC_IMG_VERSION_LEN = 12
+
+
+def versioned_static_img(path):
+    """Return `/img/...?v=<md5[:12]>` for a site path under static/img/."""
+    if not path.startswith('/img/'):
+        raise AssertionError(f'expected /img/... path, got {path!r}')
+    asset = REPO_ROOT / 'static' / path.lstrip('/')
+    assert asset.is_file(), f'Missing static asset: {path}'
+    digest = hashlib.md5(asset.read_bytes()).hexdigest()[:STATIC_IMG_VERSION_LEN]
+    return f'{path}?v={digest}'
 ARTICLE_SLUGS = (
     'clipboard-history-chrome',
     'notes-on-a-website-chrome',
@@ -901,9 +917,9 @@ def check_workspace_mcp(root, results, home_text):
     assert 'chip--live' not in row, 'homepage Workspace MCP card has no filled status pill'
     assert row.count('>GitHub</a>') == 1, 'homepage Workspace MCP card: one GitHub action'
     assert '>Learn more</a>' in row and '>Read the article</a>' in row
-    assert 'src="/img/workspace-mcp/icon-128.png"' in row
+    assert f'src="{versioned_static_img("/img/workspace-mcp/icon-128.png")}"' in row
     assert 'alt=""' in row
-    assert f'src="/img/workspace-mcp/dashboard.webp"' in row
+    assert f'src="{versioned_static_img("/img/workspace-mcp/dashboard.webp")}"' in row
     assert f'alt="{WORKSPACE_ALT}"' in row
     row_page = Page()
     row_page.feed(row)
@@ -1234,7 +1250,7 @@ def check_companies_house(root, results, home_text):
     assert all(not urlsplit(link).query and not urlsplit(link).fragment for link in gov_links)
     assert 'write to ' in page_text and 'viktor@ermolov.dev' in page_text
     assert page_text.count('<!--email_off-->') == page_text.count('<!--/email_off-->')
-    assert 'src="/img/companies-house/icon-128.png"' in page_text
+    assert f'src="{versioned_static_img("/img/companies-house/icon-128.png")}"' in page_text
 
     assert f'<p class="hero__lede">{COMPANIES_HOME_LEDE}</p>' in home_text, 'homepage intro'
     assert 'starting with Chrome extensions' not in home_text, 'retired homepage intro'
@@ -1288,25 +1304,25 @@ HERO_PRODUCTS = (
         'name': 'Clipstay',
         'caption': 'Clipboard history for Chrome',
         'href': '/clipstay/',
-        'icon': '/img/clipstay/icon-128.png',
+        'icon': versioned_static_img('/img/clipstay/icon-128.png'),
     },
     {
         'name': 'Pagestay',
         'caption': 'Page notes in the side panel',
         'href': '/pagestay/',
-        'icon': '/img/pagestay/icon-128.png',
+        'icon': versioned_static_img('/img/pagestay/icon-128.png'),
     },
     {
         'name': 'Workspace MCP',
         'caption': 'Task board for AI agents',
         'href': '/workspace-mcp/',
-        'icon': '/img/workspace-mcp/icon-128.png',
+        'icon': versioned_static_img('/img/workspace-mcp/icon-128.png'),
     },
     {
         'name': 'UK Companies House',
         'caption': 'Apify actor',
         'href': '/companies-house/',
-        'icon': '/img/companies-house/icon-128.png',
+        'icon': versioned_static_img('/img/companies-house/icon-128.png'),
     },
 )
 
@@ -1511,6 +1527,62 @@ def check_product_responsive_shots(root, results):
         )
         assert 'srcset=' in home_row and 'project__shot' in home_row, (
             f'homepage {slug} card uses a responsive screenshot')
+
+
+def check_static_img_versions(root):
+    """Every built reference to a static/img file carries a matching ?v= content hash.
+
+    DigitalOcean deploys do not purge Cloudflare. Same-path replacements of files under
+    static/img/ would otherwise stay a stale edge HIT for up to s-maxage. HTML points at
+    `/img/...?v=<md5[:12]>`, so a changed file gets a new cache key. The bare path can
+    still be edge-cached until purged or expired; versioned URLs avoid needing that for
+    page-referenced assets.
+    """
+    root = Path(root).resolve()
+    static_img = REPO_ROOT / 'static' / 'img'
+    assert static_img.is_dir(), 'static/img must exist'
+    expected = {
+        '/img/' + path.relative_to(static_img).as_posix(): hashlib.md5(path.read_bytes()).hexdigest()[
+            :STATIC_IMG_VERSION_LEN
+        ]
+        for path in static_img.rglob('*')
+        if path.is_file()
+    }
+    assert expected, 'static/img must contain at least one file'
+    texts = []
+    for path in root.rglob('*'):
+        if not path.is_file():
+            continue
+        if path.suffix.lower() not in {'.html', '.webmanifest', '.json', '.xml', '.txt'}:
+            continue
+        texts.append((path, path.read_text(encoding='utf-8')))
+    seen = set()
+    for path, text in texts:
+        for match in STATIC_IMG_REF.finditer(text):
+            img_path, version = match.group(1), match.group(2)
+            if img_path not in expected:
+                continue
+            assert version, f'{path}: {img_path} must carry ?v= content hash'
+            assert version == expected[img_path], (
+                f'{path}: {img_path}?v={version} does not match md5[:{STATIC_IMG_VERSION_LEN}] '
+                f'{expected[img_path]}'
+            )
+            seen.add(img_path)
+    # Favicons, product icons and the Workspace MCP dashboard are referenced from HTML.
+    required = {
+        '/img/favicon.ico',
+        '/img/favicon.svg',
+        '/img/apple-touch-icon.png',
+        '/img/icon-192.png',
+        '/img/icon-512.png',
+        '/img/clipstay/icon-128.png',
+        '/img/pagestay/icon-128.png',
+        '/img/workspace-mcp/icon-128.png',
+        '/img/workspace-mcp/dashboard.webp',
+        '/img/companies-house/icon-128.png',
+    }
+    missing = required - seen
+    assert not missing, f'built HTML must version these static/img files: {sorted(missing)}'
 
 
 def check_homepage_card_actions(rows):
@@ -1796,6 +1868,8 @@ def check(root):
             assert robots.can_fetch(crawler, canonical + asset_path), f'Render asset remains crawlable: {asset_path}'
     for asset in ('og/og-default.png', 'og/og-clipstay.png', 'img/favicon.ico', 'img/favicon.svg', 'img/apple-touch-icon.png'):
         assert (root / asset).is_file(), f'Missing asset: {asset}'
+    assert (root / 'site.webmanifest').is_file(), 'Missing asset: site.webmanifest'
+    check_static_img_versions(root)
     print(
         f'PASS: {len(results)} pages; {len(project_urls)} store project page(s), '
         f'{len(SOURCE_PROJECTS)} source project page(s), '
@@ -1869,7 +1943,7 @@ def prove_workspace_copy_pinned(root):
     name_a = f'<a href="/workspace-mcp/">{WORKSPACE_NAME}</a>'
     heading = f'<h1 id="product-title" class="hero__title">{WORKSPACE_TAGLINE}</h1>'
     brand = (
-        '<p class="product-hero__brand"><img src="/img/workspace-mcp/icon-128.png" '
+        f'<p class="product-hero__brand"><img src="{versioned_static_img("/img/workspace-mcp/icon-128.png")}" '
         f'alt="" width="44" height="44"><span>{WORKSPACE_NAME}</span></p>'
     )
     github_class = 'class="btn btn--primary project__link" href="https://github.com/viktorermolov/workspace-mcp?'

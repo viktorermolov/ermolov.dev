@@ -1,0 +1,21 @@
+{{- /*
+  Content-hash version query for files under static/img/.
+
+  Input: path string like "/img/clipstay/icon-128.png" or "img/...".
+  Output: "/img/...?v=<first 12 hex of md5>", so a replaced file gets a new
+  cache key without renaming. Missing files fail the build.
+*/ -}}
+{{- $path := . -}}
+{{- if not (strings.HasPrefix $path "/") -}}
+  {{- $path = printf "/%s" $path -}}
+{{- end -}}
+{{- if not (strings.HasPrefix $path "/img/") -}}
+  {{- errorf "img-url: expected a /img/... path, got %q" $path -}}
+{{- end -}}
+{{- $rel := strings.TrimPrefix "/" $path -}}
+{{- $file := printf "static/%s" $rel -}}
+{{- if not (fileExists $file) -}}
+  {{- errorf "img-url: missing %s" $file -}}
+{{- end -}}
+{{- $bytes := os.ReadFile $file -}}
+{{- printf "%s?v=%s" $path (substr (md5 $bytes) 0 12) -}}

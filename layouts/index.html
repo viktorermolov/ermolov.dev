@@ -15,7 +15,7 @@
           {{- if not $caption }}{{ errorf "%s: hero caption is required" .File.Path }}{{ end }}
           <li>
             <a href="{{ .RelPermalink }}">
-              <img src="{{ or .Params.icon (printf "/img/%s/icon-128.png" $slug) }}" alt="" width="44" height="44">
+              <img src="{{ partial "img-url.html" (or .Params.icon (printf "/img/%s/icon-128.png" $slug)) }}" alt="" width="44" height="44">
               <span class="hero-products__text">
                 <span class="hero-products__name">{{ .Params.name }}</span>
                 <span class="hero-products__caption">{{ $caption }}</span>

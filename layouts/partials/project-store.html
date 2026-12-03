@@ -4,7 +4,7 @@
   cws-url.html would append a second utm_source.
 */ -}}
 {{- $slug := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 -}}
-{{- $icon := .Params.icon | default (printf "/img/%s/icon-128.png" $slug) -}}
+{{- $icon := partial "img-url.html" (.Params.icon | default (printf "/img/%s/icon-128.png" $slug)) -}}
 <section class="product-hero" aria-labelledby="product-title">
   <div class="wrap product-hero__grid product-hero__grid--solo">
     <div class="product-hero__copy">

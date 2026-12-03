@@ -1,5 +1,5 @@
 <article class="project">
-  <img class="project__icon" src="{{ or .Params.icon (printf "/img/%s/icon-128.png" (index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0)) }}" alt="" width="72" height="72" loading="lazy">
+  <img class="project__icon" src="{{ partial "img-url.html" (or .Params.icon (printf "/img/%s/icon-128.png" (index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0))) }}" alt="" width="72" height="72" loading="lazy">
   <div class="project__body">
     <h3 class="project__name"><a href="{{ .RelPermalink }}">{{ .Params.name | default .Title }}</a></h3>
     <p class="project__tagline">{{ .Params.tagline }}</p>
@@ -34,7 +34,7 @@
     "lazy" true
   ) }}
   {{- else -}}
-  <img class="project__shot" src="{{ . }}" alt="{{ $.Params.cardImageAlt }}" width="1280" height="800" loading="lazy">
+  <img class="project__shot" src="{{ partial "img-url.html" . }}" alt="{{ $.Params.cardImageAlt }}" width="1280" height="800" loading="lazy">
   {{- end -}}
   {{- end }}
 </article>
