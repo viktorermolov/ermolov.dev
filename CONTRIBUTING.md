@@ -4,11 +4,11 @@
 
 An issue is a reproducible bug, a new feature, or an enhancement fixable in code or docs; it closes when its PR merges to master; anything else is not an issue.
 
-Every issue gets exactly two labels: one type (`bug`, `enhancement`, `documentation`, `question`, or `security`) and one priority (`priority: critical`, `priority: normal`, or `priority: low`). The `priority: ` prefix is required. When an issue is waiting on a decision from Арина or Viktor, also add `needs-decision` or `blocked`. Those status labels are in addition to the two main labels, not instead of them. Do not add other labels to new issues.
+Every issue gets exactly two labels: one type (`bug`, `enhancement`, `documentation`, `question`, or `security`) and one priority (`priority: critical`, `priority: normal`, or `priority: low`). The `priority: ` prefix is required. When an issue is waiting on a decision, also add `needs-decision` or `blocked`. Those status labels are in addition to the two main labels, not instead of them. Do not add other labels to new issues.
 
 Use the issue forms when they apply. A documentation issue must include a `file:line` reference (for example `README.md:12`).
 
-Every pull request must include `Fixes #N` in its description. A pull request without an issue is not accepted. Open the issue first, then the pull request.
+Every pull request must include `Closes #N` (or `Fixes #N` / `Resolves #N`) in its description, except process and rule PRs whose title starts with `process: `. Those carry no issue. A pull request without an issue is not accepted unless it is a `process: ` PR. Open the issue first when one is required, then the pull request.
 
 ### When work is taken
 
@@ -23,13 +23,13 @@ Every pull request must include `Fixes #N` in its description. A pull request wi
 
 ### Security issues
 
-This repository is public. Do not disclose details of a security issue until a fix exists. A public issue, if any, should have only a general title and a note that the details were sent separately. Send the details privately to Арина or Viktor, outside the public issue.
+This repository is public. Do not disclose details of a security issue until a fix exists. A public issue, if any, should have only a general title and a note that the details were sent separately. Send the details privately outside the public issue.
 
-## Paid-flow release branch
+## Release branch
 
-Paid-flow changes (Stripe links, checkout, pricing, licensing) go only into `release/<version>`; the branch merges to master and is released only after Viktor's decision; other site changes follow the normal gate.
+Product changes go to release/*; release/* merges to master only after release approval; only documentation edits go straight to master.
 
-Paid-flow paths (also listed in `.github/paid-flow-paths.txt`):
+Paid-flow paths (also listed in `.github/paid-flow-paths.txt`) are product changes for this rule:
 
 - `content/terms.md`
 - `content/clipstay.md`

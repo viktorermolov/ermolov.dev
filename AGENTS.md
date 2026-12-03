@@ -2,9 +2,9 @@
 
 Read the canonical [development standards](https://github.com/viktorermolov/dev-standards/blob/master/STANDARDS.md) at the start of work, then [CLAUDE.md](CLAUDE.md) for local technical context and owner approval gates. The filename is retained for compatibility; the guidance is platform-neutral. Exceptions require the owner’s explicit agreement with scope and reason recorded in the repository.
 
-Paid-flow changes (Stripe links, checkout, pricing, licensing) go only into `release/<version>`; the branch merges to master and is released only after Viktor's decision; other site changes follow the normal gate.
+Product changes go to release/*; release/* merges to master only after release approval; only documentation edits go straight to master.
 
-Paid-flow paths (also listed in `.github/paid-flow-paths.txt`):
+Paid-flow paths (also listed in `.github/paid-flow-paths.txt`) are product changes for this rule:
 
 - `content/terms.md`
 - `content/clipstay.md`
