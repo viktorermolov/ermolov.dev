@@ -9,7 +9,7 @@
         <p class="hero__lede">{{ with .Params.lede }}{{ . }}{{ else }}{{ errorf "%s: lede is required" $.File.Path }}{{ end }}</p>
         <div class="button-row">
           <a class="btn btn--primary" href="{{ $github }}">{{ with .Params.sourceLabel }}{{ . }}{{ else }}{{ errorf "%s: sourceLabel is required" $.File.Path }}{{ end }}</a>
-          <a class="btn btn--quiet" href="{{ with .Params.noteURL }}{{ . }}{{ else }}{{ errorf "%s: noteURL is required" $.File.Path }}{{ end }}">Note</a>
+          <a class="btn btn--quiet" href="{{ with .Params.articleURL }}{{ . }}{{ else }}{{ errorf "%s: articleURL is required" $.File.Path }}{{ end }}">Read the article</a>
         </div>
       </div>
       {{- with .Params.cardImage }}
