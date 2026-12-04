@@ -8,7 +8,7 @@ Every issue gets exactly two labels: one type (`bug`, `enhancement`, `documentat
 
 Use the issue forms when they apply. A documentation issue must include a `file:line` reference (for example `README.md:12`).
 
-Every pull request must include `Fixes #N` in its description. A pull request without an issue is not accepted. Open the issue first, then the pull request.
+Open the issue first, then the pull request, with `Closes #N` in its description. The rules for branches, merging and releases are in [AGENTS.md](AGENTS.md).
 
 ### When work is taken
 
