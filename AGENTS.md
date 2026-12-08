@@ -39,7 +39,7 @@ This repository is public. Do not disclose details of a security issue until a f
 
 - A pull request merges only with QA PASS at the head SHA plus green CI (the required `site` check). A new commit voids the PASS, and a green CI run alone is not a PASS.
 - `master` must stay green, and a merge to `master` deploys the site through the hosting platform.
-- Every pull request, including site, article and documentation changes, merges on the merge gate alone; no further approval from Viktor is needed.
+- Every pull request merges on the merge gate alone; no merge or release approval from Viktor is needed. Separately, articles and other copy or positioning under Viktor's name need his approval of the text before merge (see CLAUDE.md).
 
 ## Build and checks
 
