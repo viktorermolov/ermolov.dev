@@ -13,8 +13,8 @@ The accepted claims and legal changes were integrated through [PR #56](https://g
 
 ## Sources and maintenance
 
-The retention decision is [Clipstay #73](https://github.com/viktorermolov/Clipstay/issues/73), implemented with [PR #78](https://github.com/viktorermolov/Clipstay/pull/78). The source review covered getAllClips, addClipNow, Delete/Undo/clear/pin, retention holds, pruneNow and imports; #77 supplied the local recopy/deletion metadata. No new network, permission or Worker behavior follows from these local records.
+The retention decision is Clipstay #73, implemented with PR #78. The source review covered getAllClips, addClipNow, Delete/Undo/clear/pin, retention holds, pruneNow and imports; #77 supplied the local recopy/deletion metadata. No new network, permission or Worker behavior follows from these local records.
 
-Pagestay origin behavior is documented in [PR #61](https://github.com/viktorermolov/Pagestay/pull/61). The site claim/legal diffs and their source/validation evidence remain in #56/#46. The corrected native Plan card is integrated; use [screenshot provenance](../screenshot-provenance-2026-11-04.md) instead of recreating or painting over UI.
+Pagestay origin behavior is documented in PR #61. The site claim/legal diffs and their source/validation evidence remain in #56/#46. The corrected native Plan card is integrated; use [screenshot provenance](../screenshot-provenance-2026-11-04.md) instead of recreating or painting over UI.
 
 For later edits, check product source and accepted behavior together, then run the pinned Hugo build, full site checker and JavaScript syntax checks. Audit for obsolete newest-100 trimming claims and blanket non-deletion promises while preserving unrelated legal facts. Source and cloud/Linux evidence do not establish native desktop, payment or Store acceptance. No integration or image-review step remains in this reference.

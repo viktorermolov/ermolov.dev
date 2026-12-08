@@ -6,7 +6,7 @@ The product and privacy wording was integrated through [PR #53](https://github.c
 
 Preserve automatic clipboard import from other applications and its disable setting. Direct Incognito page capture/import remains excluded, but text left on the shared clipboard can enter a normal popup. Do not promise provenance tracking or exclusion of everything ever copied while paused.
 
-The 1.1.4 contract was checked against corrected [Clipstay PR #71](https://github.com/viktorermolov/Clipstay/pull/71), runtime head `4b487b14bbc24c16632b275c84e838e28df93521`. Its asset-only successor did not alter this runtime. Later retention and local inventory decisions are recorded in [the related reference](clipstay-1.1.4-retention-and-privacy.md).
+The 1.1.4 contract was checked against corrected Clipstay PR #71, runtime head `4b487b14bbc24c16632b275c84e838e28df93521`. Its asset-only successor did not alter this runtime. Later retention and local inventory decisions are recorded in [the related reference](clipstay-1.1.4-retention-and-privacy.md).
 
 ## Source-verified lifecycle and metadata
 

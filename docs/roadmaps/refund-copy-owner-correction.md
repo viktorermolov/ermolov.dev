@@ -12,7 +12,7 @@ Preserve the accepted 1.1.4 retention paragraph, privacy inventory, approved ima
 
 [PR #31](https://github.com/viktorermolov/ermolov.dev/pull/31) removed the assurance from both refund pages and also removed separate retroactive-target-purchase assurances. Commit [db476714](https://github.com/viktorermolov/ermolov.dev/commit/db476714c089ba44d21857a2adec872fd90bb839) reintroduced it during PR #46's retention reconciliation; neither parent contained it. It was corrected before that preparation release reached production.
 
-Implementation facts and retention decisions do not authorize restoring copy the owner removed. The full trace and exact source diff remain in PR #58 rather than being repeated here.
+Do not restore the removed assurance copy. The full trace and exact source diff remain in PR #58 rather than being repeated here.
 
 ## Regression protection and limits
 
