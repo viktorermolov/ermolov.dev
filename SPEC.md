@@ -19,7 +19,7 @@ One markdown file per product under `content/`, listed on the homepage sorted by
 | Workspace MCP | `/workspace-mcp/` | Open-source MCP server; `layout: source`; `schemaType: WebPage` |
 | UK Companies House | `/companies-house/` | Apify actor; `schemaType: WebPage`; status `live` |
 
-Product status values are `pending-review`, `live`, or `archived`. Until `live`, the site shows a coming-soon chip and no store link. Icons live under `static/img/<slug>/`; screenshot masters for responsive `srcset` live under `assets/img/<slug>/`.
+Product status values are `pending-review`, `live`, or `archived`. Products that are not `live` show a status chip: `archived` shows "Archived", and `pending-review` (and any other non-live status) shows a coming-soon chip with no store link. Icons live under `static/img/<slug>/`; screenshot masters for responsive `srcset` live under `assets/img/<slug>/`.
 
 ### Product companion pages
 

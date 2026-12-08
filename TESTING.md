@@ -57,8 +57,8 @@ Runs on pull requests and on pushes to `master`. Job id is `site` (required chec
 1. Check out with full git history (`fetch-depth: 0`; sitemap lastmod uses git)
 2. Install the pinned Hugo extended binary with checksum verification
 3. `hugo --environment production --destination "$RUNNER_TEMP/site"`
-4. `python3 scripts/check_site.py`
-5. `python3 scripts/check_email_obfuscation.py`
+4. `python3 scripts/check_site.py "$RUNNER_TEMP/site"`
+5. `python3 scripts/check_email_obfuscation.py "$RUNNER_TEMP/site"`
 6. `python3 scripts/check_security_headers.py`
 7. `python3 scripts/check_canonical_redirects.py`
 8. `node --check assets/js/app.js`
