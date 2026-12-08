@@ -15,11 +15,11 @@ node --check assets/js/app.js
 
 ## Structure
 
-- `content/`: product pages (one markdown file per product, `type: project`) and the Clipstay and Pagestay privacy policies. Articles go in `content/articles/` and are published; the homepage Articles section appears when at least one published article exists. That section's RSS feed is `/articles/index.xml`. Old `/notes/<slug>/` paths stay as aliases that refresh to the matching article.
+- `content/`: product pages (one markdown file per product, `type: project`), the Clipstay and Pagestay privacy, refund and alternatives pages, and the site-wide privacy policy and Terms of Sale. Articles go in `content/articles/` and are published; the homepage Articles section appears when at least one published article exists. That section's RSS feed is `/articles/index.xml`. Old `/notes/<slug>/` paths stay as aliases that refresh to the matching article.
 - `layouts/`, `assets/`, `static/`: Hugo templates, CSS, browser JS, fonts, images.
 - `config.toml`: public site information, Cloudflare analytics token and GA4 measurement ID (not credentials).
 - `scripts/check_site.py`: checks the generated site (links, SEO, structured data, project pages), including that old `/notes/` aliases still redirect.
-- `docs/`: operations notes (Cloudflare edge rules).
+- `docs/`: operations notes (Cloudflare edge rules and the GA4 geo Worker) and dated release records. `infrastructure/cloudflare/ga4-geo/`: the GA4 geo Worker and its tests. Full check list: [TESTING.md](TESTING.md).
 
 ## Add a product
 

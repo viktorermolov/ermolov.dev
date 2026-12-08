@@ -153,7 +153,7 @@ Redeploy the previous site commit through GitHub/DigitalOcean.
 
 Cloudflare Web Analytics measures visits and performance with a public token (`analyticsToken` in `config.toml`; not a secret). The beacon stays in the Hugo HTML.
 
-Google Analytics 4 uses measurement ID `G-CV3FSD2MY4` (`gaMeasurementId` in `config.toml`; the same constant is in the Worker). This follow-up removes the official gtag.js snippet from the Hugo template. The Worker [ga4-geo](../infrastructure/cloudflare/ga4-geo/) is the only place that adds it, and only when measurement is allowed:
+Google Analytics 4 uses measurement ID `G-CV3FSD2MY4` (`gaMeasurementId` in `config.toml`; the same constant is in the Worker). The Hugo template does not contain the official gtag.js snippet. The Worker [ga4-geo](../infrastructure/cloudflare/ga4-geo/) is the only place that adds it, and only when measurement is allowed:
 
 - `request.cf.country` is a two-letter code, and it is not empty, `XX`, or `T1`;
 - that code is outside the blocked set: the EU27, Iceland (`IS`), Liechtenstein (`LI`), Norway (`NO`), the United Kingdom (`GB`), Switzerland (`CH`), the EU outermost regions Cloudflare reports on their own (`GF` French Guiana, `GP` Guadeloupe, `MQ` Martinique, `RE` Réunion, `YT` Mayotte, `MF` Saint Martin), Åland (`AX`), Gibraltar (`GI`), and the Crown Dependencies Jersey (`JE`), Guernsey (`GG`), and the Isle of Man (`IM`);
@@ -167,13 +167,13 @@ This Worker is Workers Free only: no KV, D1, R2, Durable Objects, Queues, Analyt
 
 Wrangler 4.169.1 cannot set the route fail-open flag (`request_limit_fail_open` is not in its config schema). The flag defaults to `false`. The desired value is recorded in [routes.json](../infrastructure/cloudflare/ga4-geo/routes.json) and must be applied with the API after every deploy. With the flag `true`, a request that hits the Free daily limit (100,000 requests per account, Error 1027) bypasses the Worker and is served from origin. After this follow-up is merged, that origin HTML has no gtag, so fail-open serves no GA. Before it is merged, origin HTML still contains gtag, which is today's behaviour. Inside the Worker, `ctx.passThroughOnException()` is armed before the origin fetch, and any exception during injection or removal returns the origin response already in hand. `passThroughOnException` does not cover CPU or memory limits (Error 1102). Those are not the same switch as the route flag.
 
-Step 3 of the rollout is this change, merged in one window with [#110](https://github.com/viktorermolov/ermolov.dev/pull/110), and not before #110. Do not merge it until the Worker from [#111](https://github.com/viktorermolov/ermolov.dev/pull/111) is deployed and the step 2 checks have passed. After this merge the origin HTML has no gtag.
+The rollout below is complete: the Worker from [#111](https://github.com/viktorermolov/ermolov.dev/pull/111) is deployed, and the snippet was removed from the template together with [#110](https://github.com/viktorermolov/ermolov.dev/pull/110). The origin HTML has no gtag.
 
 ### Rollout
 
 Workers Free only: no DNS or SSL changes. Both routes fail open. This repository's CI does not deploy the Worker. Rollback is removing the routes.
 
-Step 1. Merge this pull request ([#111](https://github.com/viktorermolov/ermolov.dev/pull/111)). The published HTML still contains the gtag snippet.
+Step 1 (done). [#111](https://github.com/viktorermolov/ermolov.dev/pull/111) merged; at that point the published HTML still contained the gtag snippet.
 
 Step 2. After that merge, deploy script `ermolov-ga4-geo` and both routes, then set fail-open before treating the deploy as finished. From the repository root, with a token that can edit Workers scripts and routes on this zone (do not print the token):
 
@@ -215,9 +215,9 @@ Verify with a fresh query string and user agent `ermolov-release-check/1.0 (+htt
 - Germany (`DE`), the United Kingdom (`GB`), and Switzerland (`CH`) have no `googletagmanager.com` and no `gtag(`;
 - `Sec-GPC: 1` has no gtag.
 
-Step 3. On the same day as step 2, merge [#110](https://github.com/viktorermolov/ermolov.dev/pull/110) and this pull request, which removes the snippet from `layouts/partials/head.html`, in one window. The disclosure in #110 must be live no later than the HTML that no longer contains gtag, so do not merge this pull request before #110. Repeat the same three checks. After this step a US visitor gets the snippet only from the Worker.
+Step 3 (done). [#110](https://github.com/viktorermolov/ermolov.dev/pull/110) and the template change that removed the snippet from `layouts/partials/head.html` were merged in one window. The disclosure in #110 must be live no later than the HTML that no longer contains gtag, so do not merge this pull request before #110. Repeat the same three checks. After this step a US visitor gets the snippet only from the Worker.
 
-If the Worker fails, or a route is fail-open because the Free daily limit is exceeded, between step 2 and step 3, visitors receive today's HTML and gtag loads for everyone. Tell Legal.
+If the Worker fails or a route fails open because the Free daily limit is exceeded, the origin HTML has no gtag, so no visitor gets GA4 until the Worker serves again.
 
 ### Rollback
 
@@ -239,7 +239,7 @@ Confirm the script is gone from the route list and that a public HTML response i
 npx --yes wrangler@4.169.1 delete ermolov-ga4-geo --config infrastructure/cloudflare/ga4-geo/wrangler.jsonc --force
 ```
 
-Between step 2 and step 3, removing the routes restores today's behaviour. After step 3 the origin HTML has no gtag, so removing the routes stops GA. Putting the snippet back into the template without the Worker would load GA for every visitor, including the blocked set, and is not the rollback.
+After step 3 the origin HTML has no gtag, so removing the routes stops GA. Putting the snippet back into the template without the Worker would load GA for every visitor, including the blocked set, and is not the rollback.
 
 ## Search
 

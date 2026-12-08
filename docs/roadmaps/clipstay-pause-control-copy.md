@@ -6,10 +6,10 @@ The privacy correction was merged through [PR #60](https://github.com/viktorermo
 
 Pause capture in Settings; resume it in Settings or from the popup. The popup has no Pause button. This applies to both verified Clipstay 1.1.3 and 1.1.4; it needs no new extension behavior.
 
-- [1.1.3 options.html](https://github.com/viktorermolov/Clipstay/blob/5b5ea3e2d9d51a34fde22646975df5e1753001ba/options.html) has the Pause capture checkbox. [options.js](https://github.com/viktorermolov/Clipstay/blob/5b5ea3e2d9d51a34fde22646975df5e1753001ba/options.js#L26-L28) writes the checkbox value to `paused`, allowing pause and resume.
-- [1.1.3 popup.html](https://github.com/viktorermolov/Clipstay/blob/5b5ea3e2d9d51a34fde22646975df5e1753001ba/popup.html#L26-L29) has only Resume in its paused banner. [popup.js](https://github.com/viktorermolov/Clipstay/blob/5b5ea3e2d9d51a34fde22646975df5e1753001ba/popup.js#L667) sets `paused: false`.
-- [1.1.4 options.html](https://github.com/viktorermolov/Clipstay/blob/628470edfbffbe115073ba84a9ab6eb9862153a3/options.html#L68-L76) keeps that checkbox. [options.js](https://github.com/viktorermolov/Clipstay/blob/628470edfbffbe115073ba84a9ab6eb9862153a3/options.js#L26-L46) pauses when checked and uses `resumeCapture` when unchecked.
-- [1.1.4 popup.html](https://github.com/viktorermolov/Clipstay/blob/628470edfbffbe115073ba84a9ab6eb9862153a3/popup.html#L26-L29) still has only Resume. [popup.js](https://github.com/viktorermolov/Clipstay/blob/628470edfbffbe115073ba84a9ab6eb9862153a3/popup.js#L752-L765) uses the same Resume operation.
+- 1.1.3 options.html (`5b5ea3e2d9d51a34fde22646975df5e1753001ba`) has the Pause capture checkbox. options.js (`5b5ea3e2d9d51a34fde22646975df5e1753001ba`) writes the checkbox value to `paused`, allowing pause and resume.
+- 1.1.3 popup.html (`5b5ea3e2d9d51a34fde22646975df5e1753001ba`) has only Resume in its paused banner. popup.js (`5b5ea3e2d9d51a34fde22646975df5e1753001ba`) sets `paused: false`.
+- 1.1.4 options.html (`628470edfbffbe115073ba84a9ab6eb9862153a3`) keeps that checkbox. options.js (`628470edfbffbe115073ba84a9ab6eb9862153a3`) pauses when checked and uses `resumeCapture` when unchecked.
+- 1.1.4 popup.html (`628470edfbffbe115073ba84a9ab6eb9862153a3`) still has only Resume. popup.js (`628470edfbffbe115073ba84a9ab6eb9862153a3`) uses the same Resume operation.
 
 
 ## Scope and checks
