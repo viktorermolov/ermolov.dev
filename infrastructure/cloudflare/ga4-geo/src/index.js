@@ -3,6 +3,7 @@ import {
   gpcOptOut,
   htmlHasOfficialGa,
   isHtmlContentType,
+  markRewrittenHeaders,
   shouldInjectGa,
   signalsFromRequest,
   stripOfficialGa,
@@ -13,7 +14,7 @@ export function appendGaSnippet(element) {
 }
 
 function responseWithBody(origin, html) {
-  const headers = new Headers(origin.headers);
+  const headers = markRewrittenHeaders(new Headers(origin.headers));
   headers.delete("content-length");
   return new Response(html, {
     status: origin.status || 200,
@@ -68,6 +69,7 @@ export async function injectGa(request, origin, Rewriter) {
       return origin;
     }
     const rewritten = new Rewriter().on("head", { element: appendGaSnippet }).transform(origin.clone());
+    markRewrittenHeaders(rewritten.headers);
     logGaDecision(request, "inject", false);
     return rewritten;
   }

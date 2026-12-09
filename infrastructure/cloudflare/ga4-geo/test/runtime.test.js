@@ -163,3 +163,60 @@ test("workerd strips the published snippet and the comment form, and injects onl
     await mf.dispose();
   }
 });
+
+test("workerd: a GA page is never shared-cacheable or revalidated with the origin ETag", async () => {
+  const bare = "<!doctype html><html><head><title>Home</title></head><body><p>Clipstay</p></body></html>";
+  const withGa = `<!doctype html><html><head><title>Home</title>\n${productionGaBlock()}</head><body><p>Clipstay</p></body></html>`;
+  let originHtml = bare;
+  const originalLog = console.log;
+  console.log = () => {};
+  const mf = new Miniflare({
+    modules: true,
+    scriptPath: join(workerRoot, "src/index.js"),
+    modulesRoot: join(workerRoot, "src"),
+    modulesRules: [{ type: "ESModule", include: ["**/*.js"] }],
+    compatibilityDate: "2026-08-06",
+    outboundService() {
+      return new Response(originHtml, {
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          "cache-control": "public, s-maxage=86400",
+          etag: '"origin-etag"',
+          "last-modified": "Wed, 09 Dec 2026 12:00:00 GMT",
+        },
+      });
+    },
+  });
+  async function get(country, gpc) {
+    const headers = gpc ? { "sec-gpc": "1" } : {};
+    const response = await mf.dispatchFetch("https://ermolov.dev/", { headers, cf: { country } });
+    const html = await response.text();
+    return { html, ...counts(html), headers: response.headers };
+  }
+  try {
+    const us = await get("US");
+    assert.equal(us.loaders, 1);
+    assert.equal(us.configs, 1);
+    assert.equal(us.headers.get("cache-control"), "private, no-cache");
+    assert.equal(us.headers.get("etag"), null);
+    assert.equal(us.headers.get("last-modified"), null);
+
+    const de = await get("DE");
+    assert.equal(de.loaders, 0);
+    assert.equal(de.headers.get("cache-control"), "public, s-maxage=86400");
+    assert.equal(de.headers.get("etag"), '"origin-etag"');
+
+    originHtml = withGa;
+    for (const [country, gpc] of [["DE", false], ["US", true]]) {
+      const stripped = await get(country, gpc);
+      assert.equal(stripped.loaders, 0, country);
+      assert.equal(stripped.configs, 0, country);
+      assert.equal(stripped.headers.get("cache-control"), "private, no-cache", country);
+      assert.equal(stripped.headers.get("etag"), null, country);
+      assert.equal(stripped.headers.get("last-modified"), null, country);
+    }
+  } finally {
+    console.log = originalLog;
+    await mf.dispose();
+  }
+});

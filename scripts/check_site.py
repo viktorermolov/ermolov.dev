@@ -3,7 +3,8 @@
 
 The published long-form section is Articles (`/articles/`, feed
 `/articles/index.xml`). Old `/notes/<slug>/` paths stay as aliases that refresh
-to the matching article; `/notes/` refreshes to `/articles/`.
+to the matching article; `/notes/` refreshes to `/articles/`. The pre-rename
+feed URL `/notes/index.xml` serves the same bytes as `/articles/index.xml`.
 """
 import hashlib
 import json
@@ -56,6 +57,8 @@ SITE = 'https://ermolov.dev/'
 BRAND = 'Viktor E.'
 ARTICLES_SECTION = SITE + 'articles/'
 ARTICLES_FEED = SITE + 'articles/index.xml'
+# Subscribers of the pre-rename feed (#81) keep receiving items (#224).
+LEGACY_NOTES_FEED = 'notes/index.xml'
 ATOM_LINK = '{http://www.w3.org/2005/Atom}link'
 REPO_ROOT = Path(__file__).resolve().parents[1]
 # Built HTML must reference static/img files with ?v=<first 12 hex of md5>.
@@ -660,6 +663,36 @@ def check_ga4_worker_source():
     assert 'workers/routes' not in workflow, 'CI must not create Worker routes'
 
 
+# Standalone controls keep a hit area of at least 44x44 px (#131). Each entry
+# is a selector in assets/css/main.css and declarations its rule must contain.
+TAP_TARGET_RULES = {
+    '.brand': ['min-height: 44px'],
+    '.site-nav a': ['min-height: 44px'],
+    '.theme-toggle': ['width: 44px', 'height: 44px'],
+    '.footer-links a': ['min-height: 44px'],
+    '.footer-links a::after': ['width: max(100%, 44px)'],
+    '.faq-more .text-link': ['min-height: 44px'],
+    '.section-more .text-link': ['min-height: 44px'],
+    '.project__meta .project__link': ['min-height: 44px'],
+    '.article__more a': ['min-height: 44px'],
+}
+
+
+def check_tap_targets():
+    """Header, footer and standalone text links keep 44 px tap targets."""
+    css = (Path(__file__).resolve().parents[1] / 'assets' / 'css' / 'main.css').read_text()
+    css = re.sub(r'/\*.*?\*/', '', css, flags=re.DOTALL)
+    rules = {}
+    for selectors, body in re.findall(r'([^{}]+)\{([^{}]*)\}', css):
+        for selector in selectors.split(','):
+            rules.setdefault(' '.join(selector.split()), []).append(body)
+    for selector, declarations in TAP_TARGET_RULES.items():
+        bodies = rules.get(selector, [])
+        for declaration in declarations:
+            assert any(re.search(r'(^|[;\s])' + re.escape(declaration) + r'\s*(;|$)', body)
+                       for body in bodies), f'{selector}: tap target needs {declaration} (#131)'
+
+
 def check_google_analytics(root, alias_paths):
     """Built HTML does not load GA4. The Worker source keeps the official snippet."""
     check_ga4_worker_source()
@@ -745,10 +778,15 @@ def check_section_feeds(root, results, articles):
     xml_files = sorted(path.relative_to(root).as_posix() for path in root.rglob('*.xml'))
     expected_xml = ['sitemap.xml']
     if articles:
-        expected_xml.append('articles/index.xml')
+        expected_xml += ['articles/index.xml', LEGACY_NOTES_FEED]
     expected_xml = sorted(expected_xml)
     assert xml_files == expected_xml, (
-        f'Unexpected XML files {xml_files}; the section feed is /articles/index.xml')
+        f'Unexpected XML files {xml_files}; the section feed is /articles/index.xml '
+        f'and /{LEGACY_NOTES_FEED} is its pre-rename copy')
+    if articles:
+        assert (root / LEGACY_NOTES_FEED).read_bytes() == (root / 'articles/index.xml').read_bytes(), (
+            f'/{LEGACY_NOTES_FEED} (feed URL before the Notes to Articles rename) must serve '
+            'exactly the Articles feed, with absolute links')
     pages = list(results.items())
     not_found = Page()
     not_found.feed((root / '404.html').read_text())
@@ -2004,6 +2042,8 @@ def prove_workspace_copy_pinned(root):
 def main():
     root = sys.argv[1] if len(sys.argv) > 1 else 'public'
     check(root)
+    check_tap_targets()
+    print('PASS: tap targets keep 44 px hit areas')
     prove_workspace_copy_pinned(root)
     check_store_query_join()
 
