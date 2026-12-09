@@ -11,6 +11,7 @@ import {
   insertBeforeHeadClose,
   isHtmlContentType,
   productionGaBlock,
+  REWRITTEN_CACHE_CONTROL,
   shouldInjectGa,
   signalsFromRequest,
   stripOfficialGa,
@@ -468,4 +469,41 @@ test("the page script still sends cws_click only when gtag exists", () => {
   assert.match(app, /cta:\s*ctaFromUrl\(url\)/);
   assert.match(app, /searchParams\.get\("utm_content"\)/);
   assert.equal(app.includes(GA_MEASUREMENT_ID), false);
+});
+
+function cachedHtmlResponse(body) {
+  const origin = htmlResponse(body);
+  origin.headers.set("cache-control", "public, s-maxage=86400");
+  origin.headers.set("etag", '"origin-etag"');
+  origin.headers.set("last-modified", "Wed, 09 Dec 2026 12:00:00 GMT");
+  origin.clone = () => cachedHtmlResponse(body);
+  return origin;
+}
+
+test("a page that gets GA is private, must be revalidated, and drops the origin validators", async () => {
+  const result = await run(makeRequest({ country: "US" }), cachedHtmlResponse(PAGE), recordingRewriter(freshLog()));
+  assert.equal(result.body.includes(GA_SNIPPET), true);
+  assert.equal(result.headers.get("cache-control"), REWRITTEN_CACHE_CONTROL);
+  assert.equal(REWRITTEN_CACHE_CONTROL, "private, no-cache");
+  assert.equal(result.headers.get("etag"), null);
+  assert.equal(result.headers.get("last-modified"), null);
+});
+
+test("a page stripped of GA is private and drops the origin validators", async () => {
+  const html = insertBeforeHeadClose(PAGE, productionGaBlock());
+  for (const request of [makeRequest({ country: "DE" }), makeRequest({ country: "US", gpc: "1" })]) {
+    const result = await run(request, cachedHtmlResponse(html), recordingRewriter(freshLog()));
+    assert.equal((await result.text()).includes("googletagmanager.com"), false);
+    assert.equal(result.headers.get("cache-control"), REWRITTEN_CACHE_CONTROL);
+    assert.equal(result.headers.get("etag"), null);
+    assert.equal(result.headers.get("last-modified"), null);
+  }
+});
+
+test("a page without GA served unchanged keeps the origin caching headers", async () => {
+  const origin = cachedHtmlResponse(PAGE);
+  const result = await run(makeRequest({ country: "DE" }), origin, recordingRewriter(freshLog()));
+  assert.equal(result, origin);
+  assert.equal(result.headers.get("cache-control"), "public, s-maxage=86400");
+  assert.equal(result.headers.get("etag"), '"origin-etag"');
 });

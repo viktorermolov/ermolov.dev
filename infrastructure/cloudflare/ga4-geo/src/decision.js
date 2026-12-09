@@ -109,6 +109,23 @@ export function shouldInjectGa({ country, gpcHeader } = {}) {
   return true;
 }
 
+// A rewritten page differs by country and Sec-GPC, which no Vary header can
+// express, while the origin sends `public, s-maxage=86400` and a strong ETag
+// for the unmodified file. Without this, a shared cache outside Cloudflare
+// could hand a GA page to a visitor in a blocked country, and a browser that
+// kept a GA page could revalidate it with the origin ETag (304) after the
+// visitor turned on GPC or moved. `private` keeps shared caches out,
+// `no-cache` makes the browser ask again, and with no validators it gets a
+// fresh decision every time (#120).
+export const REWRITTEN_CACHE_CONTROL = "private, no-cache";
+
+export function markRewrittenHeaders(headers) {
+  headers.set("cache-control", REWRITTEN_CACHE_CONTROL);
+  headers.delete("etag");
+  headers.delete("last-modified");
+  return headers;
+}
+
 export function isHtmlContentType(contentType) {
   if (contentType == null || contentType === "") return false;
   const media = String(contentType).split(";", 1)[0].trim().toLowerCase();
