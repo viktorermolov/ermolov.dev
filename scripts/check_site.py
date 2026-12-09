@@ -484,13 +484,11 @@ def check_cws_links(root):
             norm = parts.path.rstrip('/')
             assert '?' not in parts.path and href.count('?') <= 1, f'{label}: broken store URL {href}'
             if ext in OUR_LISTINGS:
-                product = OUR_LISTINGS[ext]
+                # Our listings open the product page itself, never /reviews or another tab.
                 assert norm in {
                     f'/detail/{ext}',
-                    f'/detail/{ext}/reviews',
                     f'/webstore/detail/{ext}',
-                    f'/webstore/detail/{ext}/reviews',
-                }, f'{label}: unexpected store path {norm}'
+                }, f'{label}: our store links must open the product page, not {norm}'
                 params = query_map(href)
                 keys = [key for key, _ in parse_qsl(parts.query, keep_blank_values=True)]
                 assert keys.count('utm_source') == 1, f'{label}: duplicate UTM {href}'
@@ -500,8 +498,6 @@ def check_cws_links(root):
                 # Placement scheme: lowercase a-z 0-9 -, no backticks/spaces/uppercase.
                 campaign = params.get('utm_campaign') or ''
                 assert re.fullmatch(r'[a-z0-9-]+', campaign), f'{label}: utm_campaign on {href}'
-                if norm.endswith('/reviews'):
-                    assert campaign == f'{product}-reviews', f'{label}: review campaign {href}'
                 if 'utm_content' in params:
                     content = params.get('utm_content') or ''
                     assert re.fullmatch(r'[a-z0-9-]{1,40}', content), (
@@ -1810,7 +1806,7 @@ def check(root):
                 assert f'{STORE_HOST}/detail/' in install, f'{url}: store listing URL'
                 assert not urlsplit(install).query and not urlsplit(install).fragment, (
                     f'{url}: installUrl stays the store listing without campaign parameters')
-                # Add to Chrome and Leave a review. Alternatives UTM is checked separately.
+                # Add to Chrome. Alternatives UTM is checked separately.
                 campaign = urlsplit(url).path.strip('/').split('/')[0]
                 buttons = [attrs.get('href', '') for tag, attrs in page_obj.elements
                            if tag == 'a' and 'btn--primary' in attrs.get('class', '').split()
@@ -1827,22 +1823,8 @@ def check(root):
                     assert query_map(href) == expected_utm, f'{url}: product store button UTM parameters'
                 reviews = [attrs.get('href', '') for tag, attrs in page_obj.elements
                            if tag == 'a' and urlsplit(attrs.get('href') or '').path.rstrip('/').endswith('/reviews')]
-                # Pagestay hides the reviews CTA while the CWS listing has no public ratings.
-                if path == '/pagestay/':
-                    assert len(reviews) == 0, f'{url}: Leave a review hidden while CWS has no ratings'
-                    assert 'Leave a review' not in page_text, f'{url}: no Leave a review copy'
-                else:
-                    assert len(reviews) == 1, f'{url}: Leave a review link'
-                    review_utm = {
-                        'utm_source': 'ermolov.dev',
-                        'utm_medium': 'referral',
-                        'utm_campaign': f'{campaign}-reviews',
-                        'utm_content': 'hero-review',
-                    }
-                    for href in reviews:
-                        assert store_listing(href).rstrip('/') == listing.rstrip('/') + '/reviews', (
-                            f'{url}: Leave a review opens the listing reviews page')
-                        assert query_map(href) == review_utm, f'{url}: review link UTM parameters'
+                assert not reviews, f'{url}: no link to the store reviews page'
+                assert 'Leave a review' not in page_text, f'{url}: no Leave a review copy'
             continue
         if url == ARTICLES_SECTION:
             assert set(page_nodes) == {'Person', 'WebSite', 'CollectionPage'}, f'{url}: collection structured data'
@@ -1887,7 +1869,7 @@ def check(root):
 
 
 def check_store_query_join():
-    """A listing query stays in the query string when UTM and /reviews are added."""
+    """A listing query stays in the query string when UTM is added."""
     hugo = shutil.which('hugo')
     if not hugo:
         raise SystemExit('hugo is required to check store URL query joining')
@@ -1918,14 +1900,8 @@ def check_store_query_join():
             hrefs = [attrs.get('href') for tag, attrs in page.elements if tag == 'a']
             add = (f'{bare}?hl=en&utm_source=ermolov.dev&utm_medium=referral'
                    f'&utm_campaign={slug}&utm_content=hero-add')
-            review = (f'{bare}/reviews?hl=en&utm_source=ermolov.dev'
-                      f'&utm_medium=referral&utm_campaign={slug}-reviews&utm_content=hero-review')
             assert add in hrefs, f'{slug}: Add to Chrome keeps the existing query'
-            if slug == 'pagestay':
-                assert review not in hrefs, f'{slug}: Leave a review stays hidden while CWS has no ratings'
-            else:
-                assert review in hrefs, f'{slug}: Leave a review keeps the existing query before UTM'
-            assert '?hl=en/reviews' not in '\n'.join(hrefs), f'{slug}: reviews path must stay out of the query'
+            assert not any('/reviews' in (h or '') for h in hrefs), f'{slug}: no store reviews link'
             schema = json.loads(''.join(page.schema_text))
             installs = [node.get('installUrl') for node in schema.get('@graph', [])
                         if node.get('@type') == 'SoftwareApplication']
