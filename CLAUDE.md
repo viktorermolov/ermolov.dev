@@ -83,7 +83,7 @@ Each product is **one markdown file** in `content/` with `type: project` (see `c
 - Do not add placeholder projects. Only show products Viktor has approved.
 - Publish a price only for a paid plan that exists and has been confirmed by Viktor (Clipstay Pro: $4.99 one-time).
 
-Articles may be practical pieces on tasks the products solve, or writing about how a product is built. They are not advice for client work or services. Articles and any first-person text are published under Viktor's name: get his approval of the new or rewritten text (copy approval, separate from the merge rule) before merging to `master`. The exception is a direct fact swap that keeps the product consistent (see Modes above).
+Articles may be practical pieces on tasks the products solve, or writing about how a product is built. They are not advice for client work or services. Articles are published under Viktor's name without his per-article approval (his decision, 2026-12-09), but each new or rewritten article gets a thorough independent review before merge, in a fresh session that did not write it: facts against the product's code and current decisions, links, English, and claims only about released features. Other first-person text (homepage hero, engineering notes) still needs his approval of the new or rewritten text (copy approval, separate from the merge rule) before merging to `master`. The exception is a direct fact swap that keeps the product consistent (see Modes above).
 
 **Name and location:** the visible brand is `brand` in `config.toml` ("Viktor E."). The full name stays in `author` for structured data, meta author and the copyright line. Do not add a location line (US-based and similar); `check_site.py` fails on it.
 
