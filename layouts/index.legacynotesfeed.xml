@@ -1,0 +1,11 @@
+{{- /* /notes/index.xml, the feed URL before the Notes to Articles rename (#81, #224).
+A static host cannot 301 it, so it serves the same bytes as /articles/index.xml;
+the atom:link self element points at /articles/index.xml. Hugo canonifies URLs
+only for the output format named "rss", so root-relative links in item
+descriptions are made absolute here, as Hugo does for the section feed.
+check_site.py requires both files to be identical. */ -}}
+{{- with site.GetPage "/articles" -}}
+{{- $feed := partial "section-feed.xml" . -}}
+{{- $base := strings.TrimSuffix "/" site.BaseURL -}}
+{{- replaceRE `(src|href|srcset)=(&#34;|&#39;)/([^/])` (printf "${1}=${2}%s/${3}" $base) $feed | safeHTML -}}
+{{- end -}}

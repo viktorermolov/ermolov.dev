@@ -3,7 +3,8 @@
 
 The published long-form section is Articles (`/articles/`, feed
 `/articles/index.xml`). Old `/notes/<slug>/` paths stay as aliases that refresh
-to the matching article; `/notes/` refreshes to `/articles/`.
+to the matching article; `/notes/` refreshes to `/articles/`. The pre-rename
+feed URL `/notes/index.xml` serves the same bytes as `/articles/index.xml`.
 """
 import hashlib
 import json
@@ -56,6 +57,8 @@ SITE = 'https://ermolov.dev/'
 BRAND = 'Viktor E.'
 ARTICLES_SECTION = SITE + 'articles/'
 ARTICLES_FEED = SITE + 'articles/index.xml'
+# Subscribers of the pre-rename feed (#81) keep receiving items (#224).
+LEGACY_NOTES_FEED = 'notes/index.xml'
 ATOM_LINK = '{http://www.w3.org/2005/Atom}link'
 REPO_ROOT = Path(__file__).resolve().parents[1]
 # Built HTML must reference static/img files with ?v=<first 12 hex of md5>.
@@ -745,10 +748,15 @@ def check_section_feeds(root, results, articles):
     xml_files = sorted(path.relative_to(root).as_posix() for path in root.rglob('*.xml'))
     expected_xml = ['sitemap.xml']
     if articles:
-        expected_xml.append('articles/index.xml')
+        expected_xml += ['articles/index.xml', LEGACY_NOTES_FEED]
     expected_xml = sorted(expected_xml)
     assert xml_files == expected_xml, (
-        f'Unexpected XML files {xml_files}; the section feed is /articles/index.xml')
+        f'Unexpected XML files {xml_files}; the section feed is /articles/index.xml '
+        f'and /{LEGACY_NOTES_FEED} is its pre-rename copy')
+    if articles:
+        assert (root / LEGACY_NOTES_FEED).read_bytes() == (root / 'articles/index.xml').read_bytes(), (
+            f'/{LEGACY_NOTES_FEED} (feed URL before the Notes to Articles rename) must serve '
+            'exactly the Articles feed, with absolute links')
     pages = list(results.items())
     not_found = Page()
     not_found.feed((root / '404.html').read_text())

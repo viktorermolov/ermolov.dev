@@ -15,8 +15,18 @@ disableKinds = ["taxonomy", "term"]
 enableGitInfo = true  # lastmod (sitemap, dateModified) = last commit touching the page; needs full git history at build time
 
 [outputs]
-  home = ["html"]
+  # legacynotesfeed: /notes/index.xml, the pre-rename feed URL, serves the Articles feed.
+  home = ["html", "legacynotesfeed"]
   section = ["html", "rss"]
+
+[outputFormats]
+  [outputFormats.legacynotesfeed]
+    mediaType = "application/rss+xml"
+    baseName = "index"
+    path = "notes"
+    isPlainText = false
+    noAlternative = true
+    rel = "alternate"
 
 [params]
   # Visible brand. The full legal name stays in `author` (schema, copyright, meta author).
