@@ -3,7 +3,7 @@
 {{ partial "project-store.html" . }}
 {{- else }}
   {{- $live := and (eq .Params.status "live") .Params.storeURL -}}
-  {{- /* Campaign is the product path: /clipstay/ → clipstay. Reviews use a placement campaign. */ -}}
+  {{- /* Campaign is the product path: /clipstay/ → clipstay. */ -}}
   {{- $slug := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 -}}
   <section class="product-hero" aria-labelledby="product-title">
     <div class="wrap product-hero__grid">
@@ -22,10 +22,9 @@
         </div>
         {{- if $live }}
         <p class="product-hero__trust">Your data stays on your device · <a href="{{ .Params.privacyURL }}">Privacy policy</a></p>
-        {{- $showReview := .Params.showReviewLink | default true -}}
         {{- $showPrice := in (.Params.proPlan | default "") "$4.99 one-time" -}}
-        {{- if or $showPrice $showReview }}
-        <p class="product-hero__meta">{{- if $showPrice -}}Free · Pro $4.99 one-time{{- end -}}{{- if and $showPrice $showReview }} · {{ end -}}{{- if $showReview -}}<a href="{{ partial "cws-url.html" (dict "href" .Params.storeURL "campaign" (printf "%s-reviews" $slug) "content" "hero-review" "suffix" "reviews") }}">★ Leave a review</a>{{- end -}}</p>
+        {{- if $showPrice }}
+        <p class="product-hero__meta">Free · Pro $4.99 one-time</p>
         {{- end }}
         {{- end }}
         {{- with .Content }}

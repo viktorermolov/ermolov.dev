@@ -79,7 +79,7 @@
   }
 
   // Dedicated cta param: GA truncates link_url before utm_content is always readable.
-  // Values match utm_content on the clicked URL (e.g. hero-add, hero-review).
+  // Values match utm_content on the clicked URL (e.g. hero-add, home-card).
   function ctaFromUrl(url) {
     return url.searchParams.get("utm_content") || "";
   }
