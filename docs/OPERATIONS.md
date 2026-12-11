@@ -29,7 +29,7 @@ The desired definitions are [canonical-redirects.json](../infrastructure/cloudfl
 | Same redirect ruleset | `ermolov_www_canonical` | Last: GET/HEAD on www → apex with the same path/query, 301; excludes `/api/` and `/cdn-cgi/` prefixes. |
 | `http_response_headers_transform` / `04393da9a4634d67a815b6af4ef0acec` | `ermolov_static_security` | Apex/www responses, including `/api/` 404s; excludes only the `/cdn-cgi/` prefix. |
 
-On 2026-11-19, `ermolov_notes_removed` and `ermolov_trailing_slash` were added live between the index and www rules. `/notes` was retired in commit `9c1d4d56`. `ermolov_notes_to_articles` was added after `ermolov_notes_removed` on 2026-12-11. Keep that order: the notes and trailing-slash rules match both apex and www, so a www request for a path they match reaches the final apex URL in one hop. The www rule stays last.
+On 2026-11-19, `ermolov_notes_removed` and `ermolov_trailing_slash` were added live between the index and www rules. `/notes` was retired in commit `9c1d4d56`. `ermolov_notes_to_articles` goes after `ermolov_notes_removed` (repository definition added 2026-12-11; the live rule is a separate single-rule addition). Keep that order: the notes and trailing-slash rules match both apex and www, so a www request for a path they match reaches the final apex URL in one hop. The www rule stays last.
 
 The repository definition of `ermolov_trailing_slash` now includes `/workspace-mcp`. CI checks that JSON only; it does not change the live zone. After the Workspace MCP page is deployed, update only that live rule. Replace its expression with:
 
@@ -43,7 +43,7 @@ Leave the action as it is: 301 to `concat("https://ermolov.dev", http.request.ur
 
 The repository definition of `ermolov_notes_removed` matches only `/notes/dependable-automation`, `/notes/does-this-need-ai` and `/notes/first-saas-release`, each with and without a trailing slash. The previous prefix match covered both slash forms. `/notes`, `/notes/` and any other article are not matched. CI does not deploy this JSON; changing the live rule is a separate single-rule update.
 
-The homepage publishes the same six paths as Hugo aliases (`content/_index.md`). The build writes `notes/<slug>/index.html` for each slug: a `noindex` refresh to `https://ermolov.dev/`. Hugo keeps one file for both slash forms. Those files are not sitemap URLs, and `/notes/` stays in the sitemap. The edge rule still returns the 301; the alias is the origin copy of that redirect.
+The homepage publishes the same six paths as Hugo aliases (`content/_index.md`). The build writes `notes/<slug>/index.html` for each slug: a `noindex` refresh to `https://ermolov.dev/`. Hugo keeps one file for both slash forms. Those files are not sitemap URLs. The edge rule still returns the 301; the alias is the origin copy of that redirect.
 
 Exact hostname conditions exclude unrelated subdomains. Non-GET/HEAD requests are not affected by these redirect rules. Existing HTTPS behavior and Cloudflare protection remain separate from these rules.
 

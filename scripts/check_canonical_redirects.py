@@ -34,7 +34,7 @@ UNMATCHED_NOTES_PATHS = (
     '/notes/__probe-notes-unlock__/',
     '/notes/dependable-automation/extra',
 )
-ALIAS_LINE = re.compile(r'^\s*-\s*(/notes/\S*)\s*$')
+ALIAS_LINE = re.compile(r'^\s+-\s+(/[^\s"\']*)\s*$')
 ARTICLES_ACTION = {
     'from_value': {
         'status_code': 301,
@@ -128,13 +128,20 @@ def article_aliases():
             if line == '---':
                 break
             if line.startswith('aliases:'):
+                assert line.strip() == 'aliases:', (
+                    f'{path.name}: write aliases as a block list of unquoted paths'
+                )
                 in_aliases = True
                 continue
             if in_aliases:
                 match = ALIAS_LINE.match(line)
                 if match:
-                    aliases.append(match.group(1))
+                    if match.group(1).startswith('/notes/'):
+                        aliases.append(match.group(1))
                     continue
+                assert not line[:1].isspace() and not line.startswith('-'), (
+                    f'{path.name}: unreadable alias line {line!r}; use "  - /path/"'
+                )
                 in_aliases = False
     return aliases
 
