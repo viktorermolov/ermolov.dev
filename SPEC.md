@@ -34,7 +34,7 @@ Legal-layout pages with fixed URLs:
 
 ### Articles
 
-Published under `content/articles/`. List page `/articles/`, single pages `/articles/<slug>/`, RSS feed `/articles/index.xml`. Old `/notes/<slug>/` paths remain as aliases that refresh to the matching article. Three retired service-era note paths redirect to the homepage (Hugo aliases on `content/_index.md` plus Cloudflare rules). The homepage Articles section and header/footer Articles links appear when at least one published article exists.
+Published under `content/articles/`. List page `/articles/`, single pages `/articles/<slug>/`, RSS feed `/articles/index.xml`. Old `/notes/<slug>/` paths remain as aliases that refresh to the matching article. The edge also returns a 301 for them (`ermolov_notes_to_articles`). Three retired service-era note paths redirect to the homepage (Hugo aliases on `content/_index.md` plus Cloudflare rules). The homepage Articles section and header/footer Articles links appear when at least one published article exists.
 
 ### Other generated pages
 
@@ -70,7 +70,7 @@ The Hugo templates do not emit Google Analytics. `infrastructure/cloudflare/ga4-
 
 Under `infrastructure/cloudflare/`:
 
-- `canonical-redirects.json` — apex/www canonical redirects, retired notes paths, trailing-slash rules
+- `canonical-redirects.json` — apex/www canonical redirects, retired notes paths, renamed notes articles, trailing-slash rules
 - `security-headers.json` — static security response headers
 - `email-obfuscation.json` — Cloudflare email obfuscation setting and `mailto:` exceptions
 - `ga4-geo/` — Workers Free geo gate for the GA4 snippet (`wrangler.jsonc`, routes, Node tests)

@@ -15,7 +15,7 @@ node --check assets/js/app.js
 
 ## Structure
 
-- `content/`: product pages (one markdown file per product, `type: project`), the Clipstay and Pagestay privacy, refund and alternatives pages, and the site-wide privacy policy and Terms of Sale. Articles go in `content/articles/` and are published; the homepage Articles section appears when at least one published article exists. That section's RSS feed is `/articles/index.xml`. Old `/notes/<slug>/` paths stay as aliases that refresh to the matching article.
+- `content/`: product pages (one markdown file per product, `type: project`), the Clipstay and Pagestay privacy, refund and alternatives pages, and the site-wide privacy policy and Terms of Sale. Articles go in `content/articles/` and are published; the homepage Articles section appears when at least one published article exists. That section's RSS feed is `/articles/index.xml`. Old `/notes/<slug>/` paths stay as aliases that refresh to the matching article. The edge also returns a 301 for them (`ermolov_notes_to_articles`).
 - `layouts/`, `assets/`, `static/`: Hugo templates, CSS, browser JS, fonts, images.
 - `config.toml`: public site information, Cloudflare analytics token and GA4 measurement ID (not credentials).
 - `scripts/check_site.py`: checks the generated site (links, SEO, structured data, project pages), including that old `/notes/` aliases still redirect.

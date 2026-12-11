@@ -42,7 +42,7 @@ node --check infrastructure/cloudflare/ga4-geo/src/decision.js
 | `scripts/check_site.py <dest>` | Generated HTML: self-canonical, headings, structured data, local links and anchors, sitemap coverage, product pages, SEO rules, article aliases, the pre-rename `/notes/index.xml` feed copy; `assets/css/main.css` keeps 44 px tap targets for header, footer and standalone text links |
 | `scripts/check_email_obfuscation.py <dest>` | Repository email-obfuscation definition and `mailto:` exceptions in the built pages |
 | `scripts/check_security_headers.py` | Repository security-header ruleset definition (optional `--live-ruleset` compares an exported live ruleset; not used in CI) |
-| `scripts/check_canonical_redirects.py` | Repository canonical-redirect ruleset definition (order and writable fields) |
+| `scripts/check_canonical_redirects.py` | Repository canonical-redirect ruleset definition (order and writable fields; the `ermolov_notes_to_articles` path list equals the `/notes/` article aliases) |
 | `node --check assets/js/app.js` | Syntax check of the site JS |
 | Worker `node --test` / `node --check` | GA4 geo Worker decision and runtime tests, plus syntax checks |
 

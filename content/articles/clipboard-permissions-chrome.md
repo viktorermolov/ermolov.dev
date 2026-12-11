@@ -1,8 +1,8 @@
 ---
 aliases:
   - /notes/clipboard-permissions-chrome/
-title: "What a clipboard extension can see: Chrome clipboard permissions explained"
-description: "What Chrome’s install warnings mean for a clipboard extension, which permissions let it read copied text or a web page, and what it still cannot see."
+title: "Chrome clipboard permissions: allow a site, and what an extension can see"
+description: "How to allow or block a website’s clipboard access in Chrome, what Chrome’s install warnings mean for a clipboard extension, and what it still cannot see."
 date: 2026-11-29
 publishDate: 2026-11-29
 weight: 8
@@ -12,6 +12,21 @@ product: "clipstay"
 Adding a clipboard extension from the Chrome Web Store is not only a button. Before the extension is installed, Chrome can show permission warnings. Those warnings describe what the extension is allowed to do, not a promise of how one product is written.
 
 The same word, “clipboard,” covers more than one kind of access. One permission lets an extension read data you copy and paste. A separate kind of access lets it run on the web pages you visit, which is enough to read more than the text you just copied. The built-in lists already on Windows, Mac and ChromeOS are a different tool; the steps for those are in [How to see your clipboard history in Chrome (Mac, Windows, ChromeOS)](/articles/clipboard-history-chrome/).
+
+## Allow a website to use your clipboard
+
+This is a different setting from an extension’s permissions. Some websites ask to read what you copied, for example to keep the formatting when you paste. Chrome keeps that choice for each site.
+
+For one site:
+
+1. Open the site in Chrome.
+2. Select **View site information**, the icon to the left of the web address.
+3. Select **Site settings**.
+4. Change the setting next to **Clipboard**. Changes save automatically.
+
+For all sites: select **More**, then **Settings**, then **Privacy and security**, then **Site settings**, and open **Clipboard**.
+
+Google’s page for these steps is [Change site permissions](https://support.google.com/chrome/answer/114662?hl=en).
 
 ## The warnings at install
 
