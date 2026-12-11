@@ -1,8 +1,8 @@
 ---
 aliases:
   - /notes/copied-text-and-page-notes-chrome/
-title: "Keep copied text and page notes in Chrome, on this computer"
-description: "Hold on to sentences you copy and notes attached to a page or a site, in Chrome, without creating an account."
+title: "Keep text you copied in Chrome, and notes for a page, on this computer"
+description: "The clipboard holds only the last thing you copied. Keep a searchable history of text you copied in Chrome, and notes for a page or a site, with no account."
 date: 2026-11-25
 weight: 7
 product:

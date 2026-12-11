@@ -23,7 +23,7 @@ Both keep that data in Chrome’s local extension storage (`chrome.storage.local
 
 Pagestay does not save your browsing history, the pages you visit without writing a note, or the content of web pages. It has no content scripts and no access to page content. Clipstay never sends your clips anywhere, and it does not save the address of the page you copied from.
 
-[Where your browser notes actually live, and how to back them up](/articles/browser-notes-backup/) is the note on storage, export and backup for Pagestay. [What a clipboard extension can see: Chrome clipboard permissions explained](/articles/clipboard-permissions-chrome/) explains the permissions Clipstay requests.
+[Where your browser notes actually live, and how to back them up](/articles/browser-notes-backup/) is the note on storage, export and backup for Pagestay. [Chrome clipboard permissions: allow a site, and what an extension can see](/articles/clipboard-permissions-chrome/) explains the permissions Clipstay requests.
 
 ## What “no analytics” means
 

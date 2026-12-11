@@ -36,6 +36,22 @@
       "enabled": true
     },
     {
+      "ref": "ermolov_notes_to_articles",
+      "description": "Renamed notes articles to /articles/",
+      "expression": "(http.host in {\"ermolov.dev\" \"www.ermolov.dev\"}) and (http.request.method in {\"GET\" \"HEAD\"}) and (http.request.uri.path in {\"/notes/\" \"/notes/browser-notes-backup/\" \"/notes/chrome-side-panel-notes/\" \"/notes/clipboard-history-chrome/\" \"/notes/clipboard-managers-manifest-v2/\" \"/notes/clipboard-permissions-chrome/\" \"/notes/copied-text-and-page-notes-chrome/\" \"/notes/notes-on-a-website-chrome/\" \"/notes/pins-shortcuts-chrome/\" \"/notes/why-no-account-no-analytics/\" \"/notes/workspace-mcp/\"})",
+      "action": "redirect",
+      "action_parameters": {
+        "from_value": {
+          "status_code": 301,
+          "target_url": {
+            "expression": "concat(\"https://ermolov.dev\", wildcard_replace(http.request.uri.path, \"/notes/*\", \"/articles/${1}\"))"
+          },
+          "preserve_query_string": true
+        }
+      },
+      "enabled": true
+    },
+    {
       "ref": "ermolov_trailing_slash",
       "description": "Directory pages without trailing slash to slash version",
       "expression": "(http.host in {\"ermolov.dev\" \"www.ermolov.dev\"}) and (http.request.method in {\"GET\" \"HEAD\"}) and (http.request.uri.path in {\"/clipstay\" \"/pagestay\" \"/workspace-mcp\" \"/clipstay/alternatives\" \"/pagestay/alternatives\" \"/clipstay/privacy\" \"/pagestay/privacy\" \"/clipstay/refunds\" \"/pagestay/refunds\"})",
