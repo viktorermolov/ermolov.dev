@@ -24,7 +24,7 @@ version: "1.2.2"
 whatsNewLead: "Bug fixes and a new store name. No new permissions, settings or network requests."
 whatsNew:
   - "The Chrome Web Store name is now “Clipstay — Clipboard Manager & History: Pin and Reuse Text Snippets”, with a new short description. The Japanese and Simplified Chinese store names and descriptions are updated to match."
-  - "In dark theme, the Save and Get Pro buttons in Settings use dark text on the light blue buttons, and the small details line under a selected clip is easier to read in both themes (from 1.2.1)."
+  - "In dark theme, the Save and Get Pro buttons in Settings have dark text on light blue, and the small details line under a selected clip is easier to read in both themes (from 1.2.1)."
 store: "Chrome Web Store"
 itemID: "biellalamlbfmgljmpfppaebblmmhokn"
 storeURL: "https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn"
