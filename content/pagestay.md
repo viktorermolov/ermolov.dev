@@ -2,7 +2,7 @@
 # Product page for Pagestay. Fields are documented in content/clipstay.md.
 # Live in the Chrome Web Store since 1.0.0: the page shows "Add to Chrome" with `storeURL`
 # (the ID-only store address, no slug) and `itemID`.
-title: "Pagestay — Page Notes for Websites in the Side Panel"
+title: "Pagestay — Website Notes & Side Panel Notepad, per Page or Whole Site"
 name: "Pagestay"
 description: "Pagestay is a Chrome extension for notes in the side panel. Attach a note to a page or a whole site, and everything stays on your device. No account, no sync, no analytics."
 headline: "Notes in the side panel, for the page you are on."
@@ -15,11 +15,10 @@ type: "project"
 schemaType: "SoftwareApplication"
 appLanguages: ["en", "ja", "zh-CN"]
 status: "live"
-version: "1.1.0"
+version: "1.1.1"
+whatsNewLead: "A new store name and description. No change to features, permissions or data."
 whatsNew:
-  - "After three days and three visits in which you saved a note, the side panel asks once for a Chrome Web Store rating. Rate Pagestay opens the store reviews; Not now dismisses it. It is not shown the first time you open the panel, and it does not come back."
-  - "Japanese and Simplified Chinese follow Chrome's language. English is unchanged."
-  - "Get Pro ($4.99) and the bundle ($6.99) open the new checkout pages. Adding Clipstay Pro for $2 is unchanged."
+  - "The Chrome Web Store name is now “Pagestay — Website Notes & Side Panel Notepad, per Page or Whole Site”, with a new description, in English, Japanese and Simplified Chinese."
 store: "Chrome Web Store"
 itemID: "lehddjgolnpdbmmijbefdffhblbgiejj"
 storeURL: "https://chromewebstore.google.com/detail/lehddjgolnpdbmmijbefdffhblbgiejj"
