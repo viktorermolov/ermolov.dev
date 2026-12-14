@@ -7,7 +7,7 @@
 # privacyURL must be <product url>privacy/ (the page must exist). privacyLead and privacyNote are the
 # product page's Privacy section text (both required, plain text only). footerPrivacy: false hides the product's privacy link in the footer.
 # version: current Chrome Web Store version. whatsNew / whatsNewLead: the What's new block; bullets must match that version's release notes. Leave historical "Starting with …" version scoping in freePlan, goodToKnow and faq unchanged.
-title: "Clipstay — Pin & Reuse Text: Clipboard Manager, Stored Locally"
+title: "Clipstay — Clipboard Manager & History: Pin and Reuse Text Snippets"
 name: "Clipstay"
 description: "Clipstay is a Chrome extension that keeps your clipboard history on your device: search it, pin it and copy it back in one click. No account, no analytics."
 headline: "Your clipboard history, saved."
@@ -20,12 +20,11 @@ type: "project"
 schemaType: "SoftwareApplication"
 appLanguages: ["en", "ja", "zh-CN"]
 status: "live"
-version: "1.2.0"
-whatsNewLead: "Japanese and Simplified Chinese, and Pro checkout on Stripe Managed Payments. No new permissions, settings or network requests."
+version: "1.2.2"
+whatsNewLead: "Bug fixes and a new store name. No new permissions, settings or network requests."
 whatsNew:
-  - "Clipstay Pro stays $4.99 one-time. Buy Pro opens the Managed Payments page. The Clipstay + Pagestay bundle stays $6.99 one-time and opens its own Managed Payments page. Add Pagestay Pro — $2 still goes through the license Worker."
-  - "The interface follows Chrome's language for Japanese and Simplified Chinese. English text is unchanged."
-  - "Excluded sites accept Unicode domains."
+  - "The Chrome Web Store name is now “Clipstay — Clipboard Manager & History: Pin and Reuse Text Snippets”, with a new short description. The Japanese and Simplified Chinese store names and descriptions are updated to match."
+  - "In dark theme, the Save and Get Pro buttons in Settings have dark text on light blue, and the small details line under a selected clip is easier to read in both themes (from 1.2.1)."
 store: "Chrome Web Store"
 itemID: "biellalamlbfmgljmpfppaebblmmhokn"
 storeURL: "https://chromewebstore.google.com/detail/biellalamlbfmgljmpfppaebblmmhokn"
