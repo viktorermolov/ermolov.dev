@@ -28,6 +28,7 @@ This repository is public. Do not disclose details of a security issue until a f
 ## Pull requests and branches
 
 - Open the issue first, then the pull request. Every change goes through a pull request from a branch. Never push to `master` directly and never force-push.
+- Before proposing a change or starting a task, check the current code and data yourself. Another agent's explanation, a handoff or an issue is a claim to verify, not a fact to build on.
 - Every pull request body must contain `Closes #N`, where `#N` is an existing issue in this repository (not a pull request). The `issue-link` check fails otherwise. Only Dependabot pull requests that carry the `no-issue` label skip it.
 - Describe what changes and how you tested it. Use the pull request template.
 - Never weaken, skip or delete a check to make a pull request pass. Do not edit anything under `.github/workflows/` unless the issue explicitly asks for it.
@@ -39,6 +40,8 @@ This repository is public. Do not disclose details of a security issue until a f
 
 - A pull request merges only with QA PASS at the head SHA plus green CI (the required `site` check). A new commit voids the PASS, and a green CI run alone is not a PASS.
 - `master` must stay green, and a merge to `master` deploys the site through the hosting platform.
+- Merge a branch only when all work on it is finished and has passed this gate. Never merge it, or propose merging it, while work or fixes on it are still in progress.
+- Report work as done only after checking the merged result itself, including production after the deploy, not on CI status or another agent's report.
 - Every pull request merges on the merge gate alone; no merge or release approval from Viktor is needed. Separately, articles and other copy or positioning under Viktor's name need his approval of the text before merge (see CLAUDE.md).
 
 ## Build and checks
