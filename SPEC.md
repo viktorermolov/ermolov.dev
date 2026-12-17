@@ -64,7 +64,7 @@ The Hugo templates do not emit Google Analytics. `infrastructure/cloudflare/ga4-
 - Hugo version pinned in `.hugo-version` (currently `0.166.0`, extended).
 - Local production build: `hugo --environment production --destination <dir>`. `public/` is gitignored and never committed.
 - A merge to `master` deploys through DigitalOcean App Platform, which runs Hugo and serves the generated site.
-- GitHub Actions workflow `.github/workflows/check.yml` (job id `site`) builds and checks the site on pull requests and on pushes to `master`. A separate `issue-link` workflow requires an existing issue reference in each pull request body.
+- GitHub Actions workflow `.github/workflows/check.yml` (job id `site`) builds and checks the site on pull requests and on pushes to `master`.
 
 ## Edge infrastructure (repository definitions)
 
