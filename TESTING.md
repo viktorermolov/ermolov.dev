@@ -65,10 +65,6 @@ Runs on pull requests and on pushes to `master`. Job id is `site` (required chec
 9. `npm ci` in `infrastructure/cloudflare/ga4-geo`
 10. Worker tests and syntax checks listed above
 
-### `issue-link` (`.github/workflows/issue-link.yml`)
-
-Runs on pull request events while the pull request is open. Requires the body to mention an existing issue in this repository via `Closes #N`, `Fixes #N`, or `Resolves #N` (including past-tense forms). Dependabot pull requests with the `no-issue` label skip the check.
-
 ## Before opening a pull request
 
-Run the same production build and the `site` job steps locally. Documentation-only changes still go through these checks when CI runs; they do not change generated pages unless content or templates change.
+Use the local steps above for site, asset, and infrastructure changes when they address an actual risk. Documentation-only changes still go through the full hosted `site` check; repository guidance outside Hugo content is not a site page.
