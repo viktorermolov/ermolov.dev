@@ -63,8 +63,8 @@ The Hugo templates do not emit Google Analytics. `infrastructure/cloudflare/ga4-
 
 - Hugo version pinned in `.hugo-version` (currently `0.166.0`, extended).
 - Local production build: `hugo --environment production --destination <dir>`. `public/` is gitignored and never committed.
-- A merge to `master` deploys through DigitalOcean App Platform, which runs Hugo and serves the generated site.
-- GitHub Actions workflow `.github/workflows/check.yml` (job id `site`) builds and checks the site on pull requests and on pushes to `master`.
+- **Hosting and deploy path:** an approved merge to GitHub `master` triggers DigitalOcean App Platform automatically. DigitalOcean builds the static site with Hugo and serves it as the origin; visitor traffic to `ermolov.dev` goes through Cloudflare. No Raspberry Pi, Hermes, or other agent is part of the deployment path.
+- GitHub Actions workflow `.github/workflows/check.yml` (job id `site`) validates the build on pull requests and pushes to `master`; it does not deploy the site or change Cloudflare. Check DigitalOcean App Platform for the deployed source commit; a green CI run or a successful request to the public site does not prove which commit is live.
 
 ## Edge infrastructure (repository definitions)
 
