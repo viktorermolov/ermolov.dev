@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Workers Free geo gate for the ermolov.dev GA4 snippet. No runtime dependencies. miniflare is a devDependency for the workerd tests.",
   "devDependencies": {
-    "miniflare": "^4.20260730.0"
+    "miniflare": "^5.20261208.1"
   },
   "overrides": {
     "undici": "7.30.2",
