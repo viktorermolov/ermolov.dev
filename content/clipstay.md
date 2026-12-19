@@ -12,7 +12,7 @@ name: "Clipstay"
 description: "Clipstay is a Chrome extension that keeps your clipboard history on your device: search it, pin it and copy it back in one click. No account, no analytics."
 headline: "Your clipboard history, saved."
 tagline: "Your clipboard history, saved. Your clips never leave your device."
-lede: "Clipstay saves text you copy on supported web pages in Chrome, so you can search it, pin it and copy it back in one click. Your clips never leave your device."
+lede: "Clipstay is a clipboard history manager for Chrome. It saves text you copy on supported web pages to local storage, so you can search it, pin it and copy it back in one click."
 date: 2026-10-05
 weight: 1
 url: "/clipstay/"
@@ -80,6 +80,8 @@ goodToKnow:
   - "Each clip stores up to 100 KiB of UTF-8 text. Longer text is truncated to that size. This limit applies to both Free and Pro."
 supportNote: "Include your Chrome version and operating system if you can, and leave out any private text you copied."
 faq:
+  - q: "What does Clipstay save from my clipboard?"
+    a: "It saves text you copy or cut on supported Chrome pages, not images or files. Web-page capture skips password fields, Incognito pages and Chrome-restricted pages. If capture is active and you enable “Add clipboard when the popup opens”, Clipstay can also save the current text on the shared system clipboard. It does not monitor other apps in the background."
   - q: "Where is my clipboard history stored?"
     a: "On your device, in Chrome's local extension storage. Uninstalling it removes the data."
   - q: "How do I keep passwords out of my history?"
