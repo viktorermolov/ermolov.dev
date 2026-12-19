@@ -7,7 +7,7 @@ name: "Pagestay"
 description: "Pagestay is a Chrome extension for notes in the side panel. Attach a note to a page or a whole site, and everything stays on your device. No account, no sync, no analytics."
 headline: "Notes in the side panel, for the page you are on."
 tagline: "Notes in the side panel, for pages and sites. Your notes never leave your device."
-lede: "Pagestay keeps your notes in Chrome's side panel, next to the page you are reading. Attach a note to a page or to a whole site, and your text is saved as you type. Your notes never leave your device."
+lede: "Pagestay is a side-panel notepad for Chrome. Save a note for one web page or a whole website and open it next to the page when you return. Notes autosave and stay on your device."
 date: 2026-10-29
 weight: 2
 url: "/pagestay/"
@@ -71,6 +71,8 @@ supportNote: "Include your Chrome version and operating system if you can, and l
 alternativesURL: "/pagestay/alternatives/"
 alternativesLabel: "See how it compares"
 faq:
+  - q: "How do I take notes on a specific website in Chrome?"
+    a: "Click Pagestay’s toolbar button on the website to open the side panel. Attach the note to that page if it belongs to one URL, or to the site if you want it available on other pages of that site. Choose a global note if it does not belong to a website. All three are available on the free plan."
   - q: "Where are my notes stored?"
     a: "On your device, in Chrome's local extension storage. Pagestay has no account and no sync. Uninstalling it removes the data, so export your notes first if you want a copy."
   - q: "Does Pagestay read the pages I visit?"
@@ -78,7 +80,7 @@ faq:
   - q: "Why does Chrome warn about browsing history?"
     a: "Only if you press “Enable page notes”. That asks for the tabs permission, which Chrome words as “read your browsing history”. Pagestay compares the address of the current tab with your notes on your device and sends it nowhere. Without it, Pagestay still works on the tab where you click its button."
   - q: "How do I take my notes with me?"
-    a: "Export them to JSON or Markdown in Settings at any time, and import a JSON export on another computer. Export is always free."
+    a: "Export to JSON in Settings if you want to restore the notes in Pagestay, including on another computer. Use Markdown if you want a readable copy for another app. Pagestay imports its own JSON exports, not Markdown. Export and JSON restore are both free."
   - q: "What happens to my notes if I do not buy Pro, or Pro is no longer active?"
     a: "Nothing is deleted, hidden or locked. Notes in folders and with tags stay visible, editable and exportable on the free plan. Existing rules still match pages, and you can open their notes yourself. Search inside notes, automatic opening and text previews when the panel opens, and scheduled backups need Pro. Creating rules or folders, moving a note into a different folder, or adding tags to a note also needs Pro, including existing folders and tags. You can keep or remove existing folder and tag assignments. Export and restoring a Pagestay JSON export stay free."
   - q: "Can I use Pro on another computer?"
