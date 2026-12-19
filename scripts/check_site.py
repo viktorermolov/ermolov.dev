@@ -1222,22 +1222,12 @@ COMPANIES_STORE = (
 )
 COMPANIES_NAME = 'UK Companies House'
 COMPANIES_TAGLINE = 'UK company profiles, officers and PSC from the public register, on Apify.'
-COMPANIES_LEDE = (
-    'An Apify actor that looks up UK companies on the Companies House public register. '
-    'For each company it returns the profile and, if you want them, its officers and persons with significant control (PSC). '
-    'You bring your own free Companies House API key.'
-)
-COMPANIES_META = (
-    'An Apify actor that looks up UK company profiles, officers and persons with significant control (PSC) '
-    'from the Companies House Public Data API. $0.004 per company returned.'
-)
+COMPANIES_LEDE = 'Get UK company profiles, directors and persons with significant control (PSC) from the Companies House public register. Add filing history or registered charges if you need them. The Apify actor uses a shared key by default, so you can get started without your own Companies House API key.'
+COMPANIES_META = 'Get UK company profiles, directors, PSCs, filings and charges from the Companies House API. $0.004 per live company; a personal API key is optional.'
 COMPANIES_DISCLAIMER = (
     'This actor is not affiliated with or endorsed by Companies House or the UK Government.'
 )
-COMPANIES_PRICE = (
-    '$0.004 per company returned and $0.00005 per run start, charged by Apify per event. '
-    'Lookups that fail are not charged the per-company price.'
-)
+COMPANIES_PRICE = 'Apify lists $0.004 per successfully returned live company, plus a $0.00005 Actor Start fee per run.'
 COMPANIES_HOME_LEDE = (
     'I’m Viktor, an independent developer. I make small software products: Chrome extensions, '
     'an MCP server for AI agents and an Apify actor, all built and maintained by me.'
@@ -1250,7 +1240,7 @@ COMPANIES_ICON = (
 
 def check_companies_house(root, results, home_text):
     """UK Companies House is an Apify actor: no Chrome Web Store listing and no GitHub repo."""
-    assert len(COMPANIES_META) == 172, 'Companies House meta description length'
+    assert len(COMPANIES_META) == 148, 'Companies House meta description length'
     assert COMPANIES_URL in results, f'{COMPANIES_URL}: product page must be generated'
     assert COMPANIES_URL + 'privacy/' not in results, f'{COMPANIES_URL}: do not invent a privacy page'
     page_text, page_obj, metadata, nodes = results[COMPANIES_URL]
@@ -1270,8 +1260,10 @@ def check_companies_house(root, results, home_text):
     assert ledes == [COMPANIES_LEDE], f'{COMPANIES_URL}: lede'
     assert f'<em>{COMPANIES_DISCLAIMER}</em>' in page_text, f'{COMPANIES_URL}: disclaimer'
     assert COMPANIES_PRICE in page_text, f'{COMPANIES_URL}: price'
-    assert 'The current price is always on the <a href="' in page_text
-    assert '>Apify Store page</a>.' in page_text
+    assert 'A personal Companies House API key is optional.' in page_text, f'{COMPANIES_URL}: optional key'
+    assert '25 companies and 100 Companies House API requests per run' in page_text, f'{COMPANIES_URL}: shared-key limits'
+    assert 'See the <a href="' in page_text
+    assert '>Apify pricing page</a> for current charges.' in page_text
     assert '$0.004' in COMPANIES_META and '$0.004' in COMPANIES_PRICE
     assert 'plus Apify usage' not in page_text, f'{COMPANIES_URL}: unverified usage phrase'
     for phrase in ('Add to Chrome', 'Coming soon', 'Chrome Web Store', 'Leave a review'):
@@ -1281,7 +1273,7 @@ def check_companies_house(root, results, home_text):
     assert buttons == [COMPANIES_STORE], f'{COMPANIES_URL}: store button'
     assert '>Open on the Apify Store</a>' in page_text
     store_links = [link for link in hrefs(page_obj) if urlsplit(link).netloc == 'apify.com']
-    assert store_links == [COMPANIES_STORE, COMPANIES_STORE], f'{COMPANIES_URL}: store links'
+    assert store_links == [COMPANIES_STORE, 'https://apify.com/vermolov/companies-house/pricing'], f'{COMPANIES_URL}: store links'
     gov_links = [link for link in hrefs(page_obj)
                  if urlsplit(link).netloc == 'developer.company-information.service.gov.uk']
     assert len(gov_links) == 2, f'{COMPANIES_URL}: Companies House API links'
