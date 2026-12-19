@@ -1,6 +1,6 @@
 # Operations
 
-The site is static Hugo on DigitalOcean App Platform behind Cloudflare. Pushes to `master` deploy it (see `CLAUDE.md`). The contact form was removed in October 2026, together with its Worker, D1 database, Turnstile widget, Pi relay and Notification Bot source; nothing here depends on them. The former `/api/` security-header exclusion was removed on 2026-11-05: missing API paths serve the site's HTML 404 and need the same headers. The separate www canonical-redirect exclusion remains unchanged.
+The site is static Hugo on DigitalOcean App Platform behind Cloudflare. Pushes to `master` deploy it (see [Site deploy and rollback](#site-deploy-and-rollback)). The contact form was removed in October 2026, together with its Worker, D1 database, Turnstile widget, Pi relay and Notification Bot source; nothing here depends on them. The former `/api/` security-header exclusion was removed on 2026-11-05: missing API paths serve the site's HTML 404 and need the same headers. The separate www canonical-redirect exclusion remains unchanged.
 
 ## Resources
 
@@ -148,9 +148,13 @@ If the rollback specifically needs to retract HSTS, disabling the header rule is
 
 References: [Cloudflare single-rule updates](https://developers.cloudflare.com/ruleset-engine/rulesets-api/update-rule/) and [HSTS requirements](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/http-strict-transport-security/).
 
-## Site rollback
+## Site deploy and rollback
 
-Redeploy the previous site commit through GitHub/DigitalOcean.
+A merge to `master` deploys the new Hugo build through DigitalOcean App Platform. It does not create a GitHub Release or publish anything to a Store. Even a documentation-only merge triggers the site deploy, so the owner's explicit approval for the merge and the resulting deploy comes first (see [AGENTS.md](../AGENTS.md)).
+
+After an authorized deploy, verify the actual deployed commit and check the homepage, `/clipstay/`, `/clipstay/privacy/`, and the affected pages with a unique `?v=<commit>` query to avoid stale fetch results. If the expected content is missing, check the DigitalOcean deployment status, revision, and caching before reporting a failure. Report the merged and deployed result, not merely green CI.
+
+To roll back, redeploy the previous site commit through GitHub/DigitalOcean. A rollback PR needs the same approval as any other merge to `master`.
 
 ## Analytics and privacy
 

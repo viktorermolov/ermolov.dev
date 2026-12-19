@@ -21,6 +21,8 @@ One markdown file per product under `content/`, listed on the homepage sorted by
 
 Product status values are `pending-review`, `live`, or `archived`. Products that are not `live` show a status chip: `archived` shows "Archived", and `pending-review` (and any other non-live status) shows a coming-soon chip with no store link. Icons live under `static/img/<slug>/`; screenshot masters for responsive `srcset` live under `assets/img/<slug>/`.
 
+A new product starts as a copy of `content/clipstay.md` at `content/<slug>.md` and keeps `status: pending-review` until it is published. A product with no Chrome Web Store listing and no GitHub repository sets `store`, `storeURL` and `ctaLabel` instead of `github` and `articleURL`. Its `storeURL` is the public listing, including its UTM parameters; the templates use that URL as written.
+
 ### Product companion pages
 
 Legal-layout pages with fixed URLs:
@@ -63,7 +65,7 @@ The Hugo templates do not emit Google Analytics. `infrastructure/cloudflare/ga4-
 
 - Hugo version pinned in `.hugo-version` (currently `0.166.0`, extended).
 - Local production build: `hugo --environment production --destination <dir>`. `public/` is gitignored and never committed.
-- DigitalOcean App Platform builds and hosts the Hugo site behind Cloudflare. Pushes to GitHub `master` trigger deployment automatically.
+- Production hosting, deployment, verification and rollback: [docs/OPERATIONS.md](docs/OPERATIONS.md).
 - GitHub Actions workflow `.github/workflows/check.yml` (job id `site`) builds and checks the site on pull requests and on pushes to `master`.
 
 ## Edge infrastructure (repository definitions)
@@ -75,4 +77,4 @@ Under `infrastructure/cloudflare/`:
 - `email-obfuscation.json` — Cloudflare email obfuscation setting and `mailto:` exceptions
 - `ga4-geo/` — Workers Free geo gate for the GA4 snippet (`wrangler.jsonc`, routes, Node tests)
 
-`docs/OPERATIONS.md` records live Cloudflare resource identifiers and operational checks. CI validates the repository JSON and Worker tests; it does not deploy edge changes.
+[docs/OPERATIONS.md](docs/OPERATIONS.md) describes the live edge configuration and its operational checks. CI validates the repository JSON and Worker tests; it does not deploy edge changes.
