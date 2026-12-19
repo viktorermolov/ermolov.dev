@@ -1,6 +1,6 @@
 # ermolov.dev development
 
-This repository builds the English-language Hugo product site. [SPEC.md](SPEC.md) describes the shipped site, [TESTING.md](TESTING.md) lists the build and checks, and [docs/OPERATIONS.md](docs/OPERATIONS.md) describes hosting and edge operations. Write repository content, commits, issues, and pull requests in English.
+This repository builds the English-language Hugo product site. [SPEC.md](SPEC.md) describes the shipped site, [TESTING.md](TESTING.md) lists the build and checks, and [docs/OPERATIONS.md](docs/OPERATIONS.md) is the production runbook: hosting, deploy, verification, rollback and edge operations. [README.md](README.md) is the short public description of the site. Write repository content, commits, issues, and pull requests in English.
 
 ## Pull requests and checks
 
@@ -9,12 +9,13 @@ This repository builds the English-language Hugo product site. [SPEC.md](SPEC.md
 - Describe the change, test evidence, and any intended production checks in the PR. Merge only completed work with independent QA PASS and the required GitHub Actions `site` check green on the same head SHA. Any head change invalidates that evidence. Do not bypass a red check, weaken it to pass, or change the `site` job identifier in `.github/workflows/check.yml` without an approved coordinated protection change.
 - Keep `master` green. GitHub's [Dev standards ruleset](https://github.com/viktorermolov/ermolov.dev/rules/25418897) requires PRs and `site` and prevents deletion and non-fast-forward updates. Leave the configured automatic head-branch cleanup to GitHub; verify no unique work would be lost before proposing separate cleanup.
 - Use the pinned Hugo extended version in `.hugo-version`; build into a temporary directory and never commit `public/`. Follow [TESTING.md](TESTING.md) for the production build, HTML/link/canonical/email/edge checks and Worker tests. For documentation-only changes, the required hosted `site` run verifies the build and generated output; repeat locally when needed to investigate a specific risk.
+- Keep [README.md](README.md) current when the site's public scope changes (for example a new kind of project, section or related page). Keep it a short public description: no infrastructure, deployment, agent instructions, test commands, release history or contributor workflow.
 
 ## Production
 
-- A merge to `master` deploys the new Hugo build through DigitalOcean App Platform. It does not create a GitHub Release or publish anything to a Store. Even a documentation-only merge triggers the site deploy. **Obtain the owner's explicit approval for both merging to `master` and the resulting production deploy before merging.** Content approval is separate. The same gate applies to rollback PRs.
+- Follow [docs/OPERATIONS.md](docs/OPERATIONS.md) for production facts, post-deploy verification and rollback. A merge to `master`, even documentation-only, triggers a production deploy. **Obtain the owner's explicit approval for both merging to `master` and the resulting production deploy before merging.** Content approval is separate. The same gate applies to rollback PRs.
 - GitHub Actions validates edge configuration and Worker tests; it does not deploy Cloudflare rules or the Worker. Treat production edge changes as separate, explicitly approved work; use [docs/OPERATIONS.md](docs/OPERATIONS.md) and preserve unrelated rules.
-- After an authorized deploy, verify the actual deployed commit and check the homepage, `/clipstay/`, `/clipstay/privacy/`, and the affected pages with a unique `?v=<commit>` query to avoid stale fetch results. If the expected content is missing, check the DigitalOcean deployment status, revision, and caching before reporting a failure. Report the merged and deployed result, not merely green CI.
+- After an authorized deploy, run the runbook's verification and report the merged and deployed result, not merely green CI.
 
 ## Product changes and site copy
 
