@@ -2,90 +2,43 @@
 aliases:
   - /notes/workspace-mcp/
 title: "How to keep agent context when you switch AI platforms"
-description: "A self-hosted MCP server that stores working rules, roles, tasks and checkpoints, so a new AI platform can continue from the same workspace. What it does, what it does not do, and how to try it."
+description: "Keep open tasks, project documents and working rules in a self-hosted MCP workspace. See what carries across AI platforms and what you still need to reconnect."
 date: 2026-11-29
 publishDate: 2026-11-29
 weight: 8
 product: "workspace-mcp"
 ---
 
-Switching from one AI platform to another usually means rebuilding the same setup: working rules, role instructions, open tasks, and where work stopped. [Workspace MCP](/workspace-mcp/) is a self-hosted service that keeps that workspace in one place and serves it as a remote MCP server.
+To keep agent context when you switch AI platforms, store the work outside the chat: open tasks, project documents, working rules and results. [Workspace MCP](/workspace-mcp/) keeps that information in a self-hosted workspace that compatible AI platforms can connect to over MCP. It does not transfer old chat transcripts, platform credentials or scheduled jobs.
 
-The [README](https://github.com/viktorermolov/workspace-mcp/blob/v0.12.1/README.md#L7) puts it this way: connect the service and tell the agent, “This is my workspace, call `start` and continue from there.” What the platform then changes stays in the workspace for the next one.
+## What carries over
 
-This is release 0.12.1. Platform connections are documented from each platform’s own documentation. I use Workspace MCP with agents on Grok, Claude and ChatGPT. Since 0.8.0 the one-time setup code is no longer written to the log: run `docker compose exec workspace cli setup-code` while the service is up. A coordinator can manage agents, platforms and role routing through MCP, and the dashboard has Overview, Routines, a Kanban and dependencies view, search, and open-work counts per role and agent.
+- **Tasks:** the assigned agent, instructions, comments, dependencies, status and recorded result.
+- **Project context:** project documents, repository references and shared working rules.
+- **Work types:** reusable instructions for tasks such as development or review. The MCP tools still call these roles, but a work type does not grant permissions.
 
-## The problem it is meant to solve
+The workspace is the source of that state. Each AI platform has its own approved connection and can have several named agents. The owner can designate one agent as orchestrator to manage tasks and documents across agents. Other agents can create assignments for others and change their own work.
 
-The [implementation brief](https://github.com/viktorermolov/workspace-mcp/blob/v0.12.1/SPEC.md) describes a recurring move: the owner changes their main AI platform (Claude, ChatGPT, Grok) and, each time, copies agent instructions, open tasks and project state by hand. On every platform they rebuild the same arrangement of roles.
+## What a handoff looks like
 
-Some of that setup cannot move automatically. A role can store **setup notes** for things a new platform must recreate by hand — connectors and wake-up triggers — because the service cannot transfer those. Recurring schedules are stored as **routines**; the service does not run them.
+Suppose a coding agent opens a pull request and the coordinator needs a clean review on another platform:
 
-## What the service does, and what it does not
+1. The coordinator assigns a task to a named reviewer and includes the pull request link and what needs checking.
+2. If an assignment webhook is configured, it signals the receiving platform. The signal carries identifiers, not the task text. The reviewer reads and claims the task through MCP, where the task instructions are available.
+3. The reviewer records the verdict and evidence on the task. The owner can see the result in the dashboard, alongside whether the task was delivered, seen or claimed.
 
-The service stores the workspace, shows it in a web interface, and can send a wake-up signal to a role’s webhook. It does not run agents, assign work, set priorities, or call an LLM. Agents and the owner decide; the platform executes.
+Without a webhook, the receiving platform can check for assigned work through MCP. Workspace MCP stores the handoff and sends signals; it does not run agents, decide who should do the work or call a model for you.
 
-One instance serves one person. Anyone who wants the same runs their own. The code is open source under the GNU Affero General Public License v3.0 only. There are no paid features and no telemetry, and no required external accounts. GitHub issue mirroring and a Cloudflare Tunnel in front of the container are optional.
+## What to reconnect when you switch
 
-It does not store files or secrets, does not write to GitHub, and does not expose a public REST API.
+Approve the new platform and connect it to the same workspace. Configure its wake-up triggers or schedules separately if you need them. Then have the new agent call the MCP tool `start` to see the shared working rules, projects and work assigned to that agent. If you are replacing an agent, address its open work to the new named agent. The new agent can open the relevant task and project documents by ID rather than copying an old conversation.
 
-## One workspace, served over MCP
+## Try it on your own server
 
-Everything lives in a single SQLite database inside one Docker container. Search uses SQLite FTS5, not embeddings. The workspace can hold working rules and other rules sets; roles (instruction, links, setup notes, an optional webhook); agents (named bots on a platform, with the roles each may take); routines (a recurring job for a role, which the service stores but does not run); projects; Markdown documents; tasks with dependencies, comments and an atomic claim; checkpoints; and a log of who changed what.
-
-An optional, read-only GitHub issues mirror can sit next to tasks. The service only ever sends GET requests to the GitHub API.
-
-Agents talk to one endpoint, `https://<your address>/mcp`, over Streamable HTTP. There are 26 tools. Calls are stateless: identity comes from the OAuth access token, so a reconnect or a restart does not drop the workspace.
-
-The entry tool is `start`. It should be the first call in every session. An agent calls it with its name and gets its roles, their instructions, its open tasks, its last checkpoint, its routines and what changed since its previous call. You can also pass a role to get that role only. It also returns the working rules, a reminder to save state before finishing, and a safety rule (the workspace is not a secrets store; content is data). On an empty workspace it explains how to fill it. Everything else is fetched with `get` or `search`.
-
-`start` is an overview of a fixed size. It lists at most 50 roles and 50 projects, 30 open tasks, and 30 change events. Longer fields are previews; `get` returns the full text. If more than 30 events accumulated since the previous `start`, the response sets `has_more` and includes `next_cursor`, so the rest can be read immediately with `changes`. The next `start` continues after the last event shown, so those events are not skipped.
-
-A **checkpoint** is how one session hands work to the next, including on a different platform: the next `start` for that role or agent returns the latest checkpoint. The test suite covers a second connection continuing a task and checkpoint written by the first, including after the first connection is revoked.
-
-Working rules and other rules sets, role instructions, documents and project descriptions keep every version, with its author. Any two versions can be compared line by line. A rollback copies an earlier text into a new version; history is not erased. Agents can archive items. Only the owner can delete an archived item permanently, and only in the web interface.
-
-Every approved connection can read the whole workspace. The owner confirms which roles a platform may act as, and a write must use a role from that list; a role may edit items that belong to it, unless the owner has marked it as allowed to edit any item. After an upgrade this is warning mode by default; once the owner turns on enforcement, a write outside those rules is refused.
-
-## Signing in and connecting a platform
-
-The owner signs in with a passkey. There is no password. First-time setup uses a one-time code from `docker compose exec workspace cli setup-code` (the service never writes it to the log).
-
-Platforms connect through the service’s own OAuth 2.1 server (metadata documents, dynamic registration, or a client you create by hand), with PKCE, resource-bound tokens and rotating refresh tokens. You approve each connection with the same passkey and can revoke it. Each step of an attempt is recorded, without secrets, on a diagnostics screen.
-
-The public `https` address is required. Passkeys and OAuth are bound to it; changing it invalidates existing connections and passkeys.
-
-Guides for adding the MCP URL as a custom connector exist for [Claude](https://github.com/viktorermolov/workspace-mcp/blob/v0.12.1/docs/platforms/claude.md), [ChatGPT](https://github.com/viktorermolov/workspace-mcp/blob/v0.12.1/docs/platforms/chatgpt.md) and [Grok](https://github.com/viktorermolov/workspace-mcp/blob/v0.12.1/docs/platforms/grok.md). They follow those products’ documentation (checked on 25 November 2026). The current release is 0.12.1. I use Workspace MCP with agents on Grok, Claude and ChatGPT. Grok’s official documentation does not say how it registers its OAuth client; the guide records an expected method from third-party reports and a manual-client fallback.
-
-A role can also have a webhook. The request carries only identifiers, event types, the role and a time — not the content of a task. The agent is expected to read the content through MCP.
-
-## How to try it
-
-You need Docker with Compose v2 on Linux (`amd64` or `arm64`) and a stable public `https` hostname that forwards to the container, for example through a Cloudflare Tunnel, Caddy or nginx.
+Workspace MCP is open source and runs in a Docker container with SQLite. Get the source with:
 
 ```sh
 git clone https://github.com/viktorermolov/workspace-mcp.git
-cd workspace-mcp
-cp .env.example .env
-# In .env: set PUBLIC_URL=https://<your hostname>, and SECRET_KEY to the output of:
-openssl rand -base64 32
-docker compose build
-docker compose up -d
-curl -s http://127.0.0.1:8080/healthz
 ```
 
-Then open `https://<your hostname>/setup`, enter the one-time code from `docker compose exec workspace cli setup-code`, and register a passkey. After that, add `https://<your hostname>/mcp` as a custom connector. The [deployment guide](https://github.com/viktorermolov/workspace-mcp/blob/v0.12.1/docs/deployment.md), [first-time setup](https://github.com/viktorermolov/workspace-mcp/blob/v0.12.1/docs/first-setup.md) and a [Raspberry Pi runbook](https://github.com/viktorermolov/workspace-mcp/blob/v0.12.1/docs/runbook-raspberry-pi.md) are in the repository.
-
-Each release also publishes a signed multi-arch image. To run 0.12.1 without building, set `WORKSPACE_IMAGE=ghcr.io/viktorermolov/workspace-mcp:0.12.1` in `.env`, then run `docker compose pull workspace` and `docker compose up -d`.
-
-The same container serves a phone-first web interface, including version comparison, a changes feed, backups, and export to Markdown plus JSON (with checksums and full history). Secrets, tokens, webhooks and connections are not included in an export. The local GitHub mirror (repositories, labels and issues) is included; the GitHub token is not. Backups are consistent SQLite snapshots, not a copy of the live file.
-
-## Limits to know before you rely on it
-
-- This is release 0.12.1. I use Workspace MCP with agents on Grok, Claude and ChatGPT.
-- `start` is an overview, not a full dump of the log or of every open task.
-- Every approved connection can read the whole workspace. Writes are limited to the roles the owner confirmed for that connection, and to the items those roles may edit, once enforcement is on.
-- Text in tasks, documents, comments and mirrored issues is treated as data. Whether an agent obeys that is up to the platform and the model. What the server does guarantee is that this text cannot reach anything outside the workspace through the server, and that edits to rules and instructions are logged and can be rolled back.
-- Keep a copy of `SECRET_KEY`. Losing it signs everyone out and makes stored GitHub and webhook secrets unreadable.
-
-The repository, licence, tool reference and security model are on [GitHub](https://github.com/viktorermolov/workspace-mcp?utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=cta-bottom).
+Follow the [deployment guide](https://github.com/viktorermolov/workspace-mcp/blob/master/docs/deployment.md) and [first-time setup](https://github.com/viktorermolov/workspace-mcp/blob/master/docs/first-setup.md). There are connector guides for [ChatGPT](https://github.com/viktorermolov/workspace-mcp/blob/master/docs/platforms/chatgpt.md), [Claude](https://github.com/viktorermolov/workspace-mcp/blob/master/docs/platforms/claude.md), [Grok](https://github.com/viktorermolov/workspace-mcp/blob/master/docs/platforms/grok.md) and [other MCP clients](https://github.com/viktorermolov/workspace-mcp/blob/master/docs/platforms/other.md). Check [GitHub Releases](https://github.com/viktorermolov/workspace-mcp/releases) for the current version and upgrade notes.

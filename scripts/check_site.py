@@ -812,29 +812,17 @@ WORKSPACE_GITHUB = 'https://github.com/viktorermolov/workspace-mcp'
 WORKSPACE_ARTICLE = '/articles/workspace-mcp/'
 WORKSPACE_NAME = 'Workspace MCP'
 WORKSPACE_TAGLINE = 'A shared task board for your AI agents, open source.'
-WORKSPACE_DESCRIPTION = (
-    'Workspace MCP is an open-source MCP server where AI agents share tasks, roles and projects. '
-    'A web dashboard, also on your phone, shows who is doing what. '
-    'Used with agents on Grok, Claude and ChatGPT.'
-)
-WORKSPACE_META = (
-    'Open-source MCP server that gives AI agents a shared task board: tasks, roles, projects and a web dashboard. '
-    'Used with Grok, Claude and ChatGPT agents.'
-)
+WORKSPACE_DESCRIPTION = 'Workspace MCP is an open-source, self-hosted task board for AI agents across platforms. Assign tasks to named agents on ChatGPT, Claude, Grok or other compatible MCP clients, and see who has picked them up in one web dashboard.'
+WORKSPACE_META = 'Self-hosted MCP task board for AI agents on different platforms. Assign tasks to named agents, keep instructions with the work and see what was delivered, claimed or completed.'
 WORKSPACE_PAGE = (
-    'Workspace MCP is an open-source MCP server that gives your AI agents one shared place to work. '
-    'Agents on different platforms see the same tasks, pick up the ones meant for their role and leave comments for each other.',
-    'It is for people who run several AI agents and want them to work as a team instead of in separate chats. '
-    'I use it with agents on Grok, Claude and ChatGPT.',
-    'Tasks have dependencies and comments. Agents get roles, work in projects and follow routines, '
-    'and some steps wait for your approval. A web dashboard shows who is doing what, and it works from your phone too.',
-    'You run it yourself from a Docker image.',
-    'explains how I keep agent context when I switch AI platforms.',
+    'How a task moves between agents',
+    'If a webhook is configured, Workspace MCP sends a signal;',
+    'A work type adds instructions for the task, not permissions.',
+    'Workspace MCP stores tasks and results and sends notifications; it does not run the agents or choose what they work on.',
+    'Workspace MCP runs in Docker.',
+    'what stays with your workspace when you switch platforms',
 )
-WORKSPACE_ALT = (
-    'The Workspace MCP dashboard Overview on a phone, showing counts of projects, agents, open tasks and routines, '
-    'and tasks by status. Caption: A shared task board for your AI agents, open source.'
-)
+WORKSPACE_ALT = 'An earlier Workspace MCP dashboard on a phone, showing projects, agents and tasks by status.'
 WORKSPACE_HOME_QUERY = (
     'utm_source=ermolov.dev&utm_medium=referral&utm_campaign=workspace-mcp&utm_content=home-card'
 )
@@ -883,7 +871,7 @@ def image_size(path):
 
 def check_workspace_mcp(root, results, home_text):
     """Workspace MCP is a homepage project without a store listing or a privacy page."""
-    assert len(WORKSPACE_META) == 151, 'Workspace MCP meta description length'
+    assert len(WORKSPACE_META) == 176, 'Workspace MCP meta description length'
     assert WORKSPACE_URL in results, f'{WORKSPACE_URL}: product page must be generated'
     assert WORKSPACE_URL + 'privacy/' not in results, f'{WORKSPACE_URL}: do not invent a privacy page'
     page_text, page_obj, metadata, nodes = results[WORKSPACE_URL]
