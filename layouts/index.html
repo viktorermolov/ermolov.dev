@@ -8,7 +8,7 @@
       </div>
       <nav class="hero-products" aria-label="Products">
         <ul class="hero-products__list">
-          {{- $captions := dict "clipstay" "Clipboard history for Chrome" "pagestay" "Page notes in the side panel" "workspace-mcp" "Task board for AI agents" "companies-house" "Apify actor" -}}
+          {{- $captions := dict "clipstay" "Clipboard history for Chrome" "pagestay" "Page notes in the side panel" "workspace-mcp" "Task board for AI agents" "companies-house" "Apify actor" "mdrw" "Markdown editor, coming soon" "orefall" "Strategy game, coming soon" -}}
           {{- range sort (where .Site.RegularPages "Type" "project") "Weight" }}
           {{- $slug := index (split (strings.TrimPrefix "/" .RelPermalink) "/") 0 -}}
           {{- $caption := index $captions $slug -}}

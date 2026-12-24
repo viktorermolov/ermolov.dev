@@ -105,7 +105,7 @@ After the deploy is live, run:
 python3 scripts/check_live_email.py
 ```
 
-It requests the homepage, `/clipstay/`, `/pagestay/`, both privacy pages, both refund pages, both alternatives pages, and `/404.html`, each with a fresh query string, and fails if a response contains `/cdn-cgi/l/email-protection`, `__cf_email__` or `email-decode.min.js`, or does not contain `mailto:viktor@ermolov.dev`. It only reads public HTML.
+It requests the homepage, `/clipstay/`, `/pagestay/`, both privacy pages, both refund pages, both alternatives pages, `/404.html`, and the product, support and privacy pages of MDRW and Orefall, each with a fresh query string, and fails if a response contains `/cdn-cgi/l/email-protection`, `__cf_email__` or `email-decode.min.js`, or does not contain `mailto:viktor@ermolov.dev`. It only reads public HTML.
 
 The DigitalOcean static-site component sets build variable `HUGO_VERSION=0.166.0`; keep it in step with `.hugo-version`.
 

@@ -18,7 +18,7 @@ REWRITES = (
     '__cf_email__',
     'email-decode.min.js',
 )
-# The issue checked these ten documents. Each one carries the footer mailto.
+# Each document carries the footer mailto. The first ten come from the issue.
 PAGES = (
     'https://ermolov.dev/',
     'https://ermolov.dev/clipstay/',
@@ -30,6 +30,12 @@ PAGES = (
     'https://ermolov.dev/clipstay/alternatives/',
     'https://ermolov.dev/pagestay/alternatives/',
     'https://ermolov.dev/404.html',
+    'https://ermolov.dev/mdrw/',
+    'https://ermolov.dev/mdrw/support/',
+    'https://ermolov.dev/mdrw/privacy/',
+    'https://ermolov.dev/orefall/',
+    'https://ermolov.dev/orefall/support/',
+    'https://ermolov.dev/orefall/privacy/',
 )
 
 

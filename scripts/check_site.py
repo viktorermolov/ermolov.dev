@@ -807,6 +807,8 @@ def check_section_feeds(root, results, articles):
 
 SOURCE_PROJECTS = ('/workspace-mcp/',)
 ACTOR_PROJECTS = ('/companies-house/',)
+# Apps for Apple devices that are not in the App Store yet.
+APP_PROJECTS = ('/mdrw/', '/orefall/')
 WORKSPACE_URL = SITE + 'workspace-mcp/'
 WORKSPACE_GITHUB = 'https://github.com/viktorermolov/workspace-mcp'
 WORKSPACE_ARTICLE = '/articles/workspace-mcp/'
@@ -926,7 +928,7 @@ def check_workspace_mcp(root, results, home_text):
             f'{WORKSPACE_URL}: article link has no UTM')
 
     rows = re.findall(r'<article class="project">(.*?)</article>', home_text, re.DOTALL)
-    assert len(rows) == len(SOURCE_PROJECTS) + len(ACTOR_PROJECTS) + 2, 'homepage project cards'
+    assert len(rows) == len(SOURCE_PROJECTS) + len(ACTOR_PROJECTS) + len(APP_PROJECTS) + 2, 'homepage project cards'
     workspace_rows = [row for row in rows if 'href="/workspace-mcp/"' in row]
     assert len(workspace_rows) == 1, 'homepage Workspace MCP card'
     row = workspace_rows[0]
@@ -1312,6 +1314,39 @@ def check_companies_house(root, results, home_text):
     assert image_size(asset) == size, f'{relative}: dimensions'
 
 
+def check_apps(root, results, home_text):
+    """An unreleased app says so, promises no price or store link, and has support and privacy pages."""
+    rows = re.findall(r'<article class="project">(.*?)</article>', home_text, re.DOTALL)
+    for path in APP_PROJECTS:
+        url = SITE + path.lstrip('/')
+        slug = path.strip('/')
+        support, privacy = url + 'support/', url + 'privacy/'
+        for page_url in (url, support, privacy):
+            assert page_url in results, f'{page_url}: page must be generated'
+            text, page, metadata, nodes = results[page_url]
+            main = re.search(r'<main\b[^>]*>(.*)</main>', text, re.DOTALL).group(1)
+            assert set(nodes) == {'Person', 'WebSite', 'WebPage'}, f'{page_url}: structured data'
+            assert len(metadata['description']) <= 160, f'{page_url}: meta description length'
+            assert not any(urlsplit(link).netloc in ('apps.apple.com', 'itunes.apple.com') for link in hrefs(page)), (
+                f'{page_url}: no App Store link before the release')
+            assert not re.search(r'[$€£]\s*\d', main), f'{page_url}: no price before the owner sets it'
+            assert 'mailto:viktor@ermolov.dev' in main, f'{page_url}: contact address'
+        text, page, metadata, _ = results[url]
+        assert 'Coming soon to the App Store' in text, f'{url}: coming soon'
+        assert {'features', 'plan', 'good-to-know', 'privacy', 'support'} <= page.ids, f'{url}: sections'
+        links = {urlsplit(urljoin(url, link)).path for link in hrefs(page)}
+        assert {path + 'support/', path + 'privacy/'} <= links, f'{url}: links to support and privacy'
+        assert metadata.get('og:image') == f'{SITE}og/og-{slug}.png', f'{url}: share image'
+        og = (root / 'og' / f'og-{slug}.png').read_bytes()
+        assert struct.unpack('>II', og[16:24]) == (1200, 630), f'{url}: share image is 1200x630'
+        assert 'Last updated' in results[privacy][0], f'{privacy}: dated policy page'
+        assert path + 'privacy/' in {urlsplit(urljoin(support, link)).path for link in hrefs(results[support][1])}, (
+            f'{support}: links to the privacy policy')
+        row = [item for item in rows if f'<h3 class="project__name"><a href="{path}">' in item]
+        assert len(row) == 1, f'{path}: one homepage card'
+        assert 'Coming soon to the App Store' in row[0] and f'href="{path}privacy/"' in row[0], f'{path}: homepage card'
+
+
 def _anchor_attr(raw, name):
     match = re.search(rf'\b{name}="([^"]*)"', raw)
     return match.group(1) if match else ''
@@ -1341,6 +1376,18 @@ HERO_PRODUCTS = (
         'caption': 'Apify actor',
         'href': '/companies-house/',
         'icon': versioned_static_img('/img/companies-house/icon-128.png'),
+    },
+    {
+        'name': 'MDRW',
+        'caption': 'Markdown editor, coming soon',
+        'href': '/mdrw/',
+        'icon': versioned_static_img('/img/mdrw/icon-128.png'),
+    },
+    {
+        'name': 'Orefall',
+        'caption': 'Strategy game, coming soon',
+        'href': '/orefall/',
+        'icon': versioned_static_img('/img/orefall/icon-128.png'),
     },
 )
 
@@ -1419,6 +1466,7 @@ def check_primary_nav(results):
             or path.startswith('/pagestay/')
             or path.startswith('/workspace-mcp/')
             or path.startswith('/companies-house/')
+            or path.startswith(APP_PROJECTS)
         ) and not expect_articles
         assert products_current == expect_products, f'{url}: Products aria-current'
         assert articles_current == expect_articles, f'{url}: Articles aria-current'
@@ -1598,6 +1646,8 @@ def check_static_img_versions(root):
         '/img/workspace-mcp/icon-128.png',
         '/img/workspace-mcp/dashboard.webp',
         '/img/companies-house/icon-128.png',
+        '/img/mdrw/icon-128.png',
+        '/img/orefall/icon-128.png',
     }
     missing = required - seen
     assert not missing, f'built HTML must version these static/img files: {sorted(missing)}'
@@ -1632,6 +1682,9 @@ def check_homepage_card_actions(rows):
         assert not urlsplit(learn_href).query and not urlsplit(learn_href).fragment, (
             f'{product_path}: Learn more has no query')
         primaries = [item for item in links if 'btn--primary' in item[0]]
+        if product_path in APP_PROJECTS:
+            assert not primaries, f'{product_path}: no store action before the release'
+            continue
         assert len(primaries) == 1, f'{product_path}: exactly one primary button'
         primary_classes, primary_href, primary_text = primaries[0]
         assert 'project__link' in primary_classes, f'{product_path}: primary button is a card link'
@@ -1732,7 +1785,7 @@ def check(root):
     rows = sum(1 for tag, attrs in page.elements if tag == 'article' and 'project' in attrs.get('class', '').split())
     # Chrome Web Store applications, source projects and actor projects each keep one homepage row.
     # An unlisted row, or a missing row, still fails.
-    assert rows == len(project_urls) + len(SOURCE_PROJECTS) + len(ACTOR_PROJECTS), (
+    assert rows == len(project_urls) + len(SOURCE_PROJECTS) + len(ACTOR_PROJECTS) + len(APP_PROJECTS), (
         'Every project page has exactly one homepage row')
     home_links = {urlsplit(urljoin(canonical, href)).path for href in hrefs(page)}
     for url in project_urls:
@@ -1745,6 +1798,7 @@ def check(root):
     check_site_legal_links(root, alias_paths)
     check_workspace_mcp(root, results, text)
     check_companies_house(root, results, text)
+    check_apps(root, results, text)
     check_hero_products(text)
     check_homepage_card_actions(re.findall(r'<article class="project">(.*?)</article>', text, re.DOTALL))
 
@@ -1882,7 +1936,8 @@ def check(root):
     print(
         f'PASS: {len(results)} pages; {len(project_urls)} store project page(s), '
         f'{len(SOURCE_PROJECTS)} source project page(s), '
-        f'{len(ACTOR_PROJECTS)} actor project page(s), anchors, local assets, SEO and structured data'
+        f'{len(ACTOR_PROJECTS)} actor project page(s), '
+        f'{len(APP_PROJECTS)} app project page(s), anchors, local assets, SEO and structured data'
     )
 
 

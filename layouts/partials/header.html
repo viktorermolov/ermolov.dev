@@ -2,7 +2,7 @@
 {{- $isArticles := or (eq .Section "articles") (hasPrefix $path "/articles/") -}}
 {{- $isProducts := or .IsHome (eq .Type "project") -}}
 {{- if not $isProducts -}}
-  {{- range slice "/clipstay/" "/pagestay/" "/workspace-mcp/" "/companies-house/" -}}
+  {{- range slice "/clipstay/" "/pagestay/" "/workspace-mcp/" "/companies-house/" "/mdrw/" "/orefall/" -}}
     {{- if or (eq $path .) (hasPrefix $path .) -}}{{- $isProducts = true -}}{{- end -}}
   {{- end -}}
 {{- end -}}
