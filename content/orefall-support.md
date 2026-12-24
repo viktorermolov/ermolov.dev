@@ -20,7 +20,7 @@ Choose Training in the main menu. It is a short battle that explains the camera,
 
 ### I closed the game during a battle.
 
-A battle against the computer is saved. Choose Continue in the main menu. There is one saved battle: starting a new one replaces it. Battles with other people are not saved.
+A battle against the computer is saved. Choose Continue in the main menu. There is one saved battle: starting a new one replaces it. The training and battles with other people are not saved.
 
 ### The buttons are too small, or on the wrong side.
 
@@ -42,8 +42,8 @@ Everybody opens Nearby players. One of you creates a game, and the others pick i
 
 ### The other game does not appear in the list.
 
-- Both devices need the same Wi-Fi network. Guest networks often keep devices apart.
-- Orefall needs permission to use the local network. Check Privacy & Security, then Local Network, in the settings of your iPhone, iPad or Mac, and switch Orefall on.
+- Turn on Wi-Fi on both devices and connect them to the same network. Guest networks often keep devices apart.
+- Orefall needs permission to use the local network. In the settings of your iPhone or iPad, or of a Mac with macOS 15 or later, open Privacy & Security, then Local Network, and switch Orefall on.
 
 ### It says that the other device has a different version.
 

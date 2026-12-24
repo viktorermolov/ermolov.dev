@@ -16,11 +16,11 @@ Write to [viktor@ermolov.dev](mailto:viktor@ermolov.dev) with a question, a prob
 
 ### How do I see the Markdown signs?
 
-Put the cursor in the text. The signs of that word or line appear while you are there and disappear when you move on.
+Put the cursor in the text. The signs of that word or line appear while you are there and disappear when you move on. This works while editing is open, during the trial or after the purchase.
 
 ### How do I edit a link, a checkbox or a table?
 
-A click or tap on a link opens it, and one on a checkbox ticks it. To change the text of a link, put the cursor next to it and move into it with the arrow keys. A click or tap on a table shows its Markdown source, ready to edit. With a keyboard, Command-Return opens the link at the cursor.
+A click or tap on a link opens it, and one on a checkbox ticks it. To change the text of a link, put the cursor right next to it. Its Markdown source appears, and you can click or tap into it. A click or tap on a table shows its Markdown source, ready to edit. With a keyboard, Command-Return opens the link at the cursor.
 
 ### Why does an image from a folder not show?
 
@@ -28,7 +28,7 @@ The system lets an app read only the files you open. MDRW then shows “Allow ac
 
 ### Another app changed my open file. Is my text safe?
 
-Yes. On iPhone and iPad, MDRW keeps your version and saves the other one next to it as a copy. On a Mac, the system asks which version to keep.
+Yes. On iPhone and iPad, MDRW keeps your version and saves the other one as a copy: next to the file if the system allows it, otherwise in the Recovered folder of MDRW in the Files app. A message tells you the name. On a Mac, the system asks which version to keep.
 
 ## Trial and purchase
 
@@ -38,7 +38,7 @@ You start it yourself. It opens editing for 14 days, does not renew and charges 
 
 ### I bought MDRW on another device.
 
-Sign in to the App Store with the same Apple Account. If editing is still locked, open Settings in MDRW and choose Restore Purchases.
+Sign in to the App Store with the same Apple Account. If editing is still locked, open Settings in MDRW and choose Restore Purchases. On iPhone and iPad, Settings is in the More menu of an open document.
 
 ### How do I get a refund?
 
@@ -60,7 +60,7 @@ The organization has to allow MDRW in its GitHub settings. You can also sign in 
 
 ### How do I sign out?
 
-Open Settings in MDRW and choose Sign Out under GitHub. The files you opened stay on your device.
+Open Settings in MDRW and choose Sign Out under GitHub. On iPhone and iPad, Settings is in the More menu of an open document. The files you opened stay on your device.
 
 ## Privacy
 

@@ -27,7 +27,7 @@ ogImage: "og/og-mdrw.png"
 ogImageAlt: "MDRW: read and write Markdown in one view. A Markdown editor for Mac, iPhone and iPad."
 highlights:
   - title: "One view, no modes"
-    text: "There is no split preview and nothing to switch. Put the cursor in a bold word and its two asterisks appear; move on and the page looks finished again. Tap a checkbox to tick it, or a link to open it."
+    text: "There is no split preview and nothing to switch. Put the cursor in a bold word and the asterisks around it appear; move on and the page looks finished again. Tap a checkbox to tick it, or a link to open it."
     image: "/img/mdrw/writing.webp"
     alt: "Two iPhone screens with the same document. On the first the words “pleasant to read” are bold; on the second the cursor is inside them and the asterisks around them are visible."
   - title: "Light, dark, and the text size you like"
@@ -51,8 +51,8 @@ planLead: "MDRW will be free to download, with a free 14-day trial of editing. A
 planNote: "You start the trial yourself. It ends by itself and charges nothing. Reading, searching and sharing your files stays free with or without the purchase."
 goodToKnow:
   - "MDRW needs macOS 14 or later, or iOS or iPadOS 18 or later."
-  - "Formulas and Mermaid diagrams are shown as code. HTML is shown as text and never run."
-  - "A table or an image inside a quote or a list is shown as Markdown source."
+  - "Formulas and Mermaid diagrams are shown as code. HTML is never run."
+  - "A table or an image inside a quote or a list is shown as Markdown source, and so is an image in the middle of a paragraph."
   - "Documents over 1,000,000 characters open as plain text."
 privacyLead: "MDRW collects no data about you. There is no account, no analytics and no advertising, and MDRW has no server of its own."
 ---

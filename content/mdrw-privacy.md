@@ -12,13 +12,16 @@ MDRW is a Markdown editor for Mac, iPhone and iPad. This policy explains what it
 ## What MDRW stores
 
 - **Your documents** stay where you keep them: on your device, in iCloud Drive or wherever you opened them from. MDRW does not send them anywhere, unless you commit a file to GitHub yourself.
+- **Copies that protect your text.** On iPhone and iPad, if another app changes a file you are editing, or a file cannot be saved, MDRW saves a copy of the text. It goes next to the file, or into the Recovered folder of MDRW in the Files app.
 - **Settings** stay on your device: appearance, text size, and which folders you allowed MDRW to read so that it can show images.
 - **If you sign in to GitHub**, MDRW keeps the access token in the Keychain of that device only. It also keeps on the device the files you opened and the version each of them started from, which it needs for merging.
 
+Your own device backup, for example in iCloud, can include what MDRW keeps on the device.
+
 ## When MDRW uses the network
 
-- **Images in documents.** If a document shows an image from the internet, MDRW downloads it from the address in the document. The site that hosts the image can see your IP address, as with any web page. The system can keep a temporary copy of the image on your device.
-- **GitHub, if you sign in.** MDRW talks to GitHub directly to show your account name, list your repositories, open files and images, and save your commits. The token is sent only to GitHub. GitHub handles this data under its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+- **Images in documents.** If a document shows an image from the internet, MDRW downloads it from the address in the document. The site that hosts the image can see your IP address, as with any web page. That site can also set a cookie, and the system can keep a temporary copy of the image on your device.
+- **GitHub, if you sign in.** MDRW talks to GitHub directly to show your account name, list your repositories, open files and images, check a file for a newer version when you open it, and save your commits. “Continue with GitHub” asks for access to all your repositories, private ones included; with an access token of your own, you decide which. The token is sent only to GitHub. GitHub handles this data under its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 - **App Store.** Apple processes the trial and the purchase under its own privacy policy. MDRW learns only whether they belong to your Apple Account and when the trial began. I do not receive your name, email address or payment details.
 
 A link in a document opens only when you choose it. MDRW makes no other connections of its own.
@@ -31,8 +34,8 @@ Some laws, like California’s from January 1, 2027, have apps ask the system fo
 
 I hold no data from the app, so there is nothing for me to delete. What is on your device is yours to remove:
 
-- **GitHub:** Sign Out in Settings removes the token from the device. Do this before you delete the app, because the system can keep Keychain items after an app is gone. You can also withdraw MDRW’s access in the settings of your GitHub account.
-- **Files:** delete a document as you would any other file. Deleting MDRW from an iPhone or iPad also deletes the files kept inside the app, so move the ones you need first.
+- **GitHub:** Sign Out in Settings removes the token from the device. The files you opened stay until you delete them, and MDRW removes its own copy of a deleted file’s earlier version the next time it opens or updates another GitHub file. Sign out before you delete the app, because the system can keep Keychain items after an app is gone. You can also withdraw MDRW’s access in the settings of your GitHub account.
+- **Files:** delete a document as you would any other file. Deleting MDRW from an iPhone or iPad also deletes the files kept inside the app, copies in the Recovered folder included, so move the ones you need first. On a Mac, settings and files from GitHub can stay in your user account’s Library folder after you delete the app.
 
 If you write to me, I get your email address and what you write. I use them only to answer you, and I delete the conversation if you ask.
 

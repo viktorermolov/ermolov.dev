@@ -25,7 +25,7 @@ Product status values are `pending-review`, `live`, or `archived`. Products that
 
 A new product starts as a copy of `content/clipstay.md` at `content/<slug>.md` and keeps `status: pending-review` until it is published. A product with no Chrome Web Store listing and no GitHub repository sets `store`, `storeURL` and `ctaLabel` instead of `github` and `articleURL`. Its `storeURL` is the public listing, including its UTM parameters; the templates use that URL as written.
 
-An app for Apple devices uses `layout: app` with `store: App Store`, `supportURL` and `privacyURL`. While it is not released, its pages show the coming-soon chip and carry no App Store link, badge, price or release date; `check_site.py` checks this. What an app is planned to do at release is worded as a plan. At release: update the texts that speak of the plan, set the status and the store link, and extend the template and the check for them. To replace a screenshot, overwrite the file in `assets/img/<slug>/` under the same name and check its alt text.
+An app for Apple devices uses `layout: app` with `store: App Store`, `supportURL` and `privacyURL`. While it is not released, its pages show the coming-soon chip and carry no App Store link, badge, price or release date; `check_site.py` checks the chip, the links and the price. What an app is planned to do at release is worded as a plan. At release: update the texts that speak of the plan, set the status and the store link, and extend the template and the check for them. To replace a screenshot, overwrite the file in `assets/img/<slug>/` under the same name and check its alt text.
 
 ### Product companion pages
 
