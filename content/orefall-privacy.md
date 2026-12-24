@@ -11,7 +11,7 @@ Orefall is a real-time strategy game for iPhone, iPad and Mac. This policy expla
 
 ## What Orefall stores
 
-All of this stays on your device:
+Apart from the name, which other players see, all of this stays on your device:
 
 - **Settings**, including the name shown to other players.
 - **One unfinished battle** against the computer, so that you can continue it.

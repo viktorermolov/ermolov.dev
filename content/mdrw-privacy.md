@@ -12,7 +12,7 @@ MDRW is a Markdown editor for Mac, iPhone and iPad. This policy explains what it
 ## What MDRW stores
 
 - **Your documents** stay where you keep them: on your device, in iCloud Drive or wherever you opened them from. MDRW does not send them anywhere, unless you commit a file to GitHub yourself.
-- **Copies that protect your text.** On iPhone and iPad, if another app changes a file you are editing, or a file cannot be saved, MDRW saves a copy of the text. On every device, a copy of your version is also saved when you choose GitHub’s version of a file changed in both places. The copy goes next to the file, or into the Recovered folder of MDRW in the Files app.
+- **Copies that protect your text.** On iPhone and iPad, if another app changes a file you are editing, or a file cannot be saved, MDRW saves a copy of the text. On every device, a copy of your version is also saved when you choose GitHub’s version of a file changed in both places. The copy goes next to the file or, on iPhone and iPad, into the Recovered folder of MDRW in the Files app.
 - **Settings** stay on your device: appearance, text size, and which folders you allowed MDRW to read so that it can show images.
 - **If you sign in to GitHub**, MDRW keeps the access token in the Keychain of that device only. It also keeps on the device the files you opened and the version each of them started from, which it needs for merging.
 
