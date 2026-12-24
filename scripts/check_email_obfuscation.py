@@ -45,6 +45,12 @@ REQUIRED = (
     'pagestay/alternatives/index.html',
     'workspace-mcp/index.html',
     'companies-house/index.html',
+    'mdrw/index.html',
+    'mdrw/support/index.html',
+    'mdrw/privacy/index.html',
+    'orefall/index.html',
+    'orefall/support/index.html',
+    'orefall/privacy/index.html',
 )
 
 

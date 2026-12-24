@@ -1,0 +1,65 @@
+---
+# An app for Apple devices (layouts/project/app.html). It is not in the App Store yet: `status: pending-review` shows
+# "Coming soon to the App Store" and no store link. No price and no release date until the owner sets them.
+# Facts come from the master branch of viktorermolov/orefall; "Free and paid" and online play through Game Center are the owner's plan for the release.
+# Pictures: replace a file in assets/img/orefall/ under the same name (home, sides, base, phone, maps) and check its alt text.
+title: "Orefall: real-time strategy for iPhone, iPad and Mac"
+name: "Orefall"
+description: "Orefall is a real-time strategy game for iPhone, iPad and Mac: three different sides, seven maps, battles against the computer or other people. Coming soon."
+headline: "Mine. Build. Break the line."
+tagline: "A real-time strategy game for iPhone, iPad and Mac."
+lede: "A meteor fell, and everything worth having came down with it. Orefall is a real-time strategy game: mine ore and vapor, raise a base, choose your technology and build an army that breaks the enemy line."
+date: 2026-12-24
+weight: 6
+url: "/orefall/"
+type: "project"
+layout: "app"
+schemaType: "WebPage"
+status: "pending-review"
+store: "App Store"
+platforms: "For iPhone, iPad and Mac"
+supportURL: "/orefall/support/"
+privacyURL: "/orefall/privacy/"
+footerPrivacy: false
+icon: "/img/orefall/icon-128.png"
+cardImage: "/img/orefall/home.webp"
+cardImageAlt: "The Orefall main menu on a Mac: a meteor falls behind a mining valley with glowing blue ore, next to the buttons Training, Battle and Nearby players."
+ogImage: "og/og-orefall.png"
+ogImageAlt: "Orefall: mine, build, break the line. A real-time strategy game for iPhone, iPad and Mac."
+highlights:
+  - title: "Three sides that play differently"
+    text: "The Charter are miners turned militia, with riflemen, walkers, artillery and structures that take off and move. The Skarn are living stone: they breed in numbers, burrow and spread over the land. The Lattice are minds in crystal, with few machines behind strong shields."
+    image: "/img/orefall/sides.webp"
+    alt: "A battle on an ice map: the white and blue machines of the Lattice on the left against the red troops and tanks of the Charter on the right."
+  - title: "A base, an economy, an army"
+    text: "Ore and vapor run out, so you scout and expand. Fog hides what nobody is watching, and high ground cannot be seen from below. There are no energy bars that keep you from playing and no cards."
+    image: "/img/orefall/base.webp"
+    alt: "A Charter base from above: workers carry blue ore from the field to the mine, surrounded by finished and unfinished structures."
+  - title: "Made for fingers and for a keyboard"
+    text: "On iPhone and iPad you tap, drag, pinch and draw a box, with the commands under your thumb. On a Mac, or an iPad with a keyboard, you have a mouse, control groups and a full grid of shortcuts. The maps and rules are the same everywhere."
+    image: "/img/orefall/phone.webp"
+    alt: "The same game on an iPhone in landscape: Charter troops and tanks in blue fight the Skarn in red, with a small map and large buttons on the left."
+  - title: "Seven maps, four levels of computer"
+    text: "From a short duel to islands you can only reach by air, for up to four players, in teams or everyone alone. The computer gets no extra resources at any level and knows only what its own units see."
+    image: "/img/orefall/maps.webp"
+    alt: "The battle setup screen with a map preview, the list of maps, two players with their sides and teams, and the Start button."
+  - title: "Battles with other people"
+    text: "Up to four devices on the same Wi-Fi network can play together, iPhone, iPad and Mac mixed, and computers can fill the free seats. Online battles through Apple’s Game Center are planned for the release too, with invited friends or with opponents it finds for you."
+features:
+  - "A guided training battle for your first steps"
+  - "Replays of finished battles, at up to eight times the speed"
+  - "An unfinished battle against the computer waits for you"
+  - "Four game speeds"
+  - "Buttons on the left or right, in three sizes"
+  - "Battles against the computer work offline, without an account"
+  - "No advertising and no waiting timers"
+  - "Interface in English and Russian"
+planLead: "The plan for the release: Orefall is free to download, and one map stays free with no time limit. It comes with all three sides, the training battle and every level of computer."
+planNote: "One purchase will open the other six maps, creating battles for other people, and finding random opponents online. Joining a battle that a friend created will be free, nearby or by online invitation. There will be no subscription."
+goodToKnow:
+  - "Orefall needs iOS or iPadOS 17 or later, or macOS 14 or later."
+  - "Nearby battles need the same Wi-Fi network. Online battles will need an internet connection and Game Center."
+  - "Everybody in a shared battle needs the same version of Orefall."
+  - "The game is still being worked on. The pictures here are from a version before release, and details can change."
+privacyLead: "Orefall collects no data about you. There is no account, no analytics and no advertising, and the game has no server of its own. Nearby battles go directly from device to device. Online battles, planned for the release, will go through Apple’s Game Center."
+---

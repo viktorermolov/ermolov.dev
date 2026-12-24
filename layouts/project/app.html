@@ -1,0 +1,94 @@
+{{- /*
+  An app for Apple devices. While `status` is not `live` the page shows the coming-soon chip and no store link.
+  Its support page and privacy policy are pages of their own: App Store Connect asks for an address for each.
+*/ -}}
+{{ define "main" }}
+  {{- range slice "headline" "lede" "platforms" "cardImage" "cardImageAlt" "privacyLead" "planLead" "supportURL" "privacyURL" -}}
+    {{- if not (index $.Params .) }}{{ errorf "%s: %s is required" $.File.Path . }}{{ end -}}
+  {{- end }}
+  <section class="product-hero" aria-labelledby="product-title">
+    <div class="wrap product-hero__grid">
+      <div class="product-hero__copy">
+        <p class="product-hero__brand"><img src="{{ partial "img-url.html" .Params.icon }}" alt="" width="44" height="44"><span>{{ .Params.name }}</span></p>
+        <h1 id="product-title" class="hero__title">{{ .Params.headline }}</h1>
+        <p class="hero__lede">{{ .Params.lede }}</p>
+        <div class="button-row">
+          <span class="btn btn--static">{{ partial "project-status.html" . }}</span>
+          <a class="btn btn--quiet" href="{{ .Params.supportURL }}">Support</a>
+        </div>
+        <p class="product-hero__trust">{{ .Params.platforms }} · <a href="{{ .Params.privacyURL }}">Privacy policy</a></p>
+      </div>
+      {{ partial "responsive-shot.html" (dict
+        "src" .Params.cardImage
+        "alt" .Params.cardImageAlt
+        "class" "product-hero__shot"
+        "sizes" "(max-width: 960px) calc(100vw - 40px), min(560px, 48vw)"
+      ) }}
+    </div>
+  </section>
+
+  <section class="section" id="features" aria-labelledby="features-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="features-title">What it does</h2></div>
+      <div class="highlights">
+        {{- range .Params.highlights }}
+        {{- $h := . }}
+        <article class="highlight{{ if not .image }} highlight--text{{ end }}">
+          <div class="highlight__copy"><h3>{{ .title }}</h3><p>{{ .text }}</p></div>
+          {{- with .image }}
+          {{ partial "responsive-shot.html" (dict
+            "src" .
+            "alt" $h.alt
+            "class" "highlight__shot"
+            "sizes" "(max-width: 960px) calc(100vw - 40px), min(680px, 55vw)"
+            "lazy" true
+          ) }}
+          {{- end }}
+        </article>
+        {{- end }}
+      </div>
+      <h3 class="small-heading">What’s included</h3>
+      <ul class="feature-list">
+        {{- range .Params.features }}<li>{{ . }}</li>{{ end }}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="plan" aria-labelledby="plan-title">
+    <div class="wrap split">
+      <div><h2 id="plan-title">Free and paid</h2></div>
+      <div class="split__body">
+        <p class="lead">{{ .Params.planLead }}</p>
+        {{- with .Params.planNote }}<p>{{ . }}</p>{{ end }}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="good-to-know" aria-labelledby="gtk-title">
+    <div class="wrap split">
+      <div><h2 id="gtk-title">Good to know</h2></div>
+      <div class="split__body"><ul class="plain-list">{{ range .Params.goodToKnow }}<li>{{ . }}</li>{{ end }}</ul></div>
+    </div>
+  </section>
+
+  <section class="section" id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap split">
+      <div><h2 id="privacy-title">Privacy</h2></div>
+      <div class="split__body">
+        <p class="lead">{{ .Params.privacyLead }}</p>
+        <p>The full details are in the <a href="{{ .Params.privacyURL }}">privacy policy</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  {{ partial "project-guides.html" . }}
+
+  <section class="section" id="support" aria-labelledby="support-title">
+    <div class="wrap split">
+      <div><h2 id="support-title">Support</h2></div>
+      <div class="split__body">
+        <p class="lead">Email {{ "<!--email_off-->" | safeHTML }}<a href="mailto:{{ .Site.Params.contact.email }}">{{ .Site.Params.contact.email }}</a>{{ "<!--/email_off-->" | safeHTML }}, or start with the <a href="{{ .Params.supportURL }}">answers to common questions</a>.</p>
+      </div>
+    </div>
+  </section>
+{{ end }}
