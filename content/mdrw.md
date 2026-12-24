@@ -52,7 +52,7 @@ planNote: "You start the trial yourself. It ends by itself and charges nothing. 
 goodToKnow:
   - "MDRW needs macOS 14 or later, or iOS or iPadOS 18 or later."
   - "Formulas and Mermaid diagrams are shown as code. HTML is never run."
-  - "A table or an image inside a quote or a list is shown as Markdown source, and so is an image in the middle of a paragraph."
+  - "A table inside a quote or a list is shown as Markdown source. An image there, or in the middle of a paragraph, is shown as its description."
   - "Documents over 1,000,000 characters open as plain text."
 privacyLead: "MDRW collects no data about you. There is no account, no analytics and no advertising, and MDRW has no server of its own."
 ---

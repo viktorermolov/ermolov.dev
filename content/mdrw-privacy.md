@@ -12,7 +12,7 @@ MDRW is a Markdown editor for Mac, iPhone and iPad. This policy explains what it
 ## What MDRW stores
 
 - **Your documents** stay where you keep them: on your device, in iCloud Drive or wherever you opened them from. MDRW does not send them anywhere, unless you commit a file to GitHub yourself.
-- **Copies that protect your text.** On iPhone and iPad, if another app changes a file you are editing, or a file cannot be saved, MDRW saves a copy of the text. It goes next to the file, or into the Recovered folder of MDRW in the Files app.
+- **Copies that protect your text.** On iPhone and iPad, if another app changes a file you are editing, or a file cannot be saved, MDRW saves a copy of the text. On every device, a copy of your version is also saved when you choose GitHub’s version of a file changed in both places. The copy goes next to the file, or into the Recovered folder of MDRW in the Files app.
 - **Settings** stay on your device: appearance, text size, and which folders you allowed MDRW to read so that it can show images.
 - **If you sign in to GitHub**, MDRW keeps the access token in the Keychain of that device only. It also keeps on the device the files you opened and the version each of them started from, which it needs for merging.
 
@@ -34,7 +34,7 @@ Some laws, like California’s from January 1, 2027, have apps ask the system fo
 
 I hold no data from the app, so there is nothing for me to delete. What is on your device is yours to remove:
 
-- **GitHub:** Sign Out in Settings removes the token from the device. The files you opened stay until you delete them, and MDRW removes its own copy of a deleted file’s earlier version the next time it opens or updates another GitHub file. Sign out before you delete the app, because the system can keep Keychain items after an app is gone. You can also withdraw MDRW’s access in the settings of your GitHub account.
+- **GitHub:** Sign Out in Settings removes the token from the device. The files you opened stay until you delete them, and MDRW removes its own copy of a deleted file’s earlier version the next time it downloads or updates another GitHub file. Sign out before you delete the app, because the system can keep Keychain items after an app is gone. You can also withdraw MDRW’s access in the settings of your GitHub account.
 - **Files:** delete a document as you would any other file. Deleting MDRW from an iPhone or iPad also deletes the files kept inside the app, copies in the Recovered folder included, so move the ones you need first. On a Mac, settings and files from GitHub can stay in your user account’s Library folder after you delete the app.
 
 If you write to me, I get your email address and what you write. I use them only to answer you, and I delete the conversation if you ask.

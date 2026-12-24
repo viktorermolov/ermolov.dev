@@ -7,7 +7,7 @@ layout: "legal"
 schemaType: "WebPage"
 ---
 
-Orefall is a real-time strategy game for iPhone, iPad and Mac. This policy explains what it stores and when it uses the network. It describes version 1.0 as planned for the release. The short version: **what you do in the game stays on your devices, and I receive nothing from it.**
+Orefall is a real-time strategy game for iPhone, iPad and Mac. This policy explains what it stores and when it uses the network. It describes version 1.0 as planned for the release. The short version: **I receive nothing from the game. What you do stays on your device, except in battles with other people, where the devices exchange what the battle needs.**
 
 ## What Orefall stores
 
@@ -22,7 +22,7 @@ Your own device backup, for example in iCloud, can include these files.
 ## When Orefall uses the network
 
 - **Battles with people nearby.** If you open Nearby players, the game looks for other games on the local network and over a direct Wi-Fi connection to devices close by. If you create a game, those devices can see your player name. The devices then talk to each other directly, without a server. This connection is not encrypted. They exchange the players’ names, the chosen sides, teams and colors, and the orders given in battle. iPhone, iPad and Mac with macOS 15 or later ask for your permission before the game uses the local network.
-- **The name that others see** is taken from your device when you first open the game, up to 16 characters. On an iPhone or iPad it is the name the system gives to apps, usually just “iPhone” or “iPad”. On a Mac it is the first word of the full name of your user account.
+- **The name that others see** is taken from your device when you first open the game, up to 16 characters. On an iPhone or iPad it is the name the system gives to apps, usually just “iPhone” or “iPad”. On a Mac it is the first word of the full name of your user account. The name cannot be changed in the game.
 - **Online battles through Game Center**, planned for the release. Game Center is Apple’s service, and you use it only if you are signed in to it. Apple connects the players and passes the names, choices and orders of the battle between them, as described in [Game Center & Privacy](https://www.apple.com/legal/privacy/data/en/game-center/). The other players see your Game Center nickname and picture. Orefall uses the nicknames to show who is playing. I do not receive them.
 - **App Store.** Apple processes the purchase under its own privacy policy. Orefall learns only whether it belongs to your Apple Account. I do not receive your name, email address or payment details.
 

@@ -40,7 +40,7 @@ highlights:
     image: "/img/orefall/phone.webp"
     alt: "The same game on an iPhone in landscape: Charter troops and tanks in blue fight the Skarn in red, with a small map and large buttons on the left."
   - title: "Seven maps, four levels of computer"
-    text: "From a short duel to islands you can only reach by air, for up to four players, in teams or everyone alone. The computer gets no extra resources at any level and has to scout like you do."
+    text: "From a short duel to islands you can only reach by air, for up to four players, in teams or everyone alone. The computer gets no extra resources at any level and sees only what its own units see."
     image: "/img/orefall/maps.webp"
     alt: "The battle setup screen with a map preview, the list of maps, two players with their sides and teams, and the Start button."
   - title: "Battles with other people"
