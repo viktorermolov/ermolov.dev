@@ -23,7 +23,7 @@ privacyURL: "/orefall/privacy/"
 footerPrivacy: false
 icon: "/img/orefall/icon-128.png"
 cardImage: "/img/orefall/home.webp"
-cardImageAlt: "The Orefall main menu on a Mac: a meteor falls behind a mining valley with glowing blue ore, next to the buttons Training, Battle and Nearby players."
+cardImageAlt: "The Orefall main menu on a Mac: a meteor falls behind a mining valley with glowing blue ore, next to the buttons Training, Battle and Play with others."
 ogImage: "og/og-orefall.png"
 ogImageAlt: "Orefall: mine, build, break the line. A real-time strategy game for iPhone, iPad and Mac."
 highlights:
@@ -42,9 +42,9 @@ highlights:
   - title: "Seven maps, four levels of computer"
     text: "From a short duel to islands you can only reach by air, for up to four players, in teams or everyone alone. The computer gets no extra resources at any level and does not see your army through the fog."
     image: "/img/orefall/maps.webp"
-    alt: "The battle setup screen with a map preview, the list of maps, two players with their sides and teams, and the Start button."
+    alt: "The battle setup screen with a map preview, the list of maps, four players with their sides and teams, and the Start button."
   - title: "Battles with other people"
-    text: "Up to four devices on the same Wi-Fi network can play together, iPhone, iPad and Mac mixed, and computers can fill the free seats. Online battles through Apple’s Game Center are planned for the release too, with invited friends or with opponents it finds for you."
+    text: "Up to four devices on the same Wi-Fi network can play together, iPhone, iPad and Mac mixed, and computers can fill the free seats. Online battles through Apple’s Game Center are planned for the release too: with friends you invite, or one against one with a random opponent."
 features:
   - "A guided training battle for your first steps"
   - "Replays of finished battles, at up to eight times the speed"
@@ -55,11 +55,11 @@ features:
   - "No advertising and no waiting timers"
   - "Interface in English and Russian"
 planLead: "The plan for the release: Orefall is free to download, and one map stays free with no time limit. It comes with all three sides, the training battle and every level of computer."
-planNote: "One purchase will open the other six maps, creating battles for other people, and finding random opponents online. Joining a battle that a friend created will be free, nearby or by online invitation. There will be no subscription."
+planNote: "One purchase will open the other six maps, creating battles for other people, and finding random opponents online. You will be able to share it through Apple’s Family Sharing. Joining a battle that a friend created will be free, nearby or by online invitation. There will be no subscription."
 goodToKnow:
   - "Orefall needs iOS or iPadOS 17 or later, or macOS 14 or later."
   - "Nearby battles are for devices close to each other, best on the same Wi-Fi network. Online battles will need an internet connection and Game Center."
   - "Everybody in a shared battle needs the same version of Orefall."
-  - "The game is still being worked on. The pictures here are from a version before release, and details can change."
+  - "The pictures here are from a version before release, and details can change."
 privacyLead: "Orefall collects no data about you. There is no account, no analytics and no advertising, and the game has no server of its own. Nearby battles go directly from device to device. Online battles, planned for the release, will go through Apple’s Game Center."
 ---
