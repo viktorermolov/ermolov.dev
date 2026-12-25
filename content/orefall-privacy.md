@@ -24,8 +24,8 @@ Your own device backup, for example in iCloud, can include these files.
 
 - **Battles with people nearby.** If you choose Play with others, then On this Wi-Fi, the game looks for other games on the local network and over a direct Wi-Fi connection to devices close by. If you create a game, those devices can see your player name. The devices then talk to each other directly, without a server. This connection is not encrypted. They exchange the players’ names, the chosen sides, teams and colors, and the orders given in battle. iPhone, iPad and Mac with macOS 15 or later ask for your permission before the game uses the local network.
 - **The name that players nearby see** is taken from your device when you first open the game, up to 16 characters. On an iPhone or iPad it is the name the system gives to apps, usually just “iPhone” or “iPad”. On a Mac it is the first word of the full name of your user account. You can write another name in Settings in the game.
-- **Online battles through Game Center**, planned for the release. Game Center is Apple’s service, and you use it only if you are signed in to it. If you are, the game connects to it when it starts, so that invitations can reach you. Apple connects the players and passes the names, choices and orders of the battle between them, as described in [Game Center & Privacy](https://www.apple.com/legal/privacy/data/en/game-center/). The other players see your Game Center nickname and, in Apple’s own windows, your picture. Orefall uses the nicknames to show who is playing. I do not receive them.
-- **App Store.** Apple processes the purchase under its own privacy policy. Orefall learns only whether it belongs to your Apple Account. I do not receive your name, email address or payment details.
+- **Online battles through Game Center**, planned for the release. Game Center is Apple’s service, and you use it only if you are signed in to it. If you are, the game connects to it when it starts, so that invitations can reach you. Apple connects the players, and the names, choices and orders of the battle travel between their devices, directly or through Apple’s servers, as described in [Game Center & Privacy](https://www.apple.com/legal/privacy/data/en/game-center/). The other players see your Game Center nickname and, in Apple’s own windows, your picture. Orefall uses the nicknames to show who is playing. I do not receive them.
+- **App Store.** Apple processes the purchase under its own privacy policy. The game asks the App Store for the price and whether the purchase is yours or shared with you by your family. That is all it learns. I do not receive your name, email address or payment details.
 
 Everything else, like the training and battles against the computer, works without a network. Orefall makes no other connections of its own.
 
@@ -35,13 +35,13 @@ Some laws, like California’s from January 1, 2027, have apps ask the system fo
 
 ## How long data is kept, and how to delete it
 
-I hold no data from the game, so there is nothing for me to delete. Deleting Orefall from an iPhone or iPad deletes its settings, the saved battle and the recordings. On a Mac, they can stay in your user account’s Library folder after you delete the app; write to me if you want help finding them. You manage your Game Center profile, and what others see of it, with Apple. A recording of a shared battle also stays on the devices of the other players until they delete it.
+I hold no data from the game, so there is nothing for me to delete. Deleting Orefall from an iPhone or iPad deletes everything it stored there. On a Mac, its files can stay in your user account’s Library folder after you delete the app; write to me if you want help finding them. You manage your Game Center profile, and what others see of it, with Apple. A recording of a shared battle also stays on the devices of the other players until they delete it.
 
 If you write to me, I get your email address and what you write. I use them only to answer you, and I delete the conversation if you ask.
 
 ## Children
 
-Orefall collects no data from anyone, children included. There is no chat in the game. Players see only each other’s name, in Apple’s own windows also the Game Center picture, and what happens in the battle. A random opponent is somebody you do not know, and so can be the other friends of whoever invites you. An account that Game Center marks as a child’s cannot look for random opponents.
+Orefall collects no data from anyone, children included. There is no chat in the game. Players see only each other’s name, in Apple’s own windows also the Game Center picture, and what happens in the battle. A random opponent is somebody you do not know. When a friend invites several people, you may not know the others either. An account that Game Center marks as a child’s cannot look for random opponents.
 
 ## This website
 

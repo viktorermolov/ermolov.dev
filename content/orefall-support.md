@@ -38,7 +38,7 @@ Orefall follows the language of your device. You can also choose English or Russ
 
 ### How do we play on the same Wi-Fi network?
 
-Everybody chooses Play with others in the main menu, then On this Wi-Fi. One of you creates a game, the others pick it from the list and tap Ready. Up to four devices can take part.
+Everybody chooses Play with others in the main menu, then On this Wi-Fi. One of you creates a game, which needs the full game. The others pick it from the list and tap Ready, and the one who created it taps Start. Up to four devices can take part.
 
 ### The other game does not appear in the list.
 
@@ -56,15 +56,15 @@ That is planned for the release, through Apple’s Game Center. Choose Play with
 - **Invite a friend.** Up to four of you can play. You need the full game, your friends do not.
 - **Random opponent.** You play one against one on a map for two, and both of you have the full game. An account that Game Center marks as a child’s can play only with friends.
 
-You sign in to Game Center in the settings of your device.
+If you are not signed in to Game Center, the game asks you to. You can also sign in in the settings of your device.
 
 ### The connection broke during a battle.
 
-- **Online, two players:** the battle waits for up to a minute. Come back to the game within that time, and it goes on.
-- **Online, three or four players:** whoever drops out cannot come back, and after a short wait the battle goes on without them.
-- **On the same Wi-Fi network:** if a player no longer answers, the one who created the battle can go on without them.
+- **Online, two players:** the battle waits for up to a minute. Come back within that time, and it goes on. After 20 seconds the player whose device runs the battle can also choose Continue without them in the battle menu, and then it is over.
+- **Online, three or four players:** whoever drops out cannot come back, and after up to a minute the battle goes on without them.
+- **On the same Wi-Fi network:** if a player no longer answers, the one who created the battle can choose Continue without them in the battle menu. After about 20 seconds the battle goes on without them by itself.
 
-If the one who created the battle is gone for good, the battle ends for everybody.
+If the one who created the battle does not come back, the battle ends for everybody.
 
 ## Free and paid
 
