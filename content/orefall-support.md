@@ -60,7 +60,7 @@ If you are not signed in to Game Center, the game asks you to. You can also sign
 
 ### The connection broke during a battle.
 
-- **Online, two players:** the battle waits for up to a minute. Come back within that time, and it goes on. After 20 seconds the player whose device runs the battle can also choose Continue without them in the battle menu, and then it is over.
+- **Online, two players:** the battle waits for up to a minute. Come back within that time, and it goes on. After 20 seconds, though, the one who created the battle can choose to go on without the other.
 - **Online, three or four players:** whoever drops out cannot come back, and after up to a minute the battle goes on without them.
 - **On the same Wi-Fi network:** if a player no longer answers, the one who created the battle can choose Continue without them in the battle menu. After about 20 seconds the battle goes on without them by itself.
 

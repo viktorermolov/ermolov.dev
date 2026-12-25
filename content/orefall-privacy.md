@@ -16,7 +16,7 @@ Apart from the name, which other players see, all of this stays on your device:
 - **Settings**, including the name shown to players nearby.
 - **One unfinished battle** against the computer, so that you can continue it.
 - **Recordings of up to 20 finished battles.** A recording holds the date, the map, the names and sides of the players, their orders and the result. For an online battle, the names are Game Center nicknames. You can delete each one under Replays.
-- **A note that the full game is yours**, once you have bought it, so that it stays open without a network.
+- **A note that the full game is yours**, bought or shared by your family, so that it stays open without a network.
 
 Your own device backup, for example in iCloud, can include these files.
 
@@ -25,7 +25,7 @@ Your own device backup, for example in iCloud, can include these files.
 - **Battles with people nearby.** If you choose Play with others, then On this Wi-Fi, the game looks for other games on the local network and over a direct Wi-Fi connection to devices close by. If you create a game, those devices can see your player name. The devices then talk to each other directly, without a server. This connection is not encrypted. They exchange the players’ names, the chosen sides, teams and colors, and the orders given in battle. iPhone, iPad and Mac with macOS 15 or later ask for your permission before the game uses the local network.
 - **The name that players nearby see** is taken from your device when you first open the game, up to 16 characters. On an iPhone or iPad it is the name the system gives to apps, usually just “iPhone” or “iPad”. On a Mac it is the first word of the full name of your user account. You can write another name in Settings in the game.
 - **Online battles through Game Center**, planned for the release. Game Center is Apple’s service, and you use it only if you are signed in to it. If you are, the game connects to it when it starts, so that invitations can reach you. Apple connects the players, and the names, choices and orders of the battle travel between their devices, directly or through Apple’s servers, as described in [Game Center & Privacy](https://www.apple.com/legal/privacy/data/en/game-center/). The other players see your Game Center nickname and, in Apple’s own windows, your picture. Orefall uses the nicknames to show who is playing. I do not receive them.
-- **App Store.** Apple processes the purchase under its own privacy policy. The game asks the App Store for the price and whether the purchase is yours or shared with you by your family. That is all it learns. I do not receive your name, email address or payment details.
+- **App Store.** Apple processes the purchase under its own privacy policy. The game asks the App Store for the price and whether the purchase is yours or shared with you by your family. It learns nothing else about you. I do not receive your name, email address or payment details.
 
 Everything else, like the training and battles against the computer, works without a network. Orefall makes no other connections of its own.
 
