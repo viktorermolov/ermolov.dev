@@ -14,13 +14,13 @@ One markdown file per product under `content/`, listed on the homepage sorted by
 
 | Product | Path | Notes |
 | --- | --- | --- |
+| Voltgrave | `/voltgrave/` | Arena shooter for Apple devices; `layout: app`; `schemaType: WebPage`; status `pending-review`; no “Free and paid” section, because how it is sold is not decided |
+| Orefall | `/orefall/` | Strategy game for Apple devices; `layout: app`; `schemaType: WebPage`; status `pending-review` |
+| MDRW | `/mdrw/` | Markdown editor for Apple devices; `layout: app`; `schemaType: WebPage`; status `pending-review` |
 | Clipstay | `/clipstay/` | Chrome extension; `schemaType: SoftwareApplication`; status `live` |
 | Pagestay | `/pagestay/` | Chrome extension; `schemaType: SoftwareApplication`; status `live` |
 | Workspace MCP | `/workspace-mcp/` | Open-source MCP server; `layout: source`; `schemaType: WebPage` |
 | UK Companies House | `/companies-house/` | Apify actor; `schemaType: WebPage`; status `live` |
-| MDRW | `/mdrw/` | Markdown editor for Apple devices; `layout: app`; `schemaType: WebPage`; status `pending-review` |
-| Orefall | `/orefall/` | Strategy game for Apple devices; `layout: app`; `schemaType: WebPage`; status `pending-review` |
-| Voltgrave | `/voltgrave/` | Arena shooter for Apple devices; `layout: app`; `schemaType: WebPage`; status `pending-review`; no “Free and paid” section, because how it is sold is not decided |
 
 Product status values are `pending-review`, `live`, or `archived`. Products that are not `live` show a status chip: `archived` shows "Archived", and `pending-review` (and any other non-live status) shows a coming-soon chip with no store link. Icons live under `static/img/<slug>/`; screenshot masters for responsive `srcset` live under `assets/img/<slug>/`.
 

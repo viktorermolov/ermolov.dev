@@ -9,7 +9,7 @@ headline: "Read and write Markdown in one view."
 tagline: "A Markdown editor for Mac, iPhone and iPad, with one view for reading and writing."
 lede: "MDRW is a native Markdown editor. Headings, lists, tables and code look finished while you write, and the Markdown signs show up only where your cursor is. Your documents stay ordinary files."
 date: 2026-12-24
-weight: 5
+weight: 3
 url: "/mdrw/"
 type: "project"
 layout: "app"
