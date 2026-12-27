@@ -10,7 +10,7 @@ headline: "Fast fights in four arenas."
 tagline: "A fast arena shooter for iPhone, iPad and Mac."
 lede: "The storm has torn open the vault, and the machines will not stay dead. Voltgrave is an arena shooter with short matches and quick movement. Everybody starts with the same weapons and takes the rest from the arena."
 date: 2026-12-27
-weight: 7
+weight: 1
 url: "/voltgrave/"
 type: "project"
 layout: "app"

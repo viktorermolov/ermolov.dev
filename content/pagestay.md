@@ -9,7 +9,7 @@ headline: "Notes in the side panel, for the page you are on."
 tagline: "Notes in the side panel, for pages and sites. Your notes never leave your device."
 lede: "Pagestay is a side-panel notepad for Chrome. Save a note for one web page or a whole website and open it next to the page when you return. Notes autosave and stay on your device."
 date: 2026-10-29
-weight: 2
+weight: 5
 url: "/pagestay/"
 type: "project"
 schemaType: "SoftwareApplication"
