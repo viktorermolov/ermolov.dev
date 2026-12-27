@@ -44,7 +44,7 @@ highlights:
     image: "/img/voltgrave/phone.webp"
     alt: "Bellforge on an iPhone: a great bronze bell above a stream of molten metal, with a round stick on the left and buttons for fire, jump, Surge and crouch on the right."
   - title: "With other people"
-    text: "Planned for the release: matches for up to eight people. Nearby, one of you opens a room and iPhone, iPad and Mac find each other, without a server. Online, through Apple’s Game Center, you invite friends or meet somebody new. Bots can fill the free places in a room, and if the one who opened it leaves, another device carries the match on."
+    text: "Planned for the release: matches for up to eight people. Nearby, one of you opens a room and iPhone, iPad and Mac find each other, without a server. Online, through Apple’s Game Center, you invite friends or find other players. Bots can fill the free places in a room, and if the one who opened it leaves, another device carries the match on."
     image: "/img/voltgrave/room.webp"
     alt: "The Room screen with five sample players of eight, a picture of Stormvault, and settings for mode, arena, bots, score and time above the Start button."
 features:
