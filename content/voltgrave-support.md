@@ -20,7 +20,7 @@ Choose Training in the main menu. It explains looking, running, jumping, Surge, 
 
 ### Aiming is hard on the screen.
 
-Open Settings, then Controls. You can change the sensitivity and the aim help, let the game shoot by itself when an enemy is under the crosshair, or aim by turning the device. Place the buttons lets you move the buttons and make them larger, and Left-handed mirrors them.
+Open Settings, then Controls. You can change the sensitivity, let the game shoot by itself when an enemy is under the crosshair, or aim by turning the device. Aim help is there too; it starts at its strongest. Place the buttons lets you move the buttons and make them larger, and Left-handed mirrors them.
 
 ### I cannot see the enemies well.
 
