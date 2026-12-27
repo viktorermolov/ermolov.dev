@@ -808,7 +808,9 @@ def check_section_feeds(root, results, articles):
 SOURCE_PROJECTS = ('/workspace-mcp/',)
 ACTOR_PROJECTS = ('/companies-house/',)
 # Apps for Apple devices that are not in the App Store yet.
-APP_PROJECTS = ('/mdrw/', '/orefall/')
+APP_PROJECTS = ('/mdrw/', '/orefall/', '/voltgrave/')
+# Apps whose owner has decided what is free and what is paid. The page of any other app says nothing about it.
+APPS_WITH_PLAN = ('/mdrw/', '/orefall/')
 WORKSPACE_URL = SITE + 'workspace-mcp/'
 WORKSPACE_GITHUB = 'https://github.com/viktorermolov/workspace-mcp'
 WORKSPACE_ARTICLE = '/articles/workspace-mcp/'
@@ -1333,7 +1335,8 @@ def check_apps(root, results, home_text):
             assert 'mailto:viktor@ermolov.dev' in main, f'{page_url}: contact address'
         text, page, metadata, _ = results[url]
         assert 'Coming soon to the App Store' in text, f'{url}: coming soon'
-        assert {'features', 'plan', 'good-to-know', 'privacy', 'support'} <= page.ids, f'{url}: sections'
+        assert {'features', 'good-to-know', 'privacy', 'support'} <= page.ids, f'{url}: sections'
+        assert ('plan' in page.ids) == (path in APPS_WITH_PLAN), f'{url}: free and paid only once decided'
         links = {urlsplit(urljoin(url, link)).path for link in hrefs(page)}
         assert {path + 'support/', path + 'privacy/'} <= links, f'{url}: links to support and privacy'
         assert metadata.get('og:image') == f'{SITE}og/og-{slug}.png', f'{url}: share image'
@@ -1388,6 +1391,12 @@ HERO_PRODUCTS = (
         'caption': 'Strategy game, coming soon',
         'href': '/orefall/',
         'icon': versioned_static_img('/img/orefall/icon-128.png'),
+    },
+    {
+        'name': 'Voltgrave',
+        'caption': 'Arena shooter, coming soon',
+        'href': '/voltgrave/',
+        'icon': versioned_static_img('/img/voltgrave/icon-128.png'),
     },
 )
 
@@ -1648,6 +1657,7 @@ def check_static_img_versions(root):
         '/img/companies-house/icon-128.png',
         '/img/mdrw/icon-128.png',
         '/img/orefall/icon-128.png',
+        '/img/voltgrave/icon-128.png',
     }
     missing = required - seen
     assert not missing, f'built HTML must version these static/img files: {sorted(missing)}'

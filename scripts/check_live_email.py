@@ -36,6 +36,9 @@ PAGES = (
     'https://ermolov.dev/orefall/',
     'https://ermolov.dev/orefall/support/',
     'https://ermolov.dev/orefall/privacy/',
+    'https://ermolov.dev/voltgrave/',
+    'https://ermolov.dev/voltgrave/support/',
+    'https://ermolov.dev/voltgrave/privacy/',
 )
 
 
