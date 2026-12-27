@@ -32,7 +32,7 @@ Open Settings, then Comfort. There you can reduce shake and sway, soften the fla
 
 ### The game stutters, or the device gets warm.
 
-Open Settings, then Picture, and choose a lower quality or 60 frames per second. When the device is hot or saves its battery, the game also lowers the frame rate and the sharpness of the picture by itself. If a graphics setting cannot be applied, the game keeps or switches to a working setting.
+Open Settings, then Picture, and choose a lower quality or 60 frames per second. When the device is hot or saves its battery, the game also lowers the frame rate and the sharpness of the picture by itself. If a graphics setting cannot be applied, the game keeps the previous setting or attempts to recover at reduced quality. If it still cannot draw, it offers a retry; you can also reopen the app.
 
 ### There is no sound.
 
