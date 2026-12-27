@@ -1357,6 +1357,24 @@ def _anchor_attr(raw, name):
 
 HERO_PRODUCTS = (
     {
+        'name': 'Voltgrave',
+        'caption': 'Arena shooter, coming soon',
+        'href': '/voltgrave/',
+        'icon': versioned_static_img('/img/voltgrave/icon-128.png'),
+    },
+    {
+        'name': 'Orefall',
+        'caption': 'Strategy game, coming soon',
+        'href': '/orefall/',
+        'icon': versioned_static_img('/img/orefall/icon-128.png'),
+    },
+    {
+        'name': 'MDRW',
+        'caption': 'Markdown editor, coming soon',
+        'href': '/mdrw/',
+        'icon': versioned_static_img('/img/mdrw/icon-128.png'),
+    },
+    {
         'name': 'Clipstay',
         'caption': 'Clipboard history for Chrome',
         'href': '/clipstay/',
@@ -1379,24 +1397,6 @@ HERO_PRODUCTS = (
         'caption': 'Apify actor',
         'href': '/companies-house/',
         'icon': versioned_static_img('/img/companies-house/icon-128.png'),
-    },
-    {
-        'name': 'MDRW',
-        'caption': 'Markdown editor, coming soon',
-        'href': '/mdrw/',
-        'icon': versioned_static_img('/img/mdrw/icon-128.png'),
-    },
-    {
-        'name': 'Orefall',
-        'caption': 'Strategy game, coming soon',
-        'href': '/orefall/',
-        'icon': versioned_static_img('/img/orefall/icon-128.png'),
-    },
-    {
-        'name': 'Voltgrave',
-        'caption': 'Arena shooter, coming soon',
-        'href': '/voltgrave/',
-        'icon': versioned_static_img('/img/voltgrave/icon-128.png'),
     },
 )
 
@@ -1426,7 +1426,7 @@ def check_hero_products(home_text):
     assert len(navs) == 1, 'one hero products row'
     nav = navs[0]
     visible = ' '.join(re.sub(r'<[^>]+>', ' ', nav).split())
-    assert visible.startswith('Clipstay'), 'hero products row has no visible label'
+    assert visible.startswith(HERO_PRODUCTS[0]['name']), 'hero products row has no visible label'
     assert 'Products' not in visible, 'hero products row has no visible label'
     items = re.findall(r'<li\b[^>]*>(.*?)</li>', nav, re.DOTALL)
     assert len(items) == len(HERO_PRODUCTS), 'hero products follow project weight'
@@ -1446,6 +1446,10 @@ def check_hero_products(home_text):
         captions = re.findall(r'<span class="hero-products__caption">([^<]*)</span>', inner)
         assert names == [expected['name']], f"{expected['href']}: name"
         assert captions == [expected['caption']], f"{expected['href']}: caption"
+
+    # Both homepage product lists must present the owner-approved sequence.
+    project_rows = re.findall(r'<h3 class="project__name"><a href="([^"]+)">([^<]*)</a></h3>', home_text)
+    assert project_rows == [(p['href'], p['name']) for p in HERO_PRODUCTS], 'Products rows follow hero product order'
 
 
 def check_primary_nav(results):

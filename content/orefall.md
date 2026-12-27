@@ -10,7 +10,7 @@ headline: "Mine. Build. Break the line."
 tagline: "A real-time strategy game for iPhone, iPad and Mac."
 lede: "A meteor fell, and everything worth having came down with it. Orefall is a real-time strategy game: mine ore and vapor, raise a base, choose your technology and build an army that breaks the enemy line."
 date: 2026-12-24
-weight: 6
+weight: 2
 url: "/orefall/"
 type: "project"
 layout: "app"
