@@ -5,7 +5,7 @@ description: "Get UK company profiles, directors, PSCs, filings and charges from
 tagline: "UK company profiles, officers and PSC from the public register, on Apify."
 lede: "Get UK company profiles, directors and persons with significant control (PSC) from the Companies House public register. Add filing history or registered charges if you need them. The Apify actor uses a shared key by default, so you can get started without your own Companies House API key."
 date: 2026-11-30
-weight: 4
+weight: 7
 url: "/companies-house/"
 type: "project"
 schemaType: "WebPage"

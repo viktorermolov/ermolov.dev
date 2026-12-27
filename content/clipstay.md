@@ -14,7 +14,7 @@ headline: "Your clipboard history, saved."
 tagline: "Your clipboard history, saved. Your clips never leave your device."
 lede: "Clipstay is a clipboard history manager for Chrome. It saves text you copy on supported web pages to local storage, so you can search it, pin it and copy it back in one click."
 date: 2026-10-05
-weight: 1
+weight: 4
 url: "/clipstay/"
 type: "project"
 schemaType: "SoftwareApplication"

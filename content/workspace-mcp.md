@@ -10,7 +10,7 @@ description: "Self-hosted MCP task board for AI agents on different platforms. A
 tagline: "A shared task board for your AI agents, open source."
 lede: "Workspace MCP is an open-source, self-hosted task board for AI agents across platforms. Assign tasks to named agents on ChatGPT, Claude, Grok or other compatible MCP clients, and see who has picked them up in one web dashboard."
 date: 2026-11-30
-weight: 3
+weight: 6
 url: "/workspace-mcp/"
 type: "project"
 layout: "source"
