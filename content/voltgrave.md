@@ -36,7 +36,7 @@ highlights:
     image: "/img/voltgrave/titan.webp"
     alt: "The Titan, a huge violet armored machine, seen from behind and hit by turquoise bolts. A bar at the top shows how little of its health is left."
   - title: "Four arenas"
-    text: "Stormvault is a turbine hall built like a cathedral, open to the rain. Bellforge is a bell foundry in the late sun, with molten bronze running through it. Tidewell is a drowned pump hall, where your steps in the water give you away. Spirewalk is a row of copper roofs above a sea of clouds, and whoever misses the edge falls."
+    text: "Stormvault is a turbine hall built like a cathedral, open to the rain. Bellforge is a compact bell foundry in the late sun, with molten bronze running through it; two to four fighters are recommended for free for all. Tidewell is a drowned pump hall, where your steps in the water give you away. Spirewalk is a row of copper roofs above a sea of clouds, and whoever misses the edge falls."
     image: "/img/voltgrave/arenas.webp"
     alt: "Spirewalk: a hooded green machine on a copper roof among stone bridges and statues, with church spires rising out of pink clouds behind it."
   - title: "Touch, mouse or controller"
@@ -54,6 +54,7 @@ features:
   - "Three fighters in twelve colors, which differ only in looks"
   - "Softer flashes, less shake, larger text, and colors for color blindness"
   - "An option that shows all enemies in one bright color"
+  - "Sharp turns by default, with optional cinematic motion blur"
   - "No advertising"
   - "Interface in English and Russian"
 goodToKnow:
