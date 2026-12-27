@@ -1,0 +1,67 @@
+---
+# An app for Apple devices (layouts/project/app.html). It is not in the App Store yet: `status: pending-review` shows
+# "Coming soon to the App Store" and no store link. How the game is sold is not decided, so there is no `planLead` and the page says nothing about it.
+# Facts come from the master branch of viktorermolov/voltgrave (SPEC.md, docs/STATUS.md and the code). Playing with other people is worded as planned until it has run between real devices.
+# Pictures: replace a file in assets/img/voltgrave/ under the same name (hero, weapons, titan, arenas, phone, room) and check its alt text.
+title: "Voltgrave: arena shooter for iPhone, iPad and Mac"
+name: "Voltgrave"
+description: "Voltgrave is a fast arena shooter for iPhone, iPad and Mac: four arenas, eight weapons, three modes and bots of five levels. Coming soon."
+headline: "Fast fights in four arenas."
+tagline: "A fast arena shooter for iPhone, iPad and Mac."
+lede: "The storm has torn open the vault, and the machines will not stay dead. Voltgrave is an arena shooter with short matches and quick movement. Everybody starts with the same weapons and takes the rest from the arena."
+date: 2026-12-27
+weight: 7
+url: "/voltgrave/"
+type: "project"
+layout: "app"
+schemaType: "WebPage"
+status: "pending-review"
+store: "App Store"
+platforms: "For iPhone, iPad and Mac"
+supportURL: "/voltgrave/support/"
+privacyURL: "/voltgrave/privacy/"
+footerPrivacy: false
+icon: "/img/voltgrave/icon-128.png"
+cardImage: "/img/voltgrave/hero.webp"
+cardImageAlt: "A rocket leaves a blue and bronze launcher in Stormvault, a dark stone hall with a rose window, candles and rain falling through the roof."
+ogImage: "og/og-voltgrave.png"
+ogImageAlt: "Voltgrave: fast fights in four arenas. A rocket launcher fires in a cathedral hall under a rose window. Arena shooter for iPhone, iPad and Mac."
+highlights:
+  - title: "Eight weapons, and your own feet"
+    text: "Run, hop, steer in the air, and use Surge, a short burst in any direction, on the ground or in flight. Fire a rocket at your own feet and the blast lifts you to the floor above. Each weapon has its own job: a beam that never lets go, one precise shot through everybody in line, shells that bounce down the stairs, a coil fist for whoever comes too close."
+    image: "/img/voltgrave/weapons.webp"
+    alt: "Two lightning beams cross in Tidewell, a flooded stone hall with green water: one from the player’s weapon, one from a golden armored machine in mid-air."
+  - title: "Three ways to fight"
+    text: "Free for all, for up to eight. Duel, with two fighters and one clock. And One against all: one fighter is the Titan, with every weapon and far more health, and the others hunt it together. Whoever brings it down becomes the next."
+    image: "/img/voltgrave/titan.webp"
+    alt: "The Titan, a huge violet armored machine, seen from behind and hit by turquoise bolts. A bar at the top shows how little of its health is left."
+  - title: "Four arenas"
+    text: "Stormvault is a turbine hall built like a cathedral, open to the rain. Bellforge is a bell foundry in the late sun, with molten bronze running through it. Tidewell is a drowned pump hall, where your steps in the water give you away. Spirewalk is a row of copper roofs above a sea of clouds, and whoever misses the edge falls."
+    image: "/img/voltgrave/arenas.webp"
+    alt: "Spirewalk: a hooded green machine on a copper roof among stone bridges and statues, with church spires rising out of pink clouds behind it."
+  - title: "Touch, mouse or controller"
+    text: "On iPhone and iPad you can move, resize and mirror the buttons, and switch on aim help or aiming by turning the device. On Mac and iPad you can play with a mouse and keyboard, and a game controller works on all three."
+    image: "/img/voltgrave/phone.webp"
+    alt: "Bellforge on an iPhone: a great bronze bell above a stream of molten metal, with a round stick on the left and buttons for fire, jump, Surge and crouch on the right."
+  - title: "With other people"
+    text: "Planned for the release: matches for up to eight people. Nearby, one of you opens a room and iPhone, iPad and Mac find each other, without a server. Online, through Apple’s Game Center, you invite friends or meet somebody new. Bots can fill the free places in a room, and if the one who opened it leaves, another device carries the match on."
+    image: "/img/voltgrave/room.webp"
+    alt: "The Room screen with five sample players of eight, a picture of Stormvault, and settings for mode, arena, bots, score and time above the Start button."
+features:
+  - "Bots of five levels, from Novice to Master, that play by the same rules as you"
+  - "Training that explains the controls step by step"
+  - "Matches against bots work offline, without an account"
+  - "Three fighters in twelve colors, which differ only in looks"
+  - "Softer flashes, less shake, larger text, and colors for color blindness"
+  - "An option that shows all enemies in one bright color"
+  - "No advertising"
+  - "Interface in English and Russian"
+goodToKnow:
+  - "Voltgrave needs iOS or iPadOS 18 or later, or macOS 15 or later on a Mac with Apple silicon. The iPad (7th generation) is not supported."
+  - "The game takes up about 1 GB on the device."
+  - "Nearby matches will be for devices close to each other, with Wi-Fi switched on. Online matches will need an internet connection and Game Center."
+  - "Everybody in a shared match needs the same version of Voltgrave."
+  - "The fighters are armored machines. There is no blood, and there is no chat."
+  - "The pictures here are from a version before release, and details can change."
+privacyLead: "Voltgrave collects no data about you. There is no account, no analytics and no advertising, and the game has no server of its own. Nearby matches, planned for the release, will go directly from device to device, and online matches through Apple’s Game Center."
+---

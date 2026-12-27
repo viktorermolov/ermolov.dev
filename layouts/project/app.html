@@ -1,9 +1,10 @@
 {{- /*
   An app for Apple devices. While `status` is not `live` the page shows the coming-soon chip and no store link.
   Its support page and privacy policy are pages of their own: App Store Connect asks for an address for each.
+  `planLead` says what is free and what is paid. Leave it out until the owner has decided that: the section is then not shown.
 */ -}}
 {{ define "main" }}
-  {{- range slice "headline" "lede" "platforms" "cardImage" "cardImageAlt" "privacyLead" "planLead" "supportURL" "privacyURL" -}}
+  {{- range slice "headline" "lede" "platforms" "cardImage" "cardImageAlt" "privacyLead" "supportURL" "privacyURL" -}}
     {{- if not (index $.Params .) }}{{ errorf "%s: %s is required" $.File.Path . }}{{ end -}}
   {{- end }}
   <section class="product-hero" aria-labelledby="product-title">
@@ -54,15 +55,18 @@
     </div>
   </section>
 
+  {{- with .Params.planLead }}
+
   <section class="section" id="plan" aria-labelledby="plan-title">
     <div class="wrap split">
       <div><h2 id="plan-title">Free and paid</h2></div>
       <div class="split__body">
-        <p class="lead">{{ .Params.planLead }}</p>
-        {{- with .Params.planNote }}<p>{{ . }}</p>{{ end }}
+        <p class="lead">{{ . }}</p>
+        {{- with $.Params.planNote }}<p>{{ . }}</p>{{ end }}
       </div>
     </div>
   </section>
+  {{- end }}
 
   <section class="section" id="good-to-know" aria-labelledby="gtk-title">
     <div class="wrap split">

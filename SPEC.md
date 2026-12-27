@@ -20,12 +20,13 @@ One markdown file per product under `content/`, listed on the homepage sorted by
 | UK Companies House | `/companies-house/` | Apify actor; `schemaType: WebPage`; status `live` |
 | MDRW | `/mdrw/` | Markdown editor for Apple devices; `layout: app`; `schemaType: WebPage`; status `pending-review` |
 | Orefall | `/orefall/` | Strategy game for Apple devices; `layout: app`; `schemaType: WebPage`; status `pending-review` |
+| Voltgrave | `/voltgrave/` | Arena shooter for Apple devices; `layout: app`; `schemaType: WebPage`; status `pending-review`; no “Free and paid” section, because how it is sold is not decided |
 
 Product status values are `pending-review`, `live`, or `archived`. Products that are not `live` show a status chip: `archived` shows "Archived", and `pending-review` (and any other non-live status) shows a coming-soon chip with no store link. Icons live under `static/img/<slug>/`; screenshot masters for responsive `srcset` live under `assets/img/<slug>/`.
 
 A new product starts as a copy of `content/clipstay.md` at `content/<slug>.md` and keeps `status: pending-review` until it is published. A product with no Chrome Web Store listing and no GitHub repository sets `store`, `storeURL` and `ctaLabel` instead of `github` and `articleURL`. Its `storeURL` is the public listing, including its UTM parameters; the templates use that URL as written.
 
-An app for Apple devices uses `layout: app` with `store: App Store`, `supportURL` and `privacyURL`. While it is not released, its pages show the coming-soon chip and carry no App Store link, badge, price or release date; `check_site.py` checks the chip, the links and the price. What an app is planned to do at release is worded as a plan. At release: update the texts that speak of the plan, set the status and the store link, and extend the template and the check for them. To replace a screenshot, overwrite the file in `assets/img/<slug>/` under the same name and check its alt text.
+An app for Apple devices uses `layout: app` with `store: App Store`, `supportURL` and `privacyURL`. While it is not released, its pages show the coming-soon chip and carry no App Store link, badge, price or release date; `check_site.py` checks the chip, the links and the price. What an app is planned to do at release is worded as a plan. `planLead` fills the “Free and paid” section; an app without it does not show the section, and `APPS_WITH_PLAN` in `check_site.py` lists the apps that have it. At release: update the texts that speak of the plan, set the status and the store link, and extend the template and the check for them. To replace a screenshot, overwrite the file in `assets/img/<slug>/` under the same name and check its alt text.
 
 ### Product companion pages
 
@@ -35,10 +36,11 @@ Legal-layout pages with fixed URLs:
 - `/pagestay/privacy/`, `/pagestay/refunds/`, `/pagestay/alternatives/`
 - `/mdrw/support/`, `/mdrw/privacy/`
 - `/orefall/support/`, `/orefall/privacy/`
+- `/voltgrave/support/`, `/voltgrave/privacy/`
 - `/privacy/` (site privacy policy)
 - `/terms/` (terms of sale for Clipstay Pro and Pagestay Pro)
 
-`/clipstay/privacy/` is a stable address used by the Chrome Web Store listing. MDRW opens `/mdrw/` and `/mdrw/privacy/` from its menus and settings, so these addresses are stable too.
+`/clipstay/privacy/` is a stable address used by the Chrome Web Store listing. MDRW opens `/mdrw/` and `/mdrw/privacy/` from its menus and settings, so these addresses are stable too. So are `/voltgrave/support/` and `/voltgrave/privacy/`, which Voltgrave opens from its settings.
 
 ### Articles
 
@@ -59,7 +61,7 @@ Active layouts under `layouts/`:
 - `index.html` — homepage (hero, products, latest articles when present, contact)
 - `project/single.html` — Chrome Web Store–style product pages
 - `project/source.html` — source / non-store product pages (Workspace MCP)
-- `project/app.html` — apps for Apple devices (MDRW, Orefall)
+- `project/app.html` — apps for Apple devices (MDRW, Orefall, Voltgrave)
 - `articles/list.html`, `articles/single.html`
 - `404.html`, `robots.txt`, `alias.html`
 - Partials for head (SEO, JSON-LD, theme init, Cloudflare Web Analytics beacon), header, footer, project rows, responsive shots

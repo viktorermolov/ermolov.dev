@@ -4,7 +4,7 @@ Source of [ermolov.dev](https://ermolov.dev/), the personal website of Viktor Er
 
 The site has:
 
-- **Projects**: Chrome extensions, an MCP server for AI agents and an Apify actor, each with its own page, and two apps for Apple devices that are coming soon.
+- **Projects**: Chrome extensions, an MCP server for AI agents and an Apify actor, each with its own page, and three apps for Apple devices that are coming soon.
 - **Articles**, with an RSS feed.
 - **Related pages**: product privacy, support, refund and alternatives pages, the site privacy policy and the Terms of Sale.
 

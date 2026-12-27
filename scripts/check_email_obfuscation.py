@@ -51,6 +51,9 @@ REQUIRED = (
     'orefall/index.html',
     'orefall/support/index.html',
     'orefall/privacy/index.html',
+    'voltgrave/index.html',
+    'voltgrave/support/index.html',
+    'voltgrave/privacy/index.html',
 )
 
 
