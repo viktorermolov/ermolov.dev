@@ -28,11 +28,11 @@ Open Settings, then Display, and set Enemies to Clear. All enemies then have one
 
 ### It moves or flashes too much for me.
 
-Open Settings, then Comfort. There you can reduce shake and sway, soften the flashes and calm the menus. Larger text and colors for color blindness are there too.
+Open Settings, then Comfort. There you can reduce shake and sway, soften the flashes and calm the menus. Larger text and colors for color blindness are there too. Motion blur is off by default; you can enable or disable it independently under Picture.
 
 ### The game stutters, or the device gets warm.
 
-Open Settings, then Picture, and choose a lower quality or 60 frames per second. When the device is hot or saves its battery, the game also lowers the frame rate and the sharpness of the picture by itself.
+Open Settings, then Picture, and choose a lower quality or 60 frames per second. When the device is hot or saves its battery, the game also lowers the frame rate and the sharpness of the picture by itself. If a graphics setting cannot be applied, the game keeps or switches to a working setting.
 
 ### There is no sound.
 
@@ -74,6 +74,7 @@ If you are not signed in to Game Center, the game offers to sign you in, or you 
 
 ### Online play is not offered, or only with friends.
 
+- Online play is unavailable while the system is checking age eligibility or waiting for an answer. You can play alone or nearby in the meantime.
 - Screen Time, or the settings of a child’s account, can forbid multiplayer games.
 - Where the law has apps ask for the age range and the system tells it, players under 13 are offered nothing online, and players from 13 to 15 can play only with friends. If the law asks for an answer and there is none, online play is with friends only.
 - An account that Game Center marks as a child’s can play only with friends.
@@ -82,7 +83,7 @@ Playing alone and nearby is the same for everybody.
 
 ### The connection broke during a match.
 
-Your place is kept for 90 seconds, and the game looks for the others by itself. If the one who opened the room leaves, another device takes over and the match goes on with the same score.
+Your place is kept for 90 seconds, and the game looks for the others by itself. After reopening the app, you can recover your place if the room is still reachable and you use the same fighter. A recent local rejoin number helps the room recognize you. If the one who opened the room leaves, another device takes over and the match goes on with the same score.
 
 ### How do I change the name that others see?
 
