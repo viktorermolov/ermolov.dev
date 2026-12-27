@@ -20,7 +20,11 @@ Choose Training in the main menu. It is a short battle that explains the camera,
 
 ### I closed the game during a battle.
 
-A battle against the computer is saved. Choose Continue in the main menu. There is one saved battle: starting a new one replaces it. The training and battles with other people are not saved.
+A battle against the computer is saved. Choose Continue in the main menu. There is one active saved battle and a local recovery backup. A new battle replaces it once the new battle has loaded successfully. Training and battles with other people are not saved.
+
+### My saved battle or recording list is damaged.
+
+If Continue finds a damaged save, Orefall tries to restore a valid local backup. If recovery cannot proceed, Continue is removed or hidden for that session. Damaged files are kept separately when storage allows. Open Replays if the recording list is missing or damaged: the game tries to rebuild it from valid local recordings. Recordings from incompatible simulation versions cannot be played, and results that cannot be recovered are left blank.
 
 ### The buttons are too small, or on the wrong side.
 

@@ -1,7 +1,7 @@
 ---
 title: "Orefall Privacy Policy"
 description: "Orefall collects no data about you. It has no account, no analytics, no advertising and no server of its own."
-date: 2026-12-25
+date: 2026-12-26
 url: "/orefall/privacy/"
 layout: "legal"
 schemaType: "WebPage"
@@ -14,8 +14,9 @@ Orefall is a real-time strategy game for iPhone, iPad and Mac. This policy expla
 Apart from the name, which other players see, all of this stays on your device:
 
 - **Settings**, including the name shown to players nearby.
-- **One unfinished battle** against the computer, so that you can continue it.
-- **Recordings of up to 20 finished battles.** A recording holds the date, the map, the names and sides of the players, their orders and the result. For an online battle, the names are Game Center nicknames. You can delete each one under Replays.
+- **One unfinished battle** against the computer and its local recovery backup, so that you can continue it.
+- **A recording list of up to 20 finished battles.** The list and recordings hold the date, map, names and sides of the players, their orders and the result when available. For an online battle, the names are Game Center nicknames. You can delete listed recordings under Replays.
+- **Recovery files.** Damaged save and recording-list files can be kept locally to avoid overwriting them during recovery. Damaged or incompatible recordings may also remain outside the active recording list. They may include player names.
 - **A note that the full game is yours**, bought or shared by your family, so that it stays open without a network.
 
 Your own device backup, for example in iCloud, can include these files.
